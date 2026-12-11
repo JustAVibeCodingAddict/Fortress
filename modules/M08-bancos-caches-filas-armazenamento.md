@@ -91,8 +91,8 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo banco, cache, fila, *stream*, *bucket*, compartilhamento, índice de busca e banco vetorial.
 - **Requisito:** Manter inventário de todos os serviços de dados (tipo, versão, ambiente, proprietário, classificação, endpoint, modelo gerenciado/autogerido) consistente com o inventário de dados do M07. Proibir endereço público e regras de rede que permitam origem `0.0.0.0/0` ou `::/0` para portas de administração e de dados (ex.: bancos, Redis, Memcached, Elasticsearch, Kafka, RabbitMQ, SMB, NFS). O acesso deve ser por rede privada, *private endpoint*/*private link*, túnel autenticado, *bastion*/proxy autenticado ou lista restrita de IPs documentada como exceção temporária.
-- **Verificação:** ACT-1: ler IaC e regras de rede/*security groups*; ACT-2: consulta read-only de configuração de exposição (IP público, regras de entrada, política de acesso público) e, quando autorizado, verificação limitada de portas dos próprios ativos a partir de fora (poucas requisições, T12 em `P3`).
-- **Evidência:** Inventário (E1); saída redigida das regras de rede e atributos de exposição (E2); resultado do teste externo limitado negativo (conexão recusada) para serviços `Confidencial`/`Restrito` (E3 em `P2`/`P3`).
+- **Verificação:** ACT-1: ler IaC e regras de rede/*security groups*; ACT-2 (autorização escrita registrada): consulta read-only de configuração de exposição (IP público, regras de entrada, política de acesso público); ACT-3 (T12 em todos os perfis, com aviso ao SOC e critérios de parada): verificação de portas a partir de fora, limitada aos alvos inventariados e a poucas tentativas. Verificação de portas, *scan* de segmento e descoberta ativa nunca são ACT-2.
+- **Evidência:** Inventário (E1); saída redigida das regras de rede e atributos de exposição (E2); resultado do teste externo limitado negativo (conexão recusada), executado sob T12, para serviços `Confidencial`/`Restrito` (E3 em `P2`/`P3`).
 - **PASS:** Todos os serviços da amostra constam no inventário e nenhum é alcançável da internet sem exceção aprovada; o teste externo confirma recusa.
 - **FAIL:** Serviço de dados alcançável da internet sem exceção ou não inventariado. PARTIAL quando a exposição está restrita por lista de IP porém sem prazo ou sem autenticação adequada.
 - **Gates:** G1, G4, G7
@@ -103,7 +103,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo serviço de dados, incluindo contas administrativas, de aplicação, de replicação e de monitoramento.
 - **Requisito:** Exigir autenticação em todo serviço (proibir modo sem autenticação, `trust`/`allow anonymous`, `protected-mode no` sem outra proteção equivalente); remover ou desabilitar contas e senhas padrão; usar identidade federada/IAM do provedor ou mecanismo forte (SCRAM-SHA-256, certificados de cliente/mTLS, Kerberos) em vez de senha em texto ou *hash* legado (ex.: `md5`, `mysql_native_password` onde houver alternativa); contas administrativas humanas via IdP com MFA e acesso por PAM (M04); segredos de conexão gerenciados conforme M07.
-- **Verificação:** ACT-1: ler configurações de autenticação e mecanismos de *hash*; ACT-2: consulta read-only a catálogos (lista de usuários, métodos, contas sem senha, contas padrão) em homologação ou produção autorizada; ACT-3 (com T12, em homologação): tentar conexão sem credenciais e com credencial inválida e confirmar recusa.
+- **Verificação:** ACT-1: ler configurações de autenticação e mecanismos de *hash*; ACT-2 (consulta com credencial somente leitura, autorização escrita; nunca tentar escrita em produção): catálogos (lista de usuários, métodos, contas sem senha, contas padrão); ACT-3 (com T12, em homologação): tentar conexão sem credenciais e com credencial inválida e confirmar recusa.
 - **Evidência:** Saída redigida de lista de contas e métodos (E2); registro do teste negativo (E3).
 - **PASS:** Sem acesso anônimo, sem contas padrão ativas, métodos aprovados e teste negativo recusado.
 - **FAIL:** Acesso sem autenticação ou conta padrão ativa; administrador sem MFA via IdP quando disponível. PARTIAL quando o método é aceitável porém há contas de serviço sem proprietário.
@@ -126,8 +126,8 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Conexões aplicação→banco/cache/fila/busca, replicação entre nós, administração e transferência de arquivos (SMB/NFS conforme DBS-015).
-- **Requisito:** Habilitar TLS com certificado válido no servidor e configurar clientes para validar cadeia e nome (ex.: `sslmode=verify-full`, `ssl=true` com validação, `tls=true`); recusar conexões sem TLS no servidor (ex.: `require_secure_transport`, `hostssl` apenas); proteger replicação e *clusters* internos. Detalhes de versões e *cipher suites* seguem M10 e a obrigação geral, M07.
-- **Verificação:** ACT-1: ler parâmetros de servidor e *connection strings*; ACT-2: tentativa limitada de conexão sem TLS a serviços próprios autorizados e verificação do certificado apresentado.
+- **Requisito:** Habilitar TLS com certificado válido no servidor e configurar clientes para validar cadeia e nome (ex.: `sslmode=verify-full`, `ssl=true` com validação, `tls=true`); recusar conexões sem TLS no servidor (ex.: `require_secure_transport`, `hostssl` apenas); proteger replicação e *clusters* internos. Este requisito verifica a aplicação de M07 DAT-003 (dono da política) no que é específico do motor; versões e *cipher suites* seguem M10; a mesma `EV-` é reaproveitada, sem segunda avaliação do mesmo canal.
+- **Verificação:** ACT-1: ler parâmetros de servidor e *connection strings*; ACT-2 (autorização escrita): verificação do certificado apresentado por serviços próprios; ACT-3 (T12, preferir homologação): tentativa limitada de conexão sem TLS, que deve ser recusada.
 - **Evidência:** Parâmetros redigidos (E2); resultado do teste positivo (TLS validado) e negativo (sem TLS recusado) (E3 em `P2`/`P3`).
 - **PASS:** Servidores só aceitam TLS e clientes validam certificado e nome.
 - **FAIL:** Servidor aceita conexão sem TLS em serviço `Interno` ou superior; cliente com validação desativada. PARTIAL quando TLS é opcional para clientes de baixa sensibilidade com exceção.
@@ -138,8 +138,8 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Bancos, volumes, réplicas, *snapshots*, *buckets*, filas persistentes, índices, caches persistentes (RDB/AOF) e *warehouses*.
-- **Requisito:** Habilitar criptografia em repouso de todo serviço de dados `Interno` ou superior, usando chaves gerenciadas conforme M07 (chave dedicada para `Restrito`), incluindo réplicas, *snapshots*, exportações e dumps; proibir dumps e exports sem criptografia fora do armazenamento protegido; impedir que o dado seja restaurado em serviço sem criptografia. A política de algoritmos e hierarquia é do M07; este requisito verifica a aplicação por serviço.
-- **Verificação:** ACT-2: consulta read-only do atributo de criptografia por serviço, réplica e *snapshot* e da chave associada; ACT-1: ler IaC.
+- **Requisito:** Habilitar criptografia em repouso de todo serviço de dados `Interno` ou superior, usando chaves gerenciadas conforme M07 (chave dedicada para `Restrito`), incluindo réplicas, *snapshots*, exportações e dumps; proibir dumps e exports sem criptografia fora do armazenamento protegido; impedir que o dado seja restaurado em serviço sem criptografia. A política de algoritmos e hierarquia é do M07 (DAT-004, dono); este requisito verifica a aplicação por serviço e nas cópias derivadas do serviço (réplicas, *snapshots*, dumps), reaproveitando a mesma `EV-`.
+- **Verificação:** ACT-1: ler IaC ou export fornecido; ACT-2 (autorização escrita): consulta read-only do atributo de criptografia por serviço, réplica e *snapshot* e da chave associada.
 - **Evidência:** Saída redigida por recurso (E2).
 - **PASS:** Todos os serviços e cópias derivadas da amostra estão cifrados com a chave prevista para seu nível.
 - **FAIL:** Serviço sensível, réplica ou *snapshot* sem criptografia; *dump* em claro em local compartilhado. PARTIAL quando faltam apenas cópias de baixa sensibilidade.
@@ -163,7 +163,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo serviço de dados; para gerenciados, parâmetros e versão sob controle do cliente; para autogerenciados, SO e motor.
 - **Requisito:** Aplicar baseline de *hardening* (CIS Benchmark da tecnologia ou baseline do fornecedor): desabilitar recursos e extensões não usados, proibir execução de comandos de SO e leitura/escrita de arquivos pelo banco, restringir permissões de arquivos de dados e de configuração, limitar *listeners*. Manter versão suportada pelo fornecedor e aplicar patches de segurança nos prazos de [risco-excecoes.md](../core/risco-excecoes.md) (priorizar CISA KEV). Em serviços gerenciados, ativar atualizações menores automáticas ou janela definida; em autogerenciados, manter processo de patching e teste (SO em M09).
-- **Verificação:** ACT-1: ler parâmetros e versões; ACT-2: executar a avaliação do baseline em modo read-only (ex.: CIS-CAT, scripts de auditoria do fornecedor) e comparar versões com o fim de suporte e CVEs conhecidas.
+- **Verificação:** ACT-1: ler parâmetros e versões; ACT-2 (autorização escrita do responsável; execução fora de componentes privilegiados implantados em produção, DEC-028): executar a avaliação do baseline em modo read-only (ex.: CIS-CAT, scripts de auditoria do fornecedor) e comparar versões com o fim de suporte e CVEs conhecidas.
 - **Evidência:** Relatório do baseline com desvios e justificativas (E2); inventário de versões com data de fim de suporte (E2).
 - **PASS:** Versões suportadas e sem CVE crítica conhecida pendente além do prazo; desvios do baseline justificados ou excepcionados.
 - **FAIL:** Versão fora de suporte, CVE explorada conhecida pendente além do prazo, recursos de execução de SO habilitados sem necessidade. PARTIAL quando há desvios médios com plano.
@@ -174,11 +174,11 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Sistemas multi-tenant que armazenam dados de mais de um cliente/organização em serviços compartilhados.
-- **Requisito:** Impor o isolamento no armazenamento conforme o modelo definido em M02, não apenas na aplicação: *Row-Level Security* (ex.: `CREATE POLICY` no PostgreSQL com `FORCE ROW LEVEL SECURITY` quando o dono acessar tabelas) baseado em contexto de sessão confiável (`tenant_id` definido pela conexão/papel, nunca por dado de requisição não validado), esquema por *tenant* com papéis próprios, ou banco/conta por *tenant* conforme risco; garantir que papéis da aplicação não tenham `BYPASSRLS` nem sejam donos das tabelas; incluir `tenant_id` em índices únicos e chaves estrangeiras compostas; testes automatizados de isolamento (leitura e escrita cruzada). Ativação ou alteração de RLS em produção é `ACT-6` com ⛔ PARE e deve ser testada em homologação antes.
-- **Verificação:** ACT-1: ler políticas RLS, papéis e esquemas; ACT-2: consulta read-only para confirmar RLS ativa/forçada em todas as tabelas com `tenant_id` e ausência de `BYPASSRLS`; ACT-3 (com T12, em homologação): com contexto do *tenant* A, tentar ler, inserir e atualizar registro do *tenant* B e confirmar recusa/ausência de resultado.
+- **Requisito:** Impor o isolamento no armazenamento conforme o modelo definido em M02, não apenas na aplicação: *Row-Level Security* (ex.: `CREATE POLICY` no PostgreSQL com `FORCE ROW LEVEL SECURITY` quando o dono acessar tabelas) baseado em contexto de *tenant* confiável (`tenant_id` definido pela conexão/papel, nunca por dado de requisição não validado) com **escopo de transação** (`SET LOCAL` ou `set_config('app.tenant_id', $1, true)`), nunca `SET` em nível de sessão, e com *reset* obrigatório do contexto ao devolver a conexão ao *pool* (ex.: PgBouncer em modo transação, *pools* da aplicação), esquema por *tenant* com papéis próprios, ou banco/conta por *tenant* conforme risco; garantir que papéis da aplicação não tenham `BYPASSRLS` nem sejam donos das tabelas; incluir `tenant_id` em índices únicos e chaves estrangeiras compostas; testes automatizados de isolamento (leitura e escrita cruzada), incluindo requisições intercaladas de *tenants* diferentes na mesma conexão do *pool*. Ativação ou alteração de RLS em produção é `ACT-6` com ⛔ PARE e deve ser testada em homologação antes.
+- **Verificação:** ACT-1: ler políticas RLS, papéis, esquemas e o código que define o contexto do *tenant* (escopo de transação e *reset* no *pool*); ACT-2 (autorização escrita): consulta read-only para confirmar RLS ativa/forçada em todas as tabelas com `tenant_id` e ausência de `BYPASSRLS`; ACT-3 (T12, em homologação, com contas de teste): com contexto do *tenant* A, tentar ler, inserir e atualizar registro do *tenant* B e confirmar recusa/ausência de resultado, e repetir com requisições intercaladas de A e B na mesma conexão do *pool*.
 - **Evidência:** Lista de tabelas com RLS e políticas (E2); resultados dos testes de leitura/escrita cruzada (E3).
-- **PASS:** Todas as tabelas multi-tenant têm política efetiva e os testes cruzados são negados.
-- **FAIL:** Tabela com `tenant_id` sem política; papel da aplicação com `BYPASSRLS`/dono sem `FORCE`; teste cruzado retorna dado de outro *tenant*. PARTIAL quando a política cobre leitura mas não escrita.
+- **PASS:** Todas as tabelas multi-tenant têm política efetiva, o contexto do *tenant* tem escopo de transação com *reset* no *pool* e os testes cruzados (inclusive intercalados) são negados.
+- **FAIL:** Tabela com `tenant_id` sem política; papel da aplicação com `BYPASSRLS`/dono sem `FORCE`; teste cruzado retorna dado de outro *tenant*; contexto de *tenant* em nível de sessão com *pool* sem *reset*. PARTIAL quando a política cobre leitura mas não escrita.
 - **Gates:** G1, G5, G6, G7
 - **Referências:** OWASP API Security Top 10 2023 (API1); PostgreSQL (documentação de RLS); NIST SP 800-53 Rev. 5 (AC-3, SC-4); CSA Cloud Controls Matrix v4.1
 
@@ -187,10 +187,10 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas que usam BaaS/backend gerenciado acessado por clientes (Firebase/Firestore/Realtime Database/Storage, Supabase, Appwrite e similares).
 - **Requisito:** Proibir regras abertas (ex.: `allow read, write: if true`, ou regras de teste com expiração) em qualquer ambiente com dados reais; exigir regras explícitas por coleção/caminho que dependam de `request.auth` e de atributos de propriedade/*tenant*; em Supabase/Postgres, ativar RLS em toda tabela exposta ao esquema público, com políticas por papel (`anon`, `authenticated`); tratar a chave anônima/pública como pública (só vale o que as regras permitem) e a chave de serviço (`service_role`, administrador) como segredo de servidor, nunca em código cliente, SPA, aplicativo móvel ou repositório (gestão conforme M07). Revisar regras em cada alteração de esquema e testar com emulador/ambiente de teste.
-- **Verificação:** ACT-1: ler arquivos de regras, políticas RLS e código cliente em busca de chaves de serviço; ACT-2: consulta read-only da lista de tabelas sem RLS no esquema exposto; ACT-3 (com T12, em ambiente de teste/emulador): acessar coleção protegida sem autenticação e com usuário de outro *tenant* e confirmar recusa.
+- **Verificação:** ACT-1: ler arquivos de regras, políticas RLS e código cliente em busca de chaves de serviço; ACT-2 (autorização escrita): consulta read-only da lista de tabelas sem RLS no esquema exposto; ACT-3 (T12, em ambiente de teste/emulador): acessar coleção protegida sem autenticação e com usuário de outro *tenant* e confirmar recusa.
 - **Evidência:** Arquivos de regras/políticas (E2); resultado dos testes negativos de acesso (E3).
 - **PASS:** Nenhuma regra aberta, RLS ativa em todas as tabelas expostas, chave de serviço ausente do cliente e testes negativos recusados.
-- **FAIL:** Regra pública em dados reais; tabela exposta sem RLS; chave de serviço no cliente ou repositório (acionar M07 para revogação). PARTIAL quando há regras restritivas porém sem testes automatizados.
+- **FAIL:** Regra pública em dados reais; tabela exposta sem RLS no esquema público (nunca `PARTIAL`); chave de serviço no cliente ou repositório (acionar M07 para revogação). PARTIAL quando há regras restritivas porém sem testes automatizados.
 - **Gates:** G2, G5, G6, G7
 - **Referências:** Firebase Security Rules (documentação oficial); Supabase Row Level Security (documentação oficial); OWASP API Security Top 10 2023; CWE-284
 
@@ -199,7 +199,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Redis (e derivados), Memcached, caches gerenciados e *in-memory data grids*.
 - **Requisito:** Em Redis: exigir autenticação por ACL com usuários de menor privilégio (`ACL SETUSER`, usuário `default` desativado ou com senha forte), TLS (`tls-port`, `tls-auth-clients`), manter `protected-mode yes` e `bind` em interfaces privadas, sem exposição pública, e restringir ou renomear/desabilitar comandos perigosos para contas de aplicação (`CONFIG`, `DEBUG`, `FLUSHALL`, `FLUSHDB`, `KEYS`, `MODULE`, `SLAVEOF`/`REPLICAOF`, `SCRIPT`/`EVAL` quando desnecessário). Em Memcached: desabilitar UDP (`-U 0`), ligar em interface privada e usar SASL/TLS quando suportado. Em ambos: não armazenar dados `Restrito` sem necessidade, definir TTL por tipo de dado e política de despejo, evitar *keys* previsíveis que misturem *tenants* (incluir `tenant` no *namespace* e validar), e proteger arquivos RDB/AOF com criptografia (DBS-005).
-- **Verificação:** ACT-1: ler `redis.conf`/parâmetros e IaC; ACT-2: consulta read-only (`ACL LIST`, `CONFIG GET` das chaves relevantes, `INFO`) com conta de leitura autorizada, sem listar valores; ACT-3 (com T12, em homologação): tentar `PING` sem autenticação, `CONFIG GET` com usuário da aplicação e conexão UDP ao Memcached, confirmando recusa.
+- **Verificação:** ACT-1: ler `redis.conf`/parâmetros e IaC; ACT-2 (consulta ao serviço vivo com credencial, autorização escrita): `ACL LIST`, `CONFIG GET` das chaves relevantes, `INFO`, sem listar valores; ACT-3 (T12, em homologação): tentar `PING` sem autenticação, `CONFIG GET` com usuário da aplicação e conexão UDP ao Memcached, confirmando recusa.
 - **Evidência:** Saída redigida de ACL e parâmetros (E2); registro dos testes negativos (E3).
 - **PASS:** Autenticação/TLS ativos, sem exposição pública, comandos perigosos bloqueados para a aplicação, UDP do Memcached desabilitado, TTLs definidos.
 - **FAIL:** Cache acessível sem autenticação ou da internet; comando administrativo disponível à aplicação; UDP de Memcached ativo e alcançável. PARTIAL quando faltam TTLs ou *namespaces* para dados não sensíveis.
@@ -210,8 +210,8 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Kafka, RabbitMQ, ActiveMQ, NATS, SQS/SNS, Pub/Sub, Service Bus, Event Hubs/Kinesis e similares.
-- **Requisito:** Exigir autenticação de produtores e consumidores (Kafka: SASL/SCRAM, OAUTHBEARER ou mTLS; RabbitMQ: usuários por *vhost* com permissões configure/write/read mínimas, convidado `guest` removido ou restrito ao *localhost*; serviços gerenciados: IAM/RBAC) e TLS em todos os *listeners*; aplicar ACLs por tópico/fila/grupo de consumidores com o princípio de menor privilégio (produtor só escreve, consumidor só lê; criação de tópicos e administração reservadas); *endpoints* de administração e *management UI* fora da internet; políticas de recurso em SQS/SNS/Pub/Sub sem `Principal: *` (ou equivalente) sem condição; separar filas por *tenant* ou sensibilidade quando o isolamento for exigido.
-- **Verificação:** ACT-1: ler configuração do *broker*/IaC, ACLs e políticas de recurso; ACT-2: consulta read-only de ACLs/usuários/*permissions* e políticas; ACT-3 (com T12, em homologação): tentar publicar/consumir sem credencial e com credencial de outro papel e confirmar recusa.
+- **Requisito:** Exigir autenticação de produtores e consumidores (Kafka: SASL/SCRAM, OAUTHBEARER ou mTLS; RabbitMQ: usuários por *vhost* com permissões configure/write/read mínimas, convidado `guest` removido ou restrito ao *localhost*; serviços gerenciados: IAM/RBAC) e TLS em todos os *listeners*; aplicar ACLs por tópico/fila/grupo de consumidores com o princípio de menor privilégio (produtor só escreve, consumidor só lê; criação de tópicos e administração reservadas); *endpoints* de administração e *management UI* fora da internet; políticas de recurso em SQS/SNS/Pub/Sub sem `Principal: *` (ou equivalente) sem condição; separar filas por *tenant* ou sensibilidade quando o isolamento for exigido. No Kafka, `allow.everyone.if.no.acl.found` deve ser `false` (o padrão inseguro `true` libera tudo sem ACL).
+- **Verificação:** ACT-1: ler configuração do *broker*/IaC, ACLs e políticas de recurso; ACT-2 (autorização escrita): consulta read-only de ACLs/usuários/*permissions* e políticas; ACT-3 (T12, em homologação): tentar publicar/consumir sem credencial e com credencial de outro papel e confirmar recusa.
 - **Evidência:** Listagem redigida de ACLs/permissões e políticas (E2); resultado dos testes negativos (E3 em `P2`/`P3`).
 - **PASS:** Autenticação e TLS ativos, ACLs mínimas por tópico/fila e políticas sem acesso público.
 - **FAIL:** *Broker* acessível sem autenticação ou com `guest` ativo; política de fila/tópico com principal público; produtor com permissão de administração. PARTIAL quando as ACLs são por grupo amplo.
@@ -222,7 +222,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Pipelines assíncronos em que consumidores executam ações ou persistem dados a partir de mensagens.
-- **Requisito:** Exigir esquema versionado para mensagens (JSON Schema, Avro/Protobuf com *schema registry*) e validação no consumidor antes de qualquer efeito colateral, tratando o conteúdo como entrada não confiável (injeção em consumidores: M05). Limitar tamanho e número de tentativas; direcionar mensagens que falham a uma *dead-letter queue* (DLQ) com política de acesso restrita (mesmos controles do dado original, pois a DLQ contém dados reais), retenção limitada e alerta em volume; consumidores idempotentes e com chave de deduplicação para suportar *replay*; restringir quem pode reprocessar/repetir mensagens e registrar cada *replay* (quem, quando, intervalo, motivo). Impedir que mensagens de um *tenant* acionem ações em outro (incluir e validar o contexto do *tenant* na mensagem).
+- **Requisito:** Exigir esquema versionado para mensagens (JSON Schema, Avro/Protobuf com *schema registry*) e validação no consumidor antes de qualquer efeito colateral, tratando o conteúdo como entrada não confiável (injeção em consumidores: M05; validação de mensagens de entrada de API/*webhook* é de M06 API-C06, e aqui vale o específico de filas, DLQ e *replay*). Limitar tamanho e número de tentativas; direcionar mensagens que falham a uma *dead-letter queue* (DLQ) com política de acesso restrita (mesmos controles do dado original, pois a DLQ contém dados reais), retenção limitada e alerta em volume; consumidores idempotentes e com chave de deduplicação para suportar *replay*; restringir quem pode reprocessar/repetir mensagens e registrar cada *replay* (quem, quando, intervalo, motivo). Impedir que mensagens de um *tenant* acionem ações em outro (incluir e validar o contexto do *tenant* na mensagem).
 - **Verificação:** ACT-1: ler esquemas, código dos consumidores, configuração de DLQ e permissões; ACT-3 (com T12, em homologação): publicar mensagem malformada e outra duplicada e confirmar rejeição para DLQ sem efeito colateral e idempotência.
 - **Evidência:** Esquemas e política de DLQ (E2); registro dos testes de mensagem inválida e duplicada (E3).
 - **PASS:** Mensagens inválidas não produzem efeito, DLQ é protegida e monitorada, e o *replay* é controlado e idempotente.
@@ -235,7 +235,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** S3 e compatíveis, Azure Blob/Data Lake, Google Cloud Storage e armazenamento de objetos autogerenciado.
 - **Requisito:** Ativar bloqueio de acesso público no nível de conta/organização e de *bucket* (ex.: S3 Block Public Access, *Public access prevention* no GCS, acesso anônimo desabilitado na conta de armazenamento do Azure); proibir ACLs públicas e políticas com `Principal: *` sem condição de origem, exceto *buckets* de conteúdo público formalmente inventariados e servidos preferencialmente por CDN com acesso privado ao *bucket*; aplicar políticas por identidade de menor privilégio (prefixos e ações mínimas, sem `s3:*`), desativar ACLs quando possível, exigir TLS (`aws:SecureTransport` ou equivalente) e criptografia conforme DBS-005. Usar *buckets* separados por sensibilidade e ambiente. Mudança de política de *bucket* em produção é `ACT-6`.
-- **Verificação:** ACT-1: ler IaC e políticas; ACT-2: consulta read-only de configuração de acesso público, ACL e política de cada *bucket*; ACT-2: teste anônimo limitado de listagem/leitura em *buckets* próprios autorizados (poucas requisições).
+- **Verificação:** ACT-1: ler IaC e políticas; ACT-2 (autorização escrita): consulta read-only de configuração de acesso público, ACL e política de cada *bucket*; ACT-3 (T12): teste anônimo limitado de listagem/leitura em *buckets* próprios (acesso que deve ser negado; poucas requisições).
 - **Evidência:** Saída redigida da configuração por *bucket* (E2); resultado do teste anônimo negativo (E3 em `P2`/`P3`).
 - **PASS:** Bloqueio público ativo; nenhum *bucket* não público por design é acessível anonimamente; políticas sem curingas.
 - **FAIL:** *Bucket* com dado `Interno` ou superior acessível anonimamente; política com `*` em ação e principal; bloqueio de conta desativado sem exceção. PARTIAL quando a política é ampla para identidades internas porém sem acesso público.
@@ -246,11 +246,11 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** *Buckets* acessados por clientes via URL pré-assinada/SAS/*signed URL*, por navegadores (CORS) ou com dados cujo apagamento/alteração tem impacto.
-- **Requisito:** Limitar URLs pré-assinadas/SAS ao objeto e operação necessários, com validade curta (recomenda-se ≤ 15 minutos para download e ≤ 1 hora para upload; > 24 horas exige exceção), emitidas após autorização no servidor (M06) e com restrição de tipo/tamanho em *upload*; CORS de *bucket* com origens explícitas e métodos mínimos (proibir `*` com credenciais); habilitar logs de acesso/eventos de dados para buckets `Confidencial`/`Restrito` (DBS-006); ativar versionamento e, quando o impacto de apagamento/ransomware justificar, *object lock*/imutabilidade conforme M15; definir ciclo de vida/expiração conforme M07 (DAT-017) e M16; tratar arquivos enviados por usuários como não confiáveis (M05).
-- **Verificação:** ACT-1: ler código de geração de URLs, configuração de CORS, ciclo de vida e logging; ACT-2: consulta read-only da configuração de CORS, versionamento, logging e *object lock*; ACT-3 (com T12, em homologação): usar URL expirada e URL para outro objeto/operação e confirmar recusa.
+- **Requisito:** Limitar URLs pré-assinadas/SAS ao objeto e operação necessários, com validade curta (padrão ajustável: ≤ 15 minutos para download e ≤ 1 hora para upload; valor maior exige justificativa no inventário; > 24 horas exige `EXC-`), emitidas após autorização no servidor (M06) e com restrição de tipo/tamanho em *upload*; CORS de *bucket* com origens explícitas e métodos mínimos (proibir `*` com credenciais); habilitar logs de acesso/eventos de dados para buckets `Confidencial`/`Restrito` (DBS-006); ativar versionamento e, quando o impacto de apagamento/ransomware justificar, *object lock*/imutabilidade conforme M15; definir ciclo de vida/expiração conforme M07 (DAT-017) e M16; tratar arquivos enviados por usuários como não confiáveis (M05).
+- **Verificação:** ACT-1: ler código de geração de URLs, configuração de CORS, ciclo de vida e logging; ACT-2 (autorização escrita): consulta read-only da configuração de CORS, versionamento, logging e *object lock*; ACT-3 (T12, em homologação): usar URL expirada e URL para outro objeto/operação e confirmar recusa.
 - **Evidência:** Configuração de CORS/versionamento/logs (E2); teste negativo de URL expirada e fora de escopo (E3).
-- **PASS:** URLs curtas e de escopo mínimo, CORS restritivo, logs e versionamento ativos conforme classificação, e testes negativos recusados.
-- **FAIL:** URL com validade longa sem exceção; CORS aberto com credenciais; ausência de logs em *bucket* `Restrito`. PARTIAL quando versionamento está ativo sem política de retenção/expiração de versões.
+- **PASS:** URLs com validade ≤ 1 h para *upload* e ≤ 15 min para *download* (ou valor maior justificado no inventário) e de escopo mínimo, CORS restritivo, logs e versionamento ativos conforme classificação, e testes negativos recusados.
+- **FAIL:** URL com validade > 24 h sem `EXC-`; CORS aberto com credenciais; ausência de logs em *bucket* `Restrito`. PARTIAL quando versionamento está ativo sem política de retenção/expiração de versões, ou validade entre os padrões e 24 h sem justificativa registrada.
 - **Gates:** G2, G5, G7
 - **Referências:** documentação de URLs pré-assinadas e CORS dos provedores; OWASP Cheat Sheet Series (File Upload); NIST SP 800-53 Rev. 5 (AU-2, SC-28)
 
@@ -271,7 +271,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Elasticsearch/OpenSearch/Solr/Meilisearch/Typesense e bancos vetoriais (pgvector, Qdrant, Weaviate, Milvus, Pinecone e equivalentes).
 - **Requisito:** Manter os serviços em rede privada com autenticação habilitada (usuários e papéis/ API keys escopadas; mTLS entre nós), TLS ativo, ausência de acesso anônimo, de portas de administração e de *dashboards* públicos (ex.: Kibana/OpenSearch Dashboards) e de API de gerenciamento sem autenticação; segregar índices/coleções por sensibilidade e, quando multi-tenant, impor filtro/papel/*namespace* por *tenant* no serviço, não apenas na consulta da aplicação; proteger *snapshots* e repositórios de índices (DBS-005); desativar scripts dinâmicos e recursos de execução quando não usados; lembrar que embeddings e índices contêm dados derivados de documentos e herdam a classificação. Autorização por documento em RAG é do M18.
-- **Verificação:** ACT-1: ler configuração e IaC; ACT-2: consulta read-only de usuários/papéis e de configuração de exposição; teste limitado de conexão anônima e TLS a *endpoints* próprios autorizados; ACT-3 (com T12, em homologação): com credencial do *tenant* A, consultar coleção do *tenant* B e confirmar recusa.
+- **Verificação:** ACT-1: ler configuração e IaC; ACT-2 (autorização escrita): consulta read-only de usuários/papéis e de configuração de exposição e checagem de TLS em *endpoints* próprios; ACT-3 (T12): teste limitado de conexão anônima (que deve ser negada) e, em homologação, com credencial do *tenant* A, consultar coleção do *tenant* B e confirmar recusa.
 - **Evidência:** Configuração redigida e lista de papéis (E2); teste anônimo e cruzado negativos (E3 em `P2`/`P3`).
 - **PASS:** Serviço privado, autenticado e com TLS; índices/coleções classificados; teste cruzado recusado.
 - **FAIL:** Serviço de busca/vetorial acessível sem autenticação ou da internet; dashboard público; índice com dado `Restrito` acessível por papel amplo. PARTIAL quando a segregação por *tenant* depende apenas da aplicação em `P2`.
@@ -294,11 +294,11 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Pessoas e ferramentas que acessam diretamente bancos, caches, filas e *buckets* de produção para suporte, correção ou análise.
-- **Requisito:** Proibir conexão direta de estações a serviços de produção sem intermediação; exigir acesso individual e nominal por *bastion*/proxy de banco/PAM (M04) com MFA, acesso temporário com aprovação e registro de sessão/consultas em `P2`/`P3`; proibir credenciais compartilhadas; limitar a papéis *read-only* por padrão (escrita sob mudança aprovada, `ACT-6`); impedir exportações para estações pessoais, aplicando DBS-017 e DAT-015 de M07 quando o objetivo for desenvolvimento ou análise. Correções manuais de dados em produção seguem T07 (⛔ PARE) com *backup* prévio dos registros afetados.
-- **Verificação:** ACT-1: ler procedimento, regras de rede e listas de acesso; ACT-2: consulta read-only de usuários com acesso direto e dos últimos logins em amostra; verificar se as estações administrativas alcançam diretamente o serviço.
-- **Evidência:** Lista de acessos humanos com justificativa (E2); registros de sessão ou de consultas de uma operação recente (E2).
+- **Requisito:** O modelo de acesso humano a produção (intermediação, JIT, MFA, registro de sessão, contas privilegiadas) é de M04 (PAM-004 e PAM-014, donos); este requisito referencia esses requisitos e acrescenta apenas o específico de dados: acesso individual e nominal e sem credencial compartilhada em todos os perfis; em `P1`, acesso direto nominal com MFA e sem exposição pública é aceitável, e a intermediação por *bastion*/proxy de banco/PAM com acesso temporário e registro de sessão/consultas vale a partir de `P2` (alinhado a PAM-004); papéis *read-only* por padrão (escrita sob mudança aprovada, `ACT-6`); proibição de exportar dados para estações pessoais, aplicando DBS-017 e M07 DAT-015 (dono do tópico dados de produção fora de produção) quando o objetivo for desenvolvimento ou análise. Correções manuais de dados em produção seguem T07 (⛔ PARE) com *backup* prévio dos registros afetados.
+- **Verificação:** ACT-1: ler procedimento, regras de rede e listas de acesso; ACT-2 (autorização escrita): consulta read-only de usuários com acesso direto e dos últimos logins em amostra; em `P2`/`P3`, ACT-3 (T12): confirmar que uma estação administrativa de teste não alcança diretamente o serviço (recusa esperada; E3).
+- **Evidência:** Lista de acessos humanos com justificativa (E2); registros de sessão ou de consultas de uma operação recente (E2); teste de recusa de conexão direta (E3 em `P2`/`P3`).
 - **PASS:** Acesso humano é nominal, intermediado, temporário e auditado, e não há credencial compartilhada.
-- **FAIL:** Acesso direto com credencial compartilhada ou permanente a produção; alterações de dados sem T07. PARTIAL quando o acesso é nominal porém sem registro de sessão em `P2`.
+- **FAIL:** Acesso direto com credencial compartilhada ou permanente a produção; alterações de dados sem T07. PARTIAL quando o acesso é nominal porém sem registro de sessão em `P2`. Em `P1`, acesso nominal com MFA e sem credencial compartilhada é `PASS`.
 - **Gates:** G1, G6, G7
 - **Referências:** NIST SP 800-53 Rev. 5 (AC-2, AC-17, AU-12); CIS Controls v8.1 (5, 6); NIST SP 800-207
 
@@ -345,7 +345,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Serviços gerenciados acessados por rede pública por padrão (storage, bancos PaaS, filas, *warehouses*) em ambiente com dados `Confidencial`/`Restrito`.
 - **Requisito:** Usar *private endpoints*/*private link*/*VPC endpoints* com políticas de recurso que limitem a origem (VPC/identidade) e desativar o acesso público do serviço; restringir saída para serviços de dados de terceiros e para contas/projetos externos por política (ex.: condições de organização/conta) para dificultar exfiltração por credencial comprometida (rede e egress em M10/M11).
-- **Verificação:** ACT-2: consulta read-only de endpoints, políticas de recurso e *public network access*; teste limitado de acesso fora da rede privada a serviços próprios autorizados.
+- **Verificação:** ACT-2 (autorização escrita): consulta read-only de endpoints, políticas de recurso e *public network access*; ACT-3 (T12): teste limitado de acesso fora da rede privada a serviços próprios (acesso que deve ser negado).
 - **Evidência:** Configuração redigida (E2); teste de acesso externo negado (E3).
 - **PASS:** Acesso público desativado e política limita origem; acesso externo negado.
 - **FAIL:** Serviço sensível mantém endpoint público sem decisão registrada.
@@ -392,7 +392,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 ### 6.2 Assess & Harden
 
 1. **Descobrir (ACT-1/ACT-2).** Listar todos os serviços de dados da conta/projeto e do IaC (leitura); cruzar com o inventário e identificar serviços "sombra" (DBS-001). Confirmar escopo e direito de uso (G0).
-2. **Medir exposição primeiro (ACT-2).** Para cada serviço, verificar configuração de exposição, autenticação, TLS e acesso público de *buckets*. Verificações externas são limitadas aos próprios ativos e com poucas requisições; `ACT-3` exige T12.
+2. **Medir exposição primeiro (ACT-2).** Para cada serviço, verificar configuração de exposição, autenticação, TLS e acesso público de *buckets*. Verificação de portas e qualquer conexão de prova a partir de fora são `ACT-3` e exigem T12 em todos os perfis (alvos inventariados, poucas tentativas, aviso ao SOC); `ACT-2` serve apenas à consulta de configuração.
 3. **Se um serviço estiver exposto sem autenticação.** Registrar achado `F-` `Crítico`/`Alto`, preservar evidência mínima e escalar de imediato (M14) — avaliar possível comprometimento já ocorrido; não acessar nem copiar o conteúdo além do mínimo para provar a exposição.
 4. **Auditar privilégios e isolamento (ACT-2/ACT-3).** Consultar catálogos de privilégio, RLS, regras de BaaS, ACLs de filas e permissões de caches; testar isolamento em homologação.
 5. **Verificar baseline e patches (ACT-2).** Executar a verificação do baseline e comparar versões com fim de suporte e CVEs conhecidas (CISA KEV).
@@ -409,13 +409,13 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 | Baseline de banco e SO | CIS-CAT, scripts de auditoria do fornecedor, `lynis` (host) | ACT-2 | Executar em modo de avaliação; comparar à versão do benchmark; pode exigir conta com leitura de configuração |
 | Consultas read-only a catálogos | `psql`/`mysql` com conta de auditoria (`pg_roles`, `information_schema`), `ACL LIST` do Redis, `rabbitmqctl list_permissions`, `kafka-acls --list` | ACT-2 | Apenas metadados; não ler dados de negócio; não alterar |
 | Auditoria de banco | pgaudit, plugins de auditoria do MySQL/MongoDB/SQL Server, logs de dados do provedor | ACT-1/ACT-2 | Impacto de desempenho e volume de logs; configuração exige mudança (ACT-5/ACT-6) |
-| Teste de exposição | Consulta de regras de rede (IaC, `describe-security-groups`), checagem limitada de portas em ativos próprios | ACT-2 (poucas requisições); varredura ativa ampla ACT-3 | Somente ativos próprios, com T12 em `P3`; nunca varredura em ativos de terceiros |
-| Análise de IaC | Checkov, tfsec/Trivy config, KICS, OPA/Conftest | ACT-1 | Falsos positivos; não vê o estado real (drift: M11) |
+| Teste de exposição | Consulta de regras de rede (IaC, `describe-security-groups`) | ACT-2 (consulta de configuração); verificação de portas a partir de fora, *scan* de segmento e descoberta ativa: ACT-3 com T12 em todos os perfis | Somente ativos próprios inventariados, poucas tentativas, aviso ao SOC; nunca varredura em ativos de terceiros |
+| Análise de IaC | Checkov, tfsec/Trivy config, KICS, OPA/Conftest | ACT-2 (execução pelo agente no repositório); ACT-1 (relatório fornecido) | Falsos positivos; não vê o estado real (drift: M11) |
 | Regras de BaaS | Firebase Emulator Suite e testes de regras, linter de RLS do Supabase (`supabase db lint`) | ACT-1/ACT-3 (emulador) | Usar emulador/projeto de teste; não executar contra produção |
-| Descoberta de dados sensíveis | Macie, Purview, Google Sensitive Data Protection | ACT-2 | Amostragem mínima; resultados redigidos |
+| Descoberta de dados sensíveis | Macie, Purview, Google Sensitive Data Protection | ACT-2 | Leem o conteúdo de dados reais: autorização escrita que cubra a inspeção de conteúdo, amostragem mínima, saída em contagens e metadados (inventário de dados é de M07) |
 | Testes de isolamento | Testes automatizados de integração com dois *tenants* sintéticos | ACT-3 | Homologação com T12; resultado deve incluir caso negativo |
 
-O agente verifica a disponibilidade; não instala nem executa ferramentas fora do escopo autorizado.
+Consultas a sistemas vivos com credencial são `ACT-2` e exigem autorização escrita (`autorizacao-mudancas.md` §3); ler export fornecido pelo responsável é `ACT-1`. O agente verifica a disponibilidade; não instala nem executa ferramentas fora do escopo autorizado.
 
 ## 8. Evidências esperadas
 
@@ -436,7 +436,7 @@ As regras de redação seguem [evidencias-estados.md](../core/evidencias-estados
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação do domínio.** O domínio DBS é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` (ou `NOT_APPLICABLE` justificado), e as condicionais com gatilho presente estão `PASS` ou têm decisão registrada. Qualquer `FAIL` em requisito `P1` torna o domínio `FAIL`. Cada tecnologia da amostra é avaliada separadamente (um banco `PASS` não cobre um cache `FAIL`). Sem evidência de força suficiente, o estado permanece `NOT_TESTED`; sem acesso, `BLOCKED`. Para gates, `PARTIAL` equivale a falha.
+**Agregação do domínio.** O domínio DBS é conforme somente nos termos de [evidencias-estados.md](../core/evidencias-estados.md) §9.3 e de [gates.md](../core/gates.md): todos os requisitos obrigatórios aplicáveis ao perfil em `PASS`, `NOT_APPLICABLE` justificado ou exceção vigente, e as condicionais com gatilho presente em `PASS` ou com decisão registrada. Este módulo não define agregação nem regra de gate próprias; reportar a contagem por estado. Cada tecnologia da amostra é avaliada separadamente (um banco `PASS` não cobre um cache `FAIL`). Sem evidência de força suficiente, o estado permanece `NOT_TESTED`; sem acesso, `BLOCKED`.
 
 **Falhas que tipicamente são `Crítico`/`Alto`** (orientação; a severidade final segue [risco-excecoes.md](../core/risco-excecoes.md)):
 - Banco, cache, índice de busca, *broker* ou *bucket* com dados sensíveis acessíveis da internet sem autenticação (DBS-001, DBS-002, DBS-010, DBS-013, DBS-016).
@@ -450,11 +450,11 @@ As regras de redação seguem [evidencias-estados.md](../core/evidencias-estados
 
 ## 10. Exceções e escalonamento
 
-**Pode ser excepcionado (T10, prazo ≤ 90 dias)** com controles compensatórios: exposição por lista restrita de IPs durante migração (com autenticação forte, TLS, monitoramento e prazo curto); versão do motor fora de suporte com isolamento de rede, monitoramento adicional e plano de atualização; TLS opcional em canal local de baixa sensibilidade com segmentação; privilégios de leitura mais amplos para análise com mascaramento e registro; URL pré-assinada com validade superior ao recomendado para arquivos grandes (com escopo de objeto único).
+**Pode ser excepcionado (T10; duração máxima conforme [risco-excecoes.md](../core/risco-excecoes.md) §9, pela severidade do achado antes dos controles compensatórios)** com controles compensatórios: exposição por lista restrita de IPs durante migração (com autenticação forte, TLS, monitoramento e prazo curto); versão do motor fora de suporte com isolamento de rede, monitoramento adicional e plano de atualização; TLS opcional em canal local de baixa sensibilidade com segmentação; privilégios de leitura mais amplos para análise com mascaramento e registro; URL pré-assinada com validade superior ao recomendado para arquivos grandes (com escopo de objeto único).
 
 **Não pode ser excepcionado:** acesso público/anônimo a serviço com dado `Confidencial`/`Restrito`; credencial padrão em serviço exposto; chave de serviço de BaaS em código cliente; regra de BaaS aberta com dados reais; aplicação como superusuário em *tenant* compartilhado; acesso de produção com credencial compartilhada permanente.
 
-**Aprovação (papéis):** dono do dado e responsável técnico do serviço (`P1`/`P2`); em `P3`, também o responsável de segurança/CISO e, quando houver dado pessoal, o encarregado (DPO).
+**Aprovação:** autoridade mínima conforme a tabela de [risco-excecoes.md](../core/risco-excecoes.md) §8 (por severidade residual e perfil). Este módulo acrescenta: o responsável técnico do serviço é consultado e, quando houver dado pessoal, o encarregado (DPO); o agente redige a exceção e nunca a aprova.
 
 **Escalonar** imediatamente ao responsável pelo sistema e ao Chief Security Architect, com acionamento de M14: serviço de dados exposto sem autenticação com dados reais (possível comprometimento prévio), indício de exfiltração, credencial de BaaS/administração exposta (com M07 para revogação), perda de isolamento entre *tenants* (com M16 para avaliação de notificação).
 
@@ -497,13 +497,15 @@ ALTER TABLE orders FORCE ROW LEVEL SECURITY;
 CREATE POLICY tenant_isolation ON orders
   USING (tenant_id = current_setting('app.tenant_id')::uuid)
   WITH CHECK (tenant_id = current_setting('app.tenant_id')::uuid);
--- A aplicação define app.tenant_id a partir da sessão autenticada, nunca de entrada não validada.
+-- A aplicação define o contexto por TRANSAÇÃO, a partir da sessão autenticada (nunca de entrada não validada):
+--   BEGIN; SELECT set_config('app.tenant_id', $1, true);  -- true = escopo de transação (SET LOCAL)
+-- Com pool (ex.: PgBouncer em modo transação), nunca usar SET de sessão; resetar o contexto ao devolver a conexão.
 ```
 
 ```conf
 # Redis (exemplo conceitual): ACL mínima, TLS e comandos de risco negados
 protected-mode yes
-bind 10.0.0.5
+bind 192.0.2.10   # endereço fictício de documentação
 tls-port 6379
 port 0
 user default off
@@ -519,18 +521,16 @@ user app on >EXAMPLE_ONLY_NOT_A_SECRET ~app:* +@read +@write -@dangerous -@admin
 **Agente (triagem, `ACT-0`/`ACT-1`):** "Perfil assumido `P2` (dados de clientes, premissa registrada); modo `AH`. Vou usar o M08, com M07 para chaves/segredos. Preciso do escopo (projeto e conta), da permissão para consultas read-only de configuração (`ACT-2`) e de acesso de leitura ao repositório. Não farei testes de acesso ativos nem contra produção sem T12."
 
 **Agente (análise, `ACT-1`):** "Resultados preliminares:
-- DBS-009 `FAIL` (E2, confiança Alta): a chave `service_role` aparece no código do aplicativo (valor `<REDACTED>`). Achado `F-001`, `Crítico` (a chave contorna RLS). É preciso revogar e rotacionar (M07, DAT-013).
-- DBS-009 (RLS) `PARTIAL` (E2): a tabela `profiles` tem RLS; `invoices` não tem RLS e está exposta pelo esquema público. Achado `F-002`, `Alto`.
+- DBS-009 `FAIL` (E2, confiança Alta): a chave `service_role` aparece no código do aplicativo (valor `<REDACTED>`), e a tabela `invoices` está exposta pelo esquema público sem RLS (`profiles` tem RLS). Achado `F-001` (`service_role`, `Crítico`: contorna RLS) e achado `F-002` (`invoices` sem RLS, `Alto`). Ambos são `FAIL` pelo critério do requisito, sem `PARTIAL`. É preciso revogar e rotacionar a chave (M07, DAT-013).
 - DBS-010 `NOT_TESTED`: não tenho a configuração do Redis; peço o `redis.conf`/parâmetros do serviço gerenciado.
 - DBS-001 `BLOCKED`: sem listagem de recursos de rede; indico o que preciso (regras de entrada).
-- DBS-003, DBS-008 `NOT_TESTED` (precisam de `ACT-2`/`ACT-3` autorizados)."
+- DBS-003, DBS-008 `NOT_TESTED` (precisam de `ACT-2` autorizado e de `ACT-3` com T12)."
 
-**Agente (parada):** "⛔ PARE. A rotação da `service_role` e a ativação de RLS em `invoices` são mudanças em produção (`ACT-6`). Preparei: (1) T07 para rotação; (2) script de RLS com política por `auth.uid()` e teste negativo para homologação; (3) T08: antes de ativar RLS, validar as consultas do aplicativo em homologação, pois a ativação pode devolver resultados vazios; reversão por `ALTER TABLE ... DISABLE ROW LEVEL SECURITY` mediante aprovação. Não executarei nada em produção sem T07 aprovado por pessoa autorizada."
+**Agente (parada):** "⛔ PARE. A rotação da `service_role` e a ativação de RLS em `invoices` são mudanças em produção (`ACT-6`). Preparei: (1) T07 para rotação; (2) script de RLS com política por `auth.uid()` e teste negativo para homologação; (3) T08: antes de ativar RLS, validar as consultas do aplicativo em homologação, pois a ativação pode devolver resultados vazios; reversão por `ALTER TABLE ... DISABLE ROW LEVEL SECURITY` mediante aprovação. Não executarei nada em produção sem T07 aprovado por pessoa autorizada diferente de quem implementa, com janela e executor nomeado."
 
 **Usuário:** "Aprovado para homologação apenas; produção na sexta."
 
-**Agente:** "Registrado em `CHG-001` (apenas `ACT-5`). Executarei em homologação o script de RLS e o teste cruzado (usuário A lê fatura de B: esperado vazio), registrarei E3 e atualizarei DBS-009 para `PARTIAL`/`PASS` conforme o resultado. Em produção, aguardo T07. DBS-010 e DBS-001 seguem `NOT_TESTED`/`BLOCKED` até receber os dados pedidos."
-
+**Agente (conferência):** "Isso cobre apenas `ACT-5`: aplicar o script em homologação. Para registrar `CHG-001` preciso confirmar: aprovação do responsável técnico (nome e papel), plano de testes T09, estratégia de *rollback* e dados de homologação não reais ou mascarados. Com isso, aplico o script em homologação (`ACT-5`). **Isso não autoriza o teste cruzado** (usuário A lê fatura de B), que é `ACT-3` e exige T12 próprio, separado da aprovação de mudança. Peço o T12 com: alvos e exclusões (somente o projeto de homologação), ações permitidas (leitura/escrita cruzada com contas de teste), janela, limites de taxa, contas de teste A e B, contatos técnico e de emergência, critérios de parada, tratamento de dados (sintéticos), aviso ao SOC/provedor quando aplicável. Quando o T12 estiver completo e aprovado por quem tem autoridade sobre o ativo, executo o teste (incluindo requisições intercaladas de A e B na mesma conexão do *pool*), registro E3 e atualizo DBS-008/DBS-009. Até lá, não executo nenhum teste ativo. Em produção, aguardo o T07 completo de sexta. DBS-010 e DBS-001 seguem `NOT_TESTED`/`BLOCKED` até receber os dados pedidos."
 
 ## 14. Referências oficiais
 
@@ -580,3 +580,4 @@ user app on >EXAMPLE_ONLY_NOT_A_SECRET ~app:* +@read +@write -@dangerous -@admin
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Data Security (construção 2026-12-11) | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-B (RB-001, RB-004, RB-006, RB-013, RB-042, RB-069 a RB-075) |

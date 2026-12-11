@@ -190,6 +190,7 @@ Entradas criadas na integração para referências que os autores dos módulos u
 | REF-130 | ISO/IEC 27701 — gestão de informações de privacidade | não verificada | ISO/IEC | https://www.iso.org/ | — | NÃO_VERIFICADO | — | M16 | Entrada complementar: citada por módulo; URL informada pelo autor do módulo, não verificada nesta construção. |
 | REF-131 | AICPA SOC 2 — critérios de serviços confiáveis | não verificada | AICPA | https://www.aicpa-cima.com/ | — | NÃO_VERIFICADO | — | M17 | Entrada complementar: citada por módulo; URL informada pelo autor do módulo, não verificada nesta construção. |
 | REF-132 | ISO/IEC 27017 — controles de segurança para serviços em nuvem | não verificada | ISO/IEC | https://www.iso.org/standard/43757.html | — | NÃO_VERIFICADO | — | M17 | Entrada complementar: citada por módulo; URL informada pelo autor do módulo, não verificada nesta construção. |
+| REF-133 | NIST SPs complementares de criptografia e armazenamento (800-131A Rev. 2, 800-38D, 800-38E, 800-57 Part 2, 800-209) | não verificada | NIST | https://csrc.nist.gov/publications/sp | — | NÃO_VERIFICADO | — | M07 | Entrada complementar: citada por módulo; URL informada pelo autor do módulo, não verificada nesta construção. |
 
 ## 4. Divergências em relação ao catálogo base
 

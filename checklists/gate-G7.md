@@ -64,8 +64,8 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [IAM-016](../modules/M03-identidade-autenticacao-autorizacao.md#iam-016--revisão-periódica-de-acessos) | Revisão periódica de acessos | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-017](../modules/M03-identidade-autenticacao-autorizacao.md#iam-017--identidades-não-humanas-inventário-dono-escopo-e-rotação) | Identidades não humanas: inventário, dono, escopo e rotação | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-018](../modules/M03-identidade-autenticacao-autorizacao.md#iam-018--eventos-de-identidade-registrados) | Eventos de identidade registrados | OBRIG. | P1, P2, P3 |  |  |  |
-| [IAM-019](../modules/M03-identidade-autenticacao-autorizacao.md#iam-019--impersonação-login-como-restrita-e-auditada) | Impersonação ("login como") restrita e auditada | OBRIG. | P1, P2, P3 |  |  |  |
-| [IAM-020](../modules/M03-identidade-autenticacao-autorizacao.md#iam-020--plano-de-emergência-break-glass-antes-de-impor-mfa-e-mudanças-no-idp) | Plano de emergência (break-glass) antes de impor MFA e mudanças no IdP | OBRIG. | P1, P2, P3 |  |  |  |
+| [IAM-019](../modules/M03-identidade-autenticacao-autorizacao.md#iam-019--impersonação-login-como-aspecto-de-identidade-e-sessão) | Impersonação ("login como"): aspecto de identidade e sessão | OBRIG. | P1, P2, P3 |  |  |  |
+| [IAM-020](../modules/M03-identidade-autenticacao-autorizacao.md#iam-020--pré-condição-de-emergência-antes-de-impor-mfa-e-mudanças-no-idp) | Pré-condição de emergência antes de impor MFA e mudanças no IdP | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-C03](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c03--acesso-condicional-e-confiança-de-dispositivo) | Acesso condicional e confiança de dispositivo | COND. | P2, P3 |  |  |  |
 | [IAM-C04](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c04--autenticação-adaptativa-baseada-em-risco) | Autenticação adaptativa baseada em risco | COND. | P2, P3 |  |  |  |
 | [IAM-C07](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c07--provisionamento-scim-e-federação-de-idp-corporativo) | Provisionamento SCIM e federação de IdP corporativo | COND. | P2, P3 |  |  |  |
@@ -77,7 +77,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [PAM-001](../modules/M04-pam-sod-insider-risk.md#pam-001--inventário-de-contas-privilegiadas-humanas-e-não-humanas) | Inventário de contas privilegiadas humanas e não humanas | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-002](../modules/M04-pam-sod-insider-risk.md#pam-002--contas-administrativas-separadas-das-de-uso-diário) | Contas administrativas separadas das de uso diário | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-003](../modules/M04-pam-sod-insider-risk.md#pam-003--cofre-pam-e-fim-de-credenciais-privilegiadas-compartilhadas-e-estáticas) | Cofre PAM e fim de credenciais privilegiadas compartilhadas e estáticas | OBRIG. | P1, P2, P3 |  |  |  |
-| [PAM-004](../modules/M04-pam-sod-insider-risk.md#pam-004--intermediação-e-gravação-de-sessões-privilegiadas) | Intermediação e gravação de sessões privilegiadas | OBRIG. | P2, P3 |  |  |  |
+| [PAM-004](../modules/M04-pam-sod-insider-risk.md#pam-004--intermediação-e-gravação-de-sessões-privilegiadas) | Intermediação e gravação de sessões privilegiadas | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-005](../modules/M04-pam-sod-insider-risk.md#pam-005--acesso-just-in-time-e-just-enough-sem-privilégio-permanente) | Acesso just-in-time e just-enough, sem privilégio permanente | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-006](../modules/M04-pam-sod-insider-risk.md#pam-006--contas-break-glass-seladas-monitoradas-e-testadas) | Contas break-glass seladas, monitoradas e testadas | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-007](../modules/M04-pam-sod-insider-risk.md#pam-007--administração-somente-a-partir-de-dispositivos-gerenciados-e-endurecidos-paw-em-p3) | Administração somente a partir de dispositivos gerenciados e endurecidos; PAW em P3 | OBRIG. | P2, P3 |  |  |  |
@@ -89,7 +89,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [PAM-013](../modules/M04-pam-sod-insider-risk.md#pam-013--registro-e-alerta-de-atividade-privilegiada) | Registro e alerta de atividade privilegiada | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-014](../modules/M04-pam-sod-insider-risk.md#pam-014--acesso-de-desenvolvedores-à-produção) | Acesso de desenvolvedores à produção | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-015](../modules/M04-pam-sod-insider-risk.md#pam-015--rotação-e-governança-de-credenciais-de-nhis-privilegiadas) | Rotação e governança de credenciais de NHIs privilegiadas | OBRIG. | P1, P2, P3 |  |  |  |
-| [PAM-016](../modules/M04-pam-sod-insider-risk.md#pam-016--ferramentas-de-suporte-impersonação-e-acesso-administrativo-a-dados-de-clientes) | Ferramentas de suporte, impersonação e acesso administrativo a dados de clientes | OBRIG. | P2, P3 |  |  |  |
+| [PAM-016](../modules/M04-pam-sod-insider-risk.md#pam-016--ferramentas-de-suporte-impersonação-e-acesso-administrativo-a-dados-de-clientes) | Ferramentas de suporte, impersonação e acesso administrativo a dados de clientes | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-017](../modules/M04-pam-sod-insider-risk.md#pam-017--revogação-imediata-de-privilégios-no-desligamento-e-na-mudança-de-função) | Revogação imediata de privilégios no desligamento e na mudança de função | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-018](../modules/M04-pam-sod-insider-risk.md#pam-018--triagem-de-pessoal-para-funções-privilegiadas-conforme-a-lei) | Triagem de pessoal para funções privilegiadas, conforme a lei | OBRIG. | P2, P3 |  |  |  |
 | [PAM-019](../modules/M04-pam-sod-insider-risk.md#pam-019--governança-do-programa-de-insider-risk-com-validação-jurídica) | Governança do programa de insider risk com validação jurídica | OBRIG. | P2, P3 |  |  |  |
@@ -225,6 +225,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [NET-019](../modules/M10-redes-dns-tls-segmentacao.md#net-019--redes-sem-fio-autenticação-forte-e-isolamento-de-convidados) | Redes sem fio: autenticação forte e isolamento de convidados | OBRIG. | P1, P2, P3 |  |  |  |
 | [NET-020](../modules/M10-redes-dns-tls-segmentacao.md#net-020--gestão-da-superfície-de-ataque-externa) | Gestão da superfície de ataque externa | OBRIG. | P2, P3 |  |  |  |
 | [NET-021](../modules/M10-redes-dns-tls-segmentacao.md#net-021--telemetria-de-rede-para-detecção) | Telemetria de rede para detecção | OBRIG. | P2, P3 |  |  |  |
+| [NET-022](../modules/M10-redes-dns-tls-segmentacao.md#net-022--hsts-em-endpoints-web-servidos-por-https) | HSTS em endpoints web servidos por HTTPS | OBRIG. | P1, P2, P3 |  |  |  |
 | [NET-C02](../modules/M10-redes-dns-tls-segmentacao.md#net-c02--dnssec) | DNSSEC | COND. | P2, P3 |  |  |  |
 | [NET-C03](../modules/M10-redes-dns-tls-segmentacao.md#net-c03--mta-sts-e-tls-rpt) | MTA-STS e TLS-RPT | COND. | P2, P3 |  |  |  |
 | [NET-C04](../modules/M10-redes-dns-tls-segmentacao.md#net-c04--pki-privada-para-mtls-interno) | PKI privada para mTLS interno | COND. | P2, P3 |  |  |  |
@@ -304,7 +305,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [DET-006](../modules/M14-logging-deteccao-resposta.md#det-006--acesso-restrito-aos-logs-e-à-plataforma-de-detecção) | Acesso restrito aos logs e à plataforma de detecção | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-007](../modules/M14-logging-deteccao-resposta.md#det-007--retenção-de-logs-conforme-lei-e-necessidade) | Retenção de logs conforme lei e necessidade | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-008](../modules/M14-logging-deteccao-resposta.md#det-008--centralização-de-logs-e-siem) | Centralização de logs e SIEM | OBRIG. | P1, P2, P3 |  |  |  |
-| [DET-009](../modules/M14-logging-deteccao-resposta.md#det-009--monitoramento-da-saúde-das-fontes-de-log) | Monitoramento da saúde das fontes de log | OBRIG. | P2, P3 |  |  |  |
+| [DET-009](../modules/M14-logging-deteccao-resposta.md#det-009--monitoramento-da-saúde-das-fontes-de-log) | Monitoramento da saúde das fontes de log | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-010](../modules/M14-logging-deteccao-resposta.md#det-010--cobertura-de-detecção-para-cloud-e-endpoint) | Cobertura de detecção para cloud e endpoint | OBRIG. | P2, P3 |  |  |  |
 | [DET-011](../modules/M14-logging-deteccao-resposta.md#det-011--engenharia-de-detecção-como-código-mapeada-ao-attck) | Engenharia de detecção como código mapeada ao ATT&CK | OBRIG. | P2, P3 |  |  |  |
 | [DET-012](../modules/M14-logging-deteccao-resposta.md#det-012--casos-de-uso-mínimos-de-detecção) | Casos de uso mínimos de detecção | OBRIG. | P1, P2, P3 |  |  |  |
@@ -377,7 +378,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [PRV-017](../modules/M16-privacidade-protecao-dados.md#prv-017--dados-de-crianças-e-adolescentes) | Dados de crianças e adolescentes | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-018](../modules/M16-privacidade-protecao-dados.md#prv-018--dados-pessoais-sensíveis-e-categorias-especiais) | Dados pessoais sensíveis e categorias especiais | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-019](../modules/M16-privacidade-protecao-dados.md#prv-019--privacidade-em-logs-telemetria-e-analytics) | Privacidade em logs, telemetria e analytics | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-021](../modules/M16-privacidade-protecao-dados.md#prv-021--privacidade-em-ia-base-legal-minimização-e-uso-de-dados-para-treinamento) | Privacidade em IA: base legal, minimização e uso de dados para treinamento | OBRIG. | P2, P3 |  |  |  |
+| [PRV-021](../modules/M16-privacidade-protecao-dados.md#prv-021--privacidade-em-ia-base-legal-minimização-e-uso-de-dados-para-treinamento) | Privacidade em IA: base legal, minimização e uso de dados para treinamento | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-C02](../modules/M16-privacidade-protecao-dados.md#prv-c02--plataforma-de-gestão-de-consentimento-e-preferências) | Plataforma de gestão de consentimento e preferências | COND. | P2, P3 |  |  |  |
 | [PRV-C03](../modules/M16-privacidade-protecao-dados.md#prv-c03--ferramenta-de-mapeamento-de-dados-e-automação-do-ropa) | Ferramenta de mapeamento de dados e automação do RoPA | COND. | P2, P3 |  |  |  |
 | [PRV-C04](../modules/M16-privacidade-protecao-dados.md#prv-c04--auditoria-periódica-de-privacidade-e-testes-de-direitos) | Auditoria periódica de privacidade e testes de direitos | COND. | P3 |  |  |  |

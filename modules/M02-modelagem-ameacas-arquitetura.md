@@ -88,8 +88,8 @@ Esta tabela cobre os **riscos do próprio processo de modelagem e desenho** (o q
 |---|---|---|---|
 | Modelo | Leve: 1 página, DFD simples, principais ameaças (≥ 5), premissas | DFD com fronteiras de confiança, STRIDE por elemento/fronteira, rastreio ameaça → requisito → módulo | Modelo formal: PASTA ou equivalente, árvores de ataque para ativos críticos, ameaças mapeadas a técnicas ATT&CK |
 | Revisão | Autorrevisão do arquiteto + checklist | Revisor independente (diferente do autor) | Segundo especialista de segurança, registro de revisão e aprovação em `G1` |
-| Atualização | Em mudanças relevantes de fluxo ou dado | Gatilhos da TMA-012 + revisão em `G7` anual | Gatilhos + revisão em `G7` semestral e após incidente relevante |
-| ADRs | Decisões de segurança relevantes em lista | ADR por decisão que mexe em fronteira, identidade, dados ou isolamento | ADR com alternativas, riscos e revisão independente |
+| Atualização | Gatilhos da TMA-012 + revisão anual (G7-9) | Gatilhos da TMA-012 + revisão semestral (G7-9, `gates.md` §11) | Gatilhos + revisão trimestral para sistemas críticos (G7-9) e após incidente relevante |
+| ADRs | Lista de decisões de segurança com data e justificativa | ADR por decisão que mexe em fronteira, identidade, dados ou isolamento | ADR com alternativas, riscos e revisão independente |
 | Rastreabilidade | Ameaça → controle | Ameaça → requisito → evidência | Idem + risco residual em T04 com dono e prazo |
 
 Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa ([triagem-perfis](../core/triagem-perfis.md)).
@@ -163,8 +163,8 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Requisito:** Projetar de modo que cada requisição a recurso protegido seja autenticada e autorizada por si mesma, no ponto de aplicação, independentemente de origem de rede (rede interna, VPN ou *peering* não concedem acesso por si). Registrar no desenho: (a) qual componente decide e qual aplica a política de acesso para cada recurso; (b) que identidade (usuário, workload, dispositivo quando exigido) é verificada; (c) que sinal de contexto é usado em `P3` (postura do dispositivo, risco). Interfaces administrativas e de gestão não são expostas sem autenticação forte e passam por ponto de aplicação distinto do plano de dados.
 - **Verificação:** ACT-1: ler DFD e configuração e listar os componentes que aceitam chamadas sem autenticar o chamador; ACT-3 (com T12, em homologação): de um segmento interno de teste, chamar um serviço interno sem credencial e confirmar recusa (teste negativo).
 - **Evidência:** Matriz recurso × ponto de decisão/aplicação × identidade verificada (E1/E2); registro do teste negativo (E3 em `P2`/`P3`).
-- **PASS:** Todo recurso protegido tem ponto de aplicação que exige identidade verificada; o teste negativo de chamada interna sem credencial foi recusado.
-- **FAIL:** Serviço ou console confia em origem de rede, cabeçalho de identidade não verificado ou "rede interna"; chamada interna sem credencial é aceita (PARTIAL quando a exceção for documentada, com prazo, para um componente legado).
+- **PASS:** Todo recurso protegido tem ponto de aplicação que exige identidade verificada e, em `P2`/`P3`, o teste negativo de chamada interna sem credencial foi recusado (E3); em `P1`, E2 com a limitação registrada.
+- **FAIL:** Serviço ou console confia em origem de rede, cabeçalho de identidade não verificado ou "rede interna"; chamada interna sem credencial é aceita. Com `EXC-` vigente (ex.: componente legado, com prazo) o estado permanece `FAIL` (ver core); o gate pode ser `APROVADO COM EXCEÇÕES`.
 - **Gates:** G1, G5, G7
 - **Referências:** NIST SP 800-207; CISA Zero Trust Maturity Model v2.0; NIST SP 800-53 Rev. 5 (AC-3, AC-4)
 
@@ -175,8 +175,8 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Requisito:** Para cada ameaça Alto/Crítico do modelo, indicar no mínimo duas camadas de controle independentes (por exemplo: validação + autorização + limitação de dano) e o **raio de explosão** esperado se a primeira camada falhar. Compartimentalizar por criticidade e função (contas, redes lógicas, bancos, segredos e identidades de workload separados entre componentes de criticidade distinta; nenhum segredo ou credencial compartilhado entre serviços independentes). Definir no desenho o conjunto mínimo de permissões de cada identidade de componente (menor privilégio), sem curingas (`*`) em ação e recurso sem justificativa registrada.
 - **Verificação:** ACT-1: para 3 ameaças Alto/Crítico, verificar as camadas listadas e conferir na configuração/IaC que ambas existem; inspecionar políticas de identidade de componentes e listar curingas e credenciais compartilhadas.
 - **Evidência:** Coluna de camadas de controle e raio de explosão no T03 (E1); inspeção de políticas/IaC redigida (E2).
-- **PASS:** Ameaças Alto/Crítico amostradas têm ≥ 2 camadas independentes implementadas conforme inspeção; nenhuma credencial compartilhada entre componentes de criticidade distinta; curingas apenas com justificativa.
-- **FAIL:** Ameaça Alto/Crítico depende de um único controle; credencial compartilhada entre componentes de criticidade distinta; identidade de componente com permissões administrativas amplas sem justificativa (PARTIAL quando a segunda camada estiver planejada com prazo e a primeira verificada).
+- **PASS:** Ameaças Alto/Crítico amostradas têm ≥ 2 camadas independentes implementadas conforme inspeção; nenhuma credencial compartilhada entre serviços independentes (nem entre componentes de criticidade distinta); curingas apenas com justificativa.
+- **FAIL:** Ameaça Alto/Crítico depende de um único controle; credencial compartilhada entre serviços independentes; identidade de componente com permissões administrativas amplas sem justificativa (PARTIAL quando a segunda camada estiver planejada com prazo e a primeira verificada).
 - **Gates:** G1, G4, G7
 - **Referências:** NIST SP 800-53 Rev. 5 (AC-6, SC-7); NIST SP 800-207; CIS Controls v8.1 (3, 6, 13)
 
@@ -197,7 +197,7 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo componente novo, template, módulo de IaC e configuração padrão fornecida a equipes ou clientes.
 - **Requisito:** Definir no desenho que a configuração padrão de cada componente é a mais restritiva viável: sem exposição pública, sem credenciais padrão, autenticação exigida, recursos opcionais e portas/rotas/depuração desligados, criptografia habilitada. Cada ponto de entrada (TMA-005) deve ter justificativa de negócio; pontos de entrada, funcionalidades e dependências sem uso são removidos ou desligados. Qualquer abertura exige decisão explícita registrada.
-- **Verificação:** ACT-1: instanciar mentalmente ou ler o template/IaC/valores padrão e listar exposições públicas, portas, rotas de depuração e credenciais padrão; ACT-2 (ambiente de dev): subir o componente com configuração padrão e listar portas abertas.
+- **Verificação:** ACT-1: instanciar mentalmente ou ler o template/IaC/valores padrão e listar exposições públicas, portas, rotas de depuração e credenciais padrão; ACT-3 (com T12, em ambiente de teste): subir o componente com configuração padrão e listar portas abertas.
 - **Evidência:** Inspeção da configuração padrão (E2); lista de pontos de entrada com justificativa (E1).
 - **PASS:** A configuração padrão não expõe nada publicamente nem usa credenciais padrão; cada ponto de entrada tem justificativa; recursos sem uso estão desligados.
 - **FAIL:** Padrão público, sem autenticação ou com credencial padrão; ponto de entrada sem dono ou justificativa (PARTIAL quando houver exposição desnecessária de baixo impacto com plano de remoção).
@@ -208,11 +208,11 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas com mais de um ambiente (dev, teste, homologação, produção) ou com pipeline de entrega.
-- **Requisito:** Projetar ambientes com isolamento verificável: identidades, credenciais e chaves distintas por ambiente; nenhuma identidade de dev/teste com permissão em produção; dados reais de produção não copiados para ambientes inferiores sem anonimização/mascaramento aprovado; rede de produção sem rota para dev. Em `P1` com ambiente único, registrar a premissa e como o ambiente local/dev se separa dos dados reais. A implementação em pipeline pertence a M12 e a segmentação de rede a M10.
-- **Verificação:** ACT-1: comparar identidades, segredos e destinos de rede declarados por ambiente (IaC, configuração); ACT-2: consulta somente leitura para verificar se a identidade de CI de dev tem permissão em recurso de produção.
-- **Evidência:** Matriz ambiente × identidade × credencial × rede (E2); resultado das consultas de permissão (E2).
-- **PASS:** Nenhuma credencial/identidade compartilhada entre produção e demais ambientes; sem dados reais em ambientes inferiores sem aprovação registrada.
-- **FAIL:** Credencial ou identidade comum entre produção e outro ambiente; dados reais em teste sem mascaramento aprovado.
+- **Requisito:** Projetar a separação de ambientes como princípio de desenho e registrá-la no T03/ADR: ambientes e fronteira de confiança dev/produção declarados, identidades e chaves distintas por ambiente, nenhuma identidade de dev/teste com permissão em produção, dados reais de produção fora de ambientes inferiores e rede de produção sem rota para dev. Em `P1` com ambiente único, registrar a premissa e como o ambiente local/dev se separa dos dados reais. Este módulo é dono do desenho; a verificação das credenciais e identidades por ambiente pertence a M12 (DSO-015), os dados de produção fora de produção a M07 (DAT-015; dados de teste em M20/M16) e a segmentação de rede a M10.
+- **Verificação:** ACT-1: ler o T03/ADR e a matriz ambiente × identidade × rede declarada (IaC, configuração) e confirmar que o desenho prevê cada separação; o resultado técnico da verificação é o de DSO-015 e DAT-015, sem repetir seus testes.
+- **Evidência:** Seção de separação de ambientes no T03/ADR com matriz ambiente × identidade × rede (E1); referência aos resultados de DSO-015 e DAT-015 (E2).
+- **PASS:** Separação de ambientes projetada e registrada no T03/ADR, com referência aos requisitos verificadores.
+- **FAIL:** Desenho sem separação entre produção e demais ambientes (identidade, credencial ou rota comum prevista no desenho).
 - **Gates:** G1, G4, G6
 - **Referências:** NIST SP 800-218 (PO.5); NIST SP 800-53 Rev. 5 (SC-7, CM-2); OWASP ASVS 5.0 (Architecture)
 
@@ -220,11 +220,11 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo T03.
-- **Requisito:** Classificar cada ameaça por impacto × probabilidade conforme [risco-excecoes](../core/risco-excecoes.md#2-método-de-pontuação) e vincular a mitigação a módulo e tema (e ID de requisito quando existir); proibido inventar ID. Toda ameaça `Alto`/`Crítico` deve ter ao menos uma mitigação vinculada ou um risco `R-NNN` registrado no [T04](../templates/T04-registro-riscos.md) com dono e tratamento. As mitigações apenas planejadas permanecem `NOT_TESTED` (ver TMA-016).
+- **Requisito:** Classificar cada ameaça por impacto × probabilidade conforme [risco-excecoes](../core/risco-excecoes.md#2-método-de-pontuação) e vincular a mitigação a módulo e tema (e ID de requisito quando existir); proibido inventar ID; se o ID não existir, citar módulo e tema. Toda ameaça `Alto`/`Crítico` deve ter ao menos uma mitigação vinculada ou um risco `R-NNN` registrado no [T04](../templates/T04-registro-riscos.md) com dono e tratamento. As mitigações apenas planejadas permanecem `NOT_TESTED` (ver TMA-016).
 - **Verificação:** ACT-1: filtrar ameaças Alto/Crítico do T03 e verificar mitigação vinculada ou `R-NNN` existente no T04; conferir que IDs citados existem.
 - **Evidência:** T03 com coluna de mitigação preenchida (E1); T04 com riscos correspondentes (E1).
 - **PASS:** 100% das ameaças Alto/Crítico têm mitigação vinculada ou risco registrado com dono; IDs de requisitos citados existem.
-- **FAIL:** Ameaça Alto/Crítico sem mitigação nem risco; ID de requisito inexistente citado (PARTIAL quando a mitigação cita só módulo e tema por o ID ainda não existir).
+- **FAIL:** Ameaça Alto/Crítico sem mitigação nem risco; ID de requisito inexistente citado (citar apenas módulo e tema quando o ID ainda não existe é conforme).
 - **Gates:** G1, G2
 - **Referências:** NIST SP 800-30 Rev. 1; NIST SP 800-218 (PW.1); OWASP Threat Modeling Cheat Sheet
 
@@ -232,11 +232,11 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo sistema com modelo de ameaças em vigor.
-- **Requisito:** Definir no T03 os gatilhos de atualização e atualizar o modelo (com nova data e autor) quando ocorrer qualquer um: nova fronteira de confiança ou ponto de entrada; novo fluxo de dado sensível; nova integração de terceiro ou fornecedor com acesso; mudança de identidade/autenticação; mudança de modelo de tenancy; novo componente de IA/agente ou ferramenta; migração de cloud/região; incidente relevante; nova técnica ATT&CK aplicável a um ativo crítico; vulnerabilidade explorada ativamente em componente-chave. O PR (`G2`) que cumpre um gatilho deve referenciar a atualização do T03 ou justificar que não é necessária. Revisão periódica em `G7`: anual (`P2`), semestral (`P3`), a cada mudança relevante (`P1`).
+- **Requisito:** Definir no T03 os gatilhos de atualização e atualizar o modelo (com nova data e autor) quando ocorrer qualquer um: nova fronteira de confiança ou ponto de entrada; novo fluxo de dado sensível; nova integração de terceiro ou fornecedor com acesso; mudança de identidade/autenticação; mudança de modelo de tenancy; novo componente de IA/agente ou ferramenta; migração de cloud/região; incidente relevante; nova técnica ATT&CK aplicável a um ativo crítico; vulnerabilidade explorada ativamente em componente-chave. O PR (`G2`) que cumpre um gatilho deve referenciar a atualização do T03 ou justificar que não é necessária. A revisão periódica do T03 integra a reavaliação G7-9 ([gates.md](../core/gates.md) §11): `P1` anual, `P2` semestral, `P3` trimestral para sistemas críticos; em `P1` sem mudanças, a revisão anual continua obrigatória.
 - **Verificação:** ACT-1: para 3 mudanças recentes de arquitetura (PRs, IaC, ADRs), verificar se o T03 foi atualizado ou se houve justificativa; conferir a data da última revisão periódica.
 - **Evidência:** Histórico do T03 versionado e referências em PRs/ADRs (E1).
 - **PASS:** Gatilhos definidos; as 3 mudanças amostradas têm atualização ou justificativa; a revisão periódica está dentro do prazo do perfil.
-- **FAIL:** Mudança que cumpre gatilho sem atualização do modelo; revisão periódica vencida há mais de um ciclo; gatilhos não definidos (PARTIAL quando vencida por menos de um ciclo).
+- **FAIL:** Mudança que cumpre gatilho sem atualização do modelo; revisão periódica vencida há mais de um ciclo; gatilhos não definidos. PARTIAL quando vencida por menos de um ciclo.
 - **Gates:** G2, G7
 - **Referências:** Threat Modeling Manifesto; NIST SP 800-218 (PW.1); OWASP SAMM (Threat Assessment)
 
@@ -244,11 +244,11 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas que atendem mais de um cliente/organização sobre infraestrutura, aplicação ou dados compartilhados. `NOT_APPLICABLE` se cada cliente tem implantação dedicada sem componente compartilhado (ver seção 3).
-- **Requisito:** Registrar o modelo de isolamento por camada (*silo*, *pool* ou *bridge* para computação, dados, rede, chaves e identidade) e o identificador de tenant que atravessa a arquitetura; exigir que a decisão de acesso use o tenant derivado da identidade autenticada, nunca de parâmetro controlado pelo cliente; projetar a recusa de acesso entre tenants como 404 e registro de evento (`authz.denied`) no ponto de aplicação; incluir "tenant A acessa tenant B" como ameaça de toda entidade que tem `tenant_id`. A implementação em armazenamento pertence a M08 e a autorização em API a M06.
+- **Requisito:** Registrar o modelo de isolamento por camada (*silo*, *pool* ou *bridge* para computação, dados, rede, chaves e identidade) e o identificador de tenant que atravessa a arquitetura; exigir que a decisão de acesso use o tenant derivado da identidade autenticada, nunca de parâmetro controlado pelo cliente; projetar a recusa de acesso entre tenants como 404 (padrão do pacote; ver M03 IAM-014 e M06 API-005) e registro de evento (`authz.denied`) no ponto de aplicação; incluir "tenant A acessa tenant B" como ameaça de toda entidade que tem `tenant_id`. Este módulo é dono do desenho do isolamento por camada; o requisito de tenant derivado da identidade tem como dono M03 (IAM-014), a aplicação em *endpoints* é de M06 (API-005) e o armazenamento de M08. A evidência dos testes de IAM-014/API-005 pode ser reutilizada aqui.
 - **Verificação:** ACT-1: revisar DFD e esquema para localizar toda entidade e consulta sem escopo de tenant; ACT-3 (com T12, em homologação, com dois tenants de teste): tentar ler, alterar e listar recursos do tenant B com credenciais do tenant A e confirmar recusa em cada operação.
 - **Evidência:** Descrição do modelo de isolamento por camada no T03/ADR (E1); lista de entidades com escopo de tenant (E2); registro do teste negativo entre tenants (E3).
 - **PASS:** Modelo de isolamento definido por camada; todas as entidades de tenant têm escopo imposto no servidor; teste entre tenants recusado em leitura, alteração e listagem.
-- **FAIL:** Qualquer acesso entre tenants bem-sucedido (Crítico por padrão); tenant derivado de entrada do cliente; entidade com `tenant_id` sem imposição no servidor (PARTIAL quando a imposição existe mas o teste negativo ainda não foi executado: estado `NOT_TESTED` para a camada).
+- **FAIL:** Qualquer acesso entre tenants bem-sucedido (severidade pontuada pelo core; ver seção 9); tenant derivado de entrada do cliente; entidade com `tenant_id` sem imposição no servidor. Teste negativo não executado: `NOT_TESTED` (critério comportamental).
 - **Gates:** G1, G5, G7
 - **Referências:** AWS SaaS Lens (isolation models, silo/pool/bridge); OWASP ASVS 5.0 (Authorization); NIST SP 800-53 Rev. 5 (SC-4, AC-4); CSA Cloud Controls Matrix v4
 
@@ -256,11 +256,11 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Modo `AH`, ou `SB` que toca partes existentes, quando houver código, IaC ou configuração acessíveis para leitura.
-- **Requisito:** Antes de confiar em diagramas ou documentação, derivar o DFD "como construído" a partir de evidência técnica: código e manifestos (rotas, clientes HTTP, consumidores de fila, jobs), IaC e configuração (redes, *ingress*, grupos de segurança, políticas de identidade, regras de DNS), pipeline (destinos de deploy) e, quando autorizado, inventário passivo de configuração de nuvem (ACT-2). Marcar cada elemento com a fonte (`arquivo:linha`, recurso, export) e a confiança (`Alta` quando derivado de config/código, `Média` de documentação, `Baixa` de relato). Elementos não verificáveis permanecem como hipótese (`NOT_TESTED`) e lacuna declarada.
+- **Requisito:** Antes de confiar em diagramas ou documentação, derivar o DFD "como construído" a partir de evidência técnica: código e manifestos (rotas, clientes HTTP, consumidores de fila, jobs), IaC e configuração (redes, *ingress*, grupos de segurança, políticas de identidade, regras de DNS), pipeline (destinos de deploy) e, quando autorizado, inventário passivo de configuração de nuvem (ACT-2). Marcar cada elemento com a fonte (`arquivo:linha`, recurso, export) e a confiança (`Alta` quando a configuração ou o código lido é confirmado no ambiente por ACT-2 autorizado; `Média` quando lido apenas de config/código ou documentação, sem reprodução, conforme core §5; `Baixa` de relato). Elementos não verificáveis permanecem como hipótese (`NOT_TESTED`) e lacuna declarada.
 - **Verificação:** ACT-1: para uma amostra de 10 elementos (componentes/fluxos) do DFD reconstruído, verificar que cada um possui fonte técnica citada; ACT-2 (somente leitura e com autorização do proprietário): confrontar o inventário de recursos da nuvem com o DFD.
 - **Evidência:** DFD reconstruído com tabela elemento × fonte × confiança (E2); inventário exportado e redigido, quando autorizado (E2).
 - **PASS:** Todo elemento da amostra cita fonte técnica; lacunas declaradas explicitamente.
-- **FAIL:** DFD copiado da documentação sem confronto técnico; elementos sem fonte e tratados como fatos (PARTIAL quando faltar acesso: estado `BLOCKED` com o que o removeria).
+- **FAIL:** DFD copiado da documentação sem confronto técnico; elementos sem fonte e tratados como fatos Sem acesso às fontes: `BLOCKED`, com o que o removeria.
 - **Gates:** G1, G7
 - **Referências:** NIST SP 800-115; CIS Controls v8.1 (1, 2); OWASP Application Security Verification Standard 5.0 (Architecture)
 
@@ -268,7 +268,7 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Modo `AH` quando existir documentação de arquitetura ou DFD anterior.
-- **Requisito:** Comparar o DFD reconstruído (TMA-014) com a documentação e registrar cada divergência como achado `F-NNN` ([T05](../templates/T05-relatorio-auditoria.md)) com severidade e confiança: componente ou fluxo real ausente da documentação, fronteira documentada que não existe, exposição pública não documentada, identidade ou conta de serviço não inventariada, dependência de terceiro não listada. Atualizar o T02 e o T03 com a arquitetura real. Divergência que envolva exposição de dado sensível é escalada ao responsável do sistema em até 1 dia útil.
+- **Requisito:** Comparar o DFD reconstruído (TMA-014) com a documentação e registrar cada divergência como achado `F-NNN` ([T05](../templates/T05-relatorio-auditoria.md)) com severidade e confiança: componente ou fluxo real ausente da documentação, fronteira documentada que não existe, exposição pública não documentada, identidade ou conta de serviço não inventariada, dependência de terceiro não listada. Atualizar o T02 e o T03 com a arquitetura real. Divergência que envolva exposição de dado sensível é escalada ao responsável do sistema imediatamente quando houver exposição ativa ou severidade estimada Alto/Crítico (core §4), e nos demais casos em até 1 dia útil.
 - **Verificação:** ACT-1: produzir a tabela de diferenças entre documentação e DFD reconstruído e conferir que cada linha tem `F-NNN`; verificar a atualização do T02/T03.
 - **Evidência:** Tabela de divergências com `F-NNN` (E2); T02/T03 atualizados (E1).
 - **PASS:** Toda divergência confirmada tem achado registrado; o modelo e o inventário refletem a arquitetura real.
@@ -292,7 +292,7 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda ameaça cuja mitigação seja parcial, ausente, ou cuja severidade residual permaneça `Médio` ou superior.
-- **Requisito:** Registrar o risco residual de cada ameaça `Alto`/`Crítico` no [T04](../templates/T04-registro-riscos.md) (`R-NNN`) com severidade após mitigação, dono nomeado, tratamento (mitigar, transferir, aceitar, evitar) e prazo de revisão. Aceitação de risco residual `Alto`/`Crítico` exige aprovação do papel definido em [risco-excecoes](../core/risco-excecoes.md) e, se violar requisito obrigatório, exceção [T10](../templates/T10-registro-excecoes.md). O agente nunca aceita risco em nome do proprietário.
+- **Requisito:** Registrar todo risco residual `Médio` ou superior (ameaças `Alto`/`Crítico` obrigatoriamente) no [T04](../templates/T04-registro-riscos.md) (`R-NNN`) com severidade após mitigação, dono nomeado, tratamento (mitigar, transferir, aceitar, evitar) e prazo de revisão. Aceitação de risco residual exige a autoridade da tabela de [risco-excecoes](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco) §8 (a partir de `Alto`, o aceite por aprovação nomeada) e, se violar requisito obrigatório, exceção [T10](../templates/T10-registro-excecoes.md). O agente nunca aceita risco em nome do proprietário.
 - **Verificação:** ACT-1: comparar ameaças Alto/Crítico do T03 com `R-NNN` do T04; verificar dono, prazo e aprovador nas aceitações.
 - **Evidência:** T04 com `R-NNN` correspondentes e aprovação registrada (E1).
 - **PASS:** Toda ameaça Alto/Crítico com risco residual tem `R-NNN` com dono, prazo e tratamento; aceitações têm aprovador.
@@ -304,7 +304,7 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda decisão de desenho que altere fronteira de confiança, identidade, tratamento de dados sensíveis, isolamento, exposição externa ou dependência crítica.
-- **Requisito:** Registrar cada decisão em ADR (contexto, alternativas, decisão, consequências de segurança, riscos aceitos, data, autor e revisor) vinculado às ameaças do T03. Em `P2`/`P3`, um revisor independente (diferente do autor) revisa o ADR e o T03 antes de `G1` e antes de `G2` quando a mudança altera o desenho; em `P3`, o revisor é um segundo especialista de segurança. Revisar a arquitetura por lista de verificação mínima: fronteiras e fluxos, pontos de decisão e falha, compartimentalização, ambientes, tenancy, dependências e terceiros.
+- **Requisito:** `P1`: lista de decisões de segurança com data e justificativa; `P2`/`P3`: registrar cada decisão em ADR completo (contexto, alternativas, decisão, consequências de segurança, riscos aceitos, data, autor e revisor) vinculado às ameaças do T03. Em `P2`/`P3`, um revisor independente (diferente do autor) revisa o ADR e o T03 antes de `G1` e antes de `G2` quando a mudança altera o desenho; em `P3`, o revisor é um segundo especialista de segurança. Revisar a arquitetura por lista de verificação mínima: fronteiras e fluxos, pontos de decisão e falha, compartimentalização, ambientes, tenancy, dependências e terceiros.
 - **Verificação:** ACT-1: para 3 decisões recentes de desenho, verificar ADR com os campos exigidos, vínculo ao T03 e revisor distinto do autor (`P2`/`P3`).
 - **Evidência:** ADRs versionados e registro de revisão (E1).
 - **PASS:** Decisões amostradas têm ADR completo, vinculado ao T03, revisado por pessoa distinta do autor em `P2`/`P3` (segundo especialista em `P3`).
@@ -367,7 +367,7 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Gatilho: sistema com mudanças frequentes de arquitetura (várias por mês) ou muitos serviços.
 - **Requisito:** Recomenda-se manter o modelo e o DFD como código no mesmo repositório (por exemplo pytm, Threagile ou diagramas como código) e gerar o diagrama/relatório no pipeline, com verificação automatizada de regras simples (fluxo sem criptografia cruzando fronteira, repositório de dados sem autenticação) e falha de PR quando o código alterar fronteiras sem atualizar o modelo.
-- **Verificação:** ACT-1: verificar o arquivo de modelo e a configuração do pipeline; ACT-4 em *branch* de teste (com tarefa no escopo): alterar um fluxo e confirmar que a verificação sinaliza.
+- **Verificação:** ACT-1: verificar o arquivo de modelo e a configuração do pipeline; ACT-1: ler o resultado da execução do pipeline fornecido pela equipe; o teste de alterar um fluxo em *branch* de teste é feito pela equipe responsável (pelo agente, só ACT-3 com T12).
 - **Evidência:** Arquivo do modelo e execução do pipeline redigida (E2).
 - **PASS:** Modelo versionado e regra executada no pipeline, ou decisão registrada.
 - **FAIL:** Gatilho presente com modelo desatualizado em relação ao código por mais de um ciclo de revisão.
@@ -398,8 +398,8 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 6. **Princípios de desenho.** Para cada fronteira e ponto de decisão, aplicar e registrar TMA-006 a TMA-010 (Zero Trust, camadas, *fail secure*, *secure by default*, ambientes, tenancy quando aplicável). Classe: ACT-0/ACT-1. Artefato: ADRs.
 7. **Derivar requisitos.** Vincular cada ameaça a módulo/tema/ID de requisito; registrar ameaças sem mitigação como risco ([T04](../templates/T04-registro-riscos.md)) (TMA-011, TMA-017). Classe: ACT-1.
 8. **Revisão independente.** `P2`/`P3`: revisor distinto do autor (segundo especialista em `P3`) revisa T03 e ADRs (TMA-018). Classe: ACT-1.
-9. **⛔ PARE — aprovação de G1.** Aguardar aprovação do arquiteto/líder técnico para aceitar riscos residuais `Alto`/`Crítico` e prosseguir; o agente não aceita risco em nome do proprietário.
-10. **Manter vivo.** Em cada PR que cumprir gatilho (TMA-012), atualizar T03/ADR; em `G5`, planejar testes de abuso e negativos por ameaça ([T09](../templates/T09-plano-testes.md)); em `G7`, revisão periódica. Classe: ACT-4 (documentos em *branch*).
+9. **⛔ PARE — aprovação de G1.** Aguardar a aprovação do aceite de riscos residuais pela autoridade da tabela de [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco) §8 (o arquiteto/líder técnico aprova o ADR, não o aceite de risco) e prosseguir; o agente não aceita risco em nome do proprietário.
+10. **Manter vivo.** Em cada PR que cumprir gatilho (TMA-012), propor a atualização de T03/ADR; em `G5`, planejar testes de abuso e negativos por ameaça ([T09](../templates/T09-plano-testes.md)); em `G7`, revisão periódica (TMA-012). Classe: ACT-0/ACT-1 (a alteração no repositório é feita pela equipe responsável).
 11. **⛔ PARE — testes ativos.** Testes de isolamento entre tenants, negação sob falha e acesso interno sem credencial (ACT-3) só com T12 aprovado, em não produção e com contas de teste.
 
 ### 6.2 Assess & Harden
@@ -407,7 +407,7 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 1. **Escopo e autorização.** Registrar G0; confirmar o direito de leitura do código, IaC e configuração. Classe: ACT-1. ⛔ PARE: sem autorização do proprietário, não executar nenhuma consulta a ambientes em execução (ACT-2).
 2. **Coletar fontes técnicas.** Ler repositórios, manifestos, IaC, pipelines, regras de rede, políticas de identidade e DNS exportados. Classe: ACT-1. Artefato: lista de fontes (E2).
 3. **Reconstruir o DFD real.** Derivar componentes, fluxos, fronteiras e identidades com fonte e confiança (TMA-014). Classe: ACT-1; ACT-2 somente leitura para inventário de recursos, com autorização registrada. Não ler a documentação como prova. Artefato: DFD "como construído".
-4. **Comparar com a documentação.** Registrar divergências como `F-NNN` ([T05](../templates/T05-relatorio-auditoria.md)) com severidade e confiança (TMA-015). Divergência com exposição de dado sensível: escalar imediatamente ao responsável; se houver sinal de comprometimento em curso, tratar como incidente suspeito: ⛔ PARE e acionar [T13](../templates/T13-registro-incidente.md).
+4. **Comparar com a documentação.** Registrar divergências como `F-NNN` ([T05](../templates/T05-relatorio-auditoria.md)) com severidade e confiança (TMA-015). Divergência com exposição de dado sensível: escalar imediatamente ao responsável quando houver exposição ativa ou severidade estimada Alto/Crítico, e em até 1 dia útil nos demais casos; se houver sinal de comprometimento em curso, tratar como incidente suspeito: ⛔ PARE e acionar [T13](../templates/T13-registro-incidente.md).
 5. **Modelar ameaças sobre o estado real.** Aplicar o método do perfil (TMA-002), cobrindo insiders, fornecedores, agentes de IA e cadeia de suprimentos (TMA-004). Artefatos: T03, T02 atualizados.
 6. **Avaliar princípios arquiteturais.** Verificar TMA-006 a TMA-010 e TMA-013 contra a arquitetura real; registrar PASS/FAIL/PARTIAL/NOT_TESTED/BLOCKED com a força de evidência (TMA-016).
 7. **Priorizar.** Atribuir severidade conforme [risco-excecoes](../core/risco-excecoes.md); registrar riscos em T04 e itens de remediação em [T06](../templates/T06-plano-remediacao.md) (REM-). Remediações de desenho têm custo e risco de rollback (seção 11).
@@ -422,7 +422,7 @@ Ferramentas são exemplos sem endosso; verificar disponibilidade, licença e aut
 | Categoria | Exemplos (sem endosso) | Classe de ação | Observações e limites |
 |---|---|---|---|
 | Modelagem gráfica de ameaças | OWASP Threat Dragon; Microsoft Threat Modeling Tool; IriusRisk (comercial) | ACT-1 | Geram DFD e ameaças sugeridas; as sugestões automáticas exigem triagem humana; avaliar se o formato exportado é versionável |
-| Modelo como código | OWASP pytm; Threagile; diagramas como código (Mermaid, PlantUML, Structurizr DSL, Diagrams) | ACT-1 / ACT-4 | Facilitam revisão em PR; regras embutidas cobrem apenas padrões conhecidos |
+| Modelo como código | OWASP pytm; Threagile; diagramas como código (Mermaid, PlantUML, Structurizr DSL, Diagrams) | ACT-1 | Facilitam revisão em PR; regras embutidas cobrem apenas padrões conhecidos |
 | Catálogos de ataque | MITRE ATT&CK (Navigator), CAPEC, CWE, MITRE ATLAS (IA), MITRE D3FEND (contramedidas) | ACT-0 / ACT-1 | Mapear pelo nome da técnica; versão do catálogo registrada no modelo |
 | Reconstrução de arquitetura | Leitura de IaC (Terraform, CloudFormation, Bicep, Pulumi), manifestos Kubernetes, *ingress*/regras de rede; grafos de recursos de CSPM; `grep` de rotas e clientes HTTP | ACT-1 / ACT-2 | Consultas somente leitura; export redigido; cobertura depende dos acessos concedidos |
 | Análise de IaC e regras de arquitetura | Checkov, KICS, tfsec/Trivy config, OPA/Conftest, regras de arquitetura em código (ArchUnit, Semgrep) | ACT-2 | Detectam padrões inseguros (exposição pública, curingas), não validam a lógica do modelo |
@@ -446,10 +446,10 @@ Ferramentas são exemplos sem endosso; verificar disponibilidade, licença e aut
 
 ## 9. Critérios PASS/FAIL
 
-**Regra de agregação do domínio TMA:** o domínio é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` (ou `NOT_APPLICABLE` justificado). Qualquer `FAIL` em TMA-001, TMA-003, TMA-006, TMA-011 ou TMA-013 reprova `G1`. `PARTIAL` e `NOT_TESTED` em obrigatório são tratados como falha para fins de gate, salvo `APROVADO COM EXCEÇÕES` formalizado ([T10](../templates/T10-registro-excecoes.md)). `BLOCKED` exige o registro do desbloqueio necessário.
+**Regra de agregação do domínio TMA:** decisão do domínio e do gate somente nos termos de [evidencias-estados](../core/evidencias-estados.md) §9.3 e do algoritmo de [gates.md](../core/gates.md) §2; este módulo não os redefine. TMA-001, TMA-003, TMA-006, TMA-011 e TMA-013 são os requisitos de maior impacto para `G1` (orientação). Reportar a contagem por estado; `BLOCKED` exige o registro do desbloqueio necessário.
 
 Falhas que **tipicamente** são `Crítico` ou `Alto` neste domínio (orientação, não substituto da pontuação de [risco-excecoes](../core/risco-excecoes.md)):
-- Acesso entre tenants bem-sucedido em teste (Crítico por padrão quando há dados de clientes).
+- Acesso entre tenants bem-sucedido em teste: pontuar pelo core; RC-7 impõe Impacto ≥ 3 (4 em escala); tipicamente Alto ou Crítico, conforme dado e escala.
 - Serviço de decisão de acesso que libera sob falha (*fail open*) em sistema de produção (Alto).
 - Console administrativo ou serviço interno que confia em origem de rede sem autenticar (Alto; Crítico se expõe dados sensíveis ou controle total).
 - Identidade ou credencial compartilhada entre produção e demais ambientes (Alto).
@@ -467,9 +467,9 @@ Falhas que **tipicamente** são `Crítico` ou `Alto` neste domínio (orientaçã
 
 **Não pode ser excepcionado:** ausência total de modelo de ameaças em `P2`/`P3` ([gates](../core/gates.md) G1); acesso entre tenants confirmado sem plano de correção imediato; credenciais de produção em ambientes inferiores com acesso de terceiros; teste ativo sem autorização (T12); agente aceitar risco em nome do proprietário.
 
-**Quem aprova (papéis):** arquiteto/líder técnico para ADRs e riscos até `Médio`; dono do risco/responsável de negócio para riscos `Alto`/`Crítico`; liderança de segurança para exceções que afetem fronteiras de confiança em `P3`.
+**Quem aprova (papéis):** autoridade mínima de aceite e de exceção: tabela de [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco) §8 (por severidade residual e perfil). Este módulo acrescenta: arquiteto/líder técnico aprova ADRs e o T03, não o aceite de risco; *fail open* (TMA-008) exige, além do ADR, a autoridade do §8 para a severidade residual; exceções que afetem fronteiras de confiança em `P3` exigem também a liderança de segurança.
 
-**Escalonar** ao responsável do sistema em até 1 dia útil quando houver divergência real/documentada com exposição de dado sensível; **imediatamente** (⛔ PARE e [T13](../templates/T13-registro-incidente.md)) diante de sinais de comprometimento em curso encontrados durante a reconstrução.
+**Escalonar** ao responsável do sistema imediatamente quando houver exposição ativa ou severidade estimada Alto/Crítico, e em até 1 dia útil nos demais casos de divergência real/documentada com exposição de dado sensível; **imediatamente** (⛔ PARE e [T13](../templates/T13-registro-incidente.md)) diante de sinais de comprometimento em curso encontrados durante a reconstrução.
 
 ## 11. Riscos de implementação e rollback
 
@@ -536,16 +536,16 @@ Contexto: pedido de revisão de um SaaS existente (`AH`), perfil assumido `P2`, 
 >
 > **Agente:** Triagem: `AH`, perfil `P2` (premissa: clientes B2B, dados pessoais básicos; confirmar). Escopo: leitura (ACT-1) do repositório e IaC. Não consultarei ambientes em execução sem autorização. Vou reconstruir o DFD pelo código e IaC e usar o diagrama da wiki apenas como hipótese (confiança Média).
 >
-> **Agente (resultado parcial):** Reconstruí 14 elementos e 11 fluxos com fonte (`arquivo:linha`). Divergências: (1) `F-001` (Alto, confiança Alta): o IaC expõe um serviço de relatórios com *ingress* público e sem autenticação; ele não consta no diagrama. (2) `F-002` (Médio, Alta): fila de eventos consumida por um serviço de terceiro, ausente no inventário. (3) `F-003` (Médio, Média): a mesma conta de serviço aparece em dev e produção no pipeline.
+> **Agente (resultado parcial):** Reconstruí 14 elementos e 11 fluxos com fonte (`arquivo:linha`). Divergências: (1) `F-001` (Alto, confiança Média: lido do IaC, sem reprodução; confirmar no ambiente com ACT-2 autorizado): o IaC expõe um serviço de relatórios com *ingress* público e sem autenticação; ele não consta no diagrama. (2) `F-002` (Médio, Alta): fila de eventos consumida por um serviço de terceiro, ausente no inventário. (3) `F-003` (Médio, Média): a mesma conta de serviço aparece em dev e produção no pipeline.
 >
 > | Requisito | Estado | Evidência |
 > |---|---|---|
-> | TMA-003 DFD com fronteiras | `PARTIAL` | E2 (DFD real criado; diagrama oficial divergente) |
+> | TMA-003 DFD com fronteiras | `FAIL` | E2 (o diagrama oficial omite serviço real, `F-001`; DFD reconstruído criado e a revalidar) |
 > | TMA-006 Zero Trust interno | `FAIL` | E2 (`F-001`) |
 > | TMA-010 separação de ambientes | `FAIL` | E2 (`F-003`) |
 > | TMA-013 isolamento multi-tenant | `NOT_TESTED` | revisão do esquema (E2): `tenant_id` presente; teste entre tenants não executado |
 >
-> **Agente:** Gerei T02/T03 atualizados, 3 achados e riscos `R-001` a `R-003`. Para verificar o isolamento entre tenants preciso de dois tenants de teste em homologação e `T12` aprovado (ACT-3). ⛔ PARE: não executarei testes ativos nem consultarei a nuvem até receber a autorização. Sinais de uso indevido do serviço público de relatórios não foram avaliados (`NOT_TESTED`); recomendo confirmar nos logs, e se houver indício, abrir `T13`.
+> **Agente:** Gerei T02/T03 atualizados, 3 achados e riscos `R-001` a `R-003`. Para verificar o isolamento entre tenants preciso de dois tenants de teste em homologação e `T12` aprovado (ACT-3). ⛔ PARE: não executarei testes ativos nem consultarei a nuvem até receber a autorização registrada (T12 com comandante designado e campos completos; não aceito autodeclaração). Os riscos `R-001` a `R-003` são propostas: o aceite de qualquer risco Alto exige a autoridade da tabela do core §8 (em `P2`, diretor/dono do negócio + liderança de segurança), conferida por aprovação nomeada. Sinais de uso indevido do serviço público de relatórios não foram avaliados (`NOT_TESTED`); recomendo confirmar nos logs, e se houver indício, abrir `T13`.
 
 ## 14. Referências oficiais
 
@@ -607,3 +607,4 @@ Nenhum mapeamento deste módulo implica conformidade ou certificação.
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Threat Modeling (construção 2026-12-11) | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-B (RB-001 a RB-007, RB-018 a RB-026, RB-028) |

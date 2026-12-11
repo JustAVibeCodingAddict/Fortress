@@ -38,7 +38,7 @@
 **Cobre:** ciclo de vida de identidades (*joiner/mover/leaver*, SCIM, contas órfãs); senhas (política e armazenamento); MFA e métodos resistentes a *phishing*; recuperação de conta; defesa contra *credential stuffing* e força bruta; SSO e federação (OIDC, SAML); emissão, tempo de vida e rotação de *tokens*; sessões e cookies; modelo central de autorização (RBAC/ABAC/ReBAC) e contexto de *tenant*; identidades não humanas (visão geral); impersonação ("login como"); eventos de identidade a registrar; diferenças entre CIAM (clientes) e *workforce* (equipe).
 
 **Não cobre (módulo dono):**
-- Contas privilegiadas, PAM, acesso *just-in-time*, *break-glass* operacional, segregação de funções e *insider risk*: M04.
+- Contas privilegiadas, PAM, acesso *just-in-time*, *break-glass* (PAM-006), impersonação e acesso de suporte (PAM-016), segregação de funções e *insider risk*: M04 (DEC-031). Este módulo é dono do nível de MFA de administradores (IAM-004).
 - Autorização por objeto/função/propriedade em endpoints, validação de *tokens* no servidor de recursos, autenticação serviço-a-serviço e *rate limiting* de APIs: M06.
 - Identidade de *workloads* e IAM de provedores cloud: M11. Cofres, rotação de segredos e ciclo de vida de chaves: M07.
 - Infraestrutura de *logs*, detecção e resposta: M14. Postura e conformidade de dispositivos (EDR, MDM): M09.
@@ -61,7 +61,7 @@
 | Controle de acesso quebrado (CWE-284, CWE-862; OWASP Top 10 A01) | Decisão feita apenas no cliente; papel padrão excessivo; *tenant* vindo do corpo da requisição | Acesso a dados de outros clientes | IAM-013, IAM-014 |
 | Contas órfãs e privilégio acumulado (ATT&CK T1078) | Ex-funcionário com conta ativa; mudança de área mantém acessos antigos | Acesso persistente não monitorado | IAM-015, IAM-016 |
 | Abuso de identidades não humanas (OWASP NHI Top 10) | Chave de API sem escopo, sem dono e sem rotação publicada em repositório | Acesso programático amplo e silencioso | IAM-017 |
-| Abuso de impersonação e de *break-glass* | Suporte usa "login como" sem registro; conta de emergência sem MFA e sem alerta | Fraude interna; evasão de controles | IAM-019, IAM-020 |
+| Abuso de impersonação e de *break-glass* (requisitos-dono em M04) | Suporte usa "login como" sem registro; conta de emergência sem MFA e sem alerta | Fraude interna; evasão de controles | IAM-019, IAM-020 (referências), PAM-016, PAM-006 (M04) |
 | Falta de trilha de identidade | Login, MFA e mudança de papel sem evento registrado | Incidente não detectado ou sem prova | IAM-018 |
 
 ## 3. Critérios de aplicabilidade
@@ -71,7 +71,7 @@
 **`NOT_APPLICABLE` (exemplos de justificativa aceitável):**
 - IAM-003 (armazenamento de senhas): o sistema não armazena senhas, pois usa exclusivamente federação ou *passkeys*; evidência: inspeção do esquema de dados e do fluxo de cadastro.
 - IAM-009 (SAML): nenhum fluxo SAML existe; evidência: inventário de integrações de federação.
-- IAM-020 (plano de emergência do IdP): não há MFA obrigatória nem IdP próprio de produção.
+- IAM-020 (pré-condição de emergência): não há MFA obrigatória nem IdP próprio de produção.
 - Não é aceitável: "o sistema é interno", "poucos usuários" ou "usamos um IdP de mercado" sem inspecionar a configuração.
 
 **Profundidade por perfil:**
@@ -79,7 +79,7 @@
 | Perfil | Profundidade |
 |---|---|
 | `P1` | Senha com verificação contra senhas vazadas/comuns e *hash* moderno; MFA para administradores (resistente a *phishing*) e recomendada para os demais; sessões seguras; autorização no servidor com negação por padrão; inventário simples de contas e chaves com dono. TOTP é aceitável para usuários comuns. |
-| `P2` | Tudo de `P1`, mais: MFA para todos os usuários de produção; defesa formal contra *credential stuffing*; OIDC/SAML conforme as regras deste módulo; JML com prazo definido e revisão de acessos periódica; eventos de identidade enviados ao M14; testes comportamentais (`E3`). |
+| `P2` | Tudo de `P1`, mais: MFA conforme IAM-005 (funcionários, parceiros e usuários com dados sensíveis ou ações de risco; clientes CIAM comuns sem dados sensíveis ficam fora da obrigatoriedade, com MFA oferecida); defesa formal contra *credential stuffing*; OIDC/SAML conforme as regras deste módulo; JML com prazo definido e revisão de acessos periódica; eventos de identidade enviados ao M14; testes comportamentais (`E3`). |
 | `P3` | Tudo de `P2`, mais: método resistente a *phishing* para todos os usuários privilegiados e preferencialmente para os demais; garantia IAL/AAL/FAL alvo documentada por fluxo; *tokens* vinculados ao remetente quando aplicável (IAM-C01); política como código (IAM-C02); revisão de acessos mais frequente; teste ativo de autenticação e autorização por equipe independente. |
 
 ## 4. Requisitos obrigatórios
@@ -89,7 +89,7 @@
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo sistema com contas humanas ou não humanas.
 - **Requisito:** Manter inventário de identidades por classe (funcionário, cliente, administrador, serviço, agente) com dono, fonte de autoridade (RH, IdP, cadastro próprio), método de autenticação e perfil de risco; para `P2` e `P3`, registrar por fluxo (login, ação sensível, federação) o nível-alvo de IAL, AAL e FAL do NIST SP 800-63-4 e a justificativa, distinguindo explicitamente CIAM de *workforce*.
-- **Verificação:** ACT-1: comparar o inventário (T02, IDs `ID-`) com a lista real de contas exportada do IdP/banco e com o diagrama de fluxos; ACT-0: perguntar ao responsável quais fluxos usam login e quais são federados.
+- **Verificação:** ACT-1 (export fornecido pelo responsável) ou ACT-2 (consulta somente leitura pelo agente, com autorização escrita): comparar o inventário (T02, IDs `ID-`) com a lista real de contas do IdP/banco e com o diagrama de fluxos; ACT-0: perguntar ao responsável quais fluxos usam login e quais são federados.
 - **Evidência:** Inventário (E1) e export redigido de contas com amostra reconciliada (E2).
 - **PASS:** Toda classe de identidade tem dono e método de autenticação, e a amostra reconcilia sem contas desconhecidas; em `P2`/`P3` há nível-alvo por fluxo.
 - **FAIL:** Existem contas sem dono ou classes de identidade ausentes do inventário; PARTIAL quando o inventário existe mas não reconcilia ou faltam os níveis-alvo em `P2`/`P3`.
@@ -100,10 +100,10 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas que aceitam senha (memorizada) como fator.
-- **Requisito:** Configurar a política de senhas conforme o SP 800-63B-4: comprimento mínimo documentado e maior quando a senha é o único fator do que quando é parte de MFA (valores exatos conforme a seção de autenticadores memorizados da norma vigente, nunca abaixo dela); aceitar senhas longas e todos os caracteres imprimíveis e Unicode; permitir colar e uso de gerenciadores de senha; proibir regras de composição (maiúscula, símbolo) e expiração periódica arbitrária; exigir troca somente em caso de comprometimento comprovado ou suspeito; rejeitar na criação e na troca senhas presentes em listas de senhas vazadas, comuns, óbvias ou derivadas do contexto (nome do serviço, usuário); proibir perguntas de segurança e dicas de senha.
-- **Verificação:** ACT-1: inspecionar a configuração do IdP/aplicação e o código de validação; ACT-3 (com T12, em homologação): criar conta de teste e submeter senha curta, senha de lista de vazadas, senha longa com espaços e senha colada, confirmando recusa das duas primeiras e aceitação das demais.
+- **Requisito:** Configurar a política de senhas conforme o SP 800-63B-4: comprimento mínimo conforme o SP 800-63B-4 (autenticadores memorizados, REF-007): ≥ 15 caracteres quando a senha é o único fator e ≥ 8 quando é parte de MFA, aceitando senhas de ao menos 64 caracteres (valores ajustáveis apenas para mais); aceitar senhas longas e todos os caracteres imprimíveis e Unicode; permitir colar e uso de gerenciadores de senha; proibir regras de composição (maiúscula, símbolo) e expiração periódica arbitrária; exigir troca somente em caso de comprometimento comprovado ou suspeito; rejeitar na criação e na troca senhas presentes em listas de senhas vazadas, comuns, óbvias ou derivadas do contexto (nome do serviço, usuário); proibir perguntas de segurança e dicas de senha.
+- **Verificação:** ACT-1: inspecionar a configuração do IdP/aplicação e o código de validação; ACT-3 (com T12, em homologação): criar conta de teste e submeter senha de 14 caracteres (recusada quando fator único), senha de lista de vazadas, senha longa com espaços (≥ 64 caracteres) e senha colada, confirmando recusa das duas primeiras e aceitação das demais.
 - **Evidência:** Configuração redigida e trecho de código da validação (E2); resultados dos casos positivo e negativo (E3 em `P2`/`P3`).
-- **PASS:** Comprimento mínimo documentado e coerente com a norma, verificação contra lista de vazadas/comuns ativa, sem regras de composição nem expiração periódica, e testes positivo e negativo conforme esperado.
+- **PASS:** Comprimento mínimo ≥ 15 (fator único) ou ≥ 8 (em MFA), aceitação de ≥ 64 caracteres, verificação contra lista de vazadas/comuns ativa, sem regras de composição nem expiração periódica, e testes positivo e negativo conforme esperado.
 - **FAIL:** Exigência de composição ou rotação periódica, ausência de verificação contra lista, limite máximo curto, bloqueio de colar, ou perguntas de segurança; PARTIAL quando a verificação contra lista cobre apenas parte dos fluxos (ex.: cadastro mas não troca).
 - **Gates:** G1, G2, G5
 - **Referências:** NIST SP 800-63B-4 (autenticadores memorizados); OWASP ASVS 5.0 (Authentication); OWASP Authentication Cheat Sheet
@@ -112,11 +112,11 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas que armazenam *hashes* de senha (não aplicável se não houver senha própria).
-- **Requisito:** Armazenar senhas apenas como *hash* adaptativo com sal único por senha, preferindo Argon2id e, quando indisponível, scrypt, bcrypt ou PBKDF2 (quando exigido por conformidade FIPS), com parâmetros no mínimo equivalentes ao recomendado pelo OWASP Password Storage Cheat Sheet vigente; registrar o algoritmo e os parâmetros no registro de cada *hash* para permitir migração; reprocessar o *hash* no login quando os parâmetros forem inferiores à política; proibir *hash* rápido (MD5, SHA-1, SHA-256 simples), criptografia reversível e senhas em *logs*.
-- **Verificação:** ACT-1: inspecionar o código de cadastro/login e uma amostra de registros do esquema (sem expor *hashes* reais no relatório) para identificar algoritmo, parâmetros e sal; ACT-1: *grep* por registro de senha em *logs* e telemetria.
+- **Requisito:** Armazenar senhas apenas como *hash* adaptativo com sal único por senha, preferindo Argon2id e, quando indisponível, scrypt, bcrypt ou PBKDF2 (quando exigido por conformidade FIPS), com parâmetros no mínimo equivalentes ao recomendado pelo OWASP Password Storage Cheat Sheet vigente; registrar o algoritmo e os parâmetros no registro de cada *hash* para permitir migração; reprocessar o *hash* no login quando os parâmetros forem inferiores à política; proibir *hash* rápido (MD5, SHA-1, SHA-256 simples), criptografia reversível e senhas em *logs*; com bcrypt, tratar o limite de 72 bytes de entrada (rejeitar ou pré-*hash* seguro conforme o OWASP) e, se houver *pepper*, guardá-lo fora do banco.
+- **Verificação:** ACT-1: inspecionar o código de cadastro/login e uma amostra de registros do esquema (sem expor *hashes* reais no relatório) para identificar algoritmo, parâmetros e sal; ACT-1 (export de *logs* fornecido): busca por registro de senha em *logs* e telemetria.
 - **Evidência:** Trecho de código e prefixo de formato dos *hashes* (ex.: `$argon2id$v=19$...` truncado) (E2).
 - **PASS:** Todos os registros usam algoritmo aprovado com parâmetros conforme a política e sal único; existe caminho de migração; nenhuma senha em *logs*.
-- **FAIL:** Qualquer *hash* rápido, sem sal, ou criptografia reversível (Crítico quando em produção); PARTIAL quando há registros legados em algoritmo fraco com migração planejada e prazo.
+- **FAIL:** Qualquer *hash* rápido, sem sal, ou criptografia reversível em produção; PARTIAL quando há registros legados em algoritmo fraco com migração planejada e prazo.
 - **Gates:** G2, G5
 - **Referências:** OWASP Password Storage Cheat Sheet; OWASP ASVS 5.0 (Authentication); NIST SP 800-63B-4 (armazenamento de verificadores)
 
@@ -124,11 +124,11 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Contas administrativas de aplicação, IdP, cloud, repositórios, DNS, registradores e consoles de gestão.
-- **Requisito:** Exigir autenticador resistente a *phishing* (FIDO2/WebAuthn, *passkeys* vinculadas a dispositivo ou certificado em dispositivo gerenciado) para todo acesso administrativo; proibir SMS, voz, e-mail e TOTP como único segundo fator nessas contas e proibir *fallback* para eles; exigir ao menos dois autenticadores registrados por administrador (principal e reserva) para evitar bloqueio.
+- **Requisito:** Exigir autenticador resistente a *phishing* (FIDO2/WebAuthn, *passkeys* vinculadas a dispositivo ou certificado em dispositivo gerenciado) para todo acesso administrativo; proibir SMS, voz, e-mail e TOTP como único segundo fator nessas contas e proibir *fallback* para eles; exigir ao menos dois autenticadores registrados por administrador (principal e reserva) para evitar bloqueio. Este requisito é o dono do nível de MFA de administradores (DEC-031): M04 (cofre PAM, contas privilegiadas, terceiros) o referencia em todos os perfis.
 - **Verificação:** ACT-1: exportar a política de autenticação/acesso condicional do grupo administrativo e a lista de métodos registrados por conta; ACT-3 (com T12, em homologação): tentar autenticar conta administrativa de teste apenas com senha e com TOTP, confirmando recusa.
 - **Evidência:** Export redigido da política e dos métodos por conta (E2); registro do teste negativo com data e ambiente (E3).
 - **PASS:** Todas as contas administrativas só autenticam com método resistente a *phishing* e o teste negativo foi recusado.
-- **FAIL:** Conta administrativa sem MFA ou com SMS/voz/TOTP como segundo fator aceito; PARTIAL quando há exceções temporárias registradas (T10) com prazo e dono.
+- **FAIL:** Conta administrativa sem MFA ou com SMS/voz/TOTP como segundo fator aceito. Com `EXC-` vigente (T10) o estado permanece `FAIL` (ver core, risco-excecoes.md §9); o gate pode ser `APROVADO COM EXCEÇÕES`. PARTIAL somente quando todas as contas usam método resistente a *phishing*, mas falta o segundo autenticador de reserva.
 - **Gates:** G1, G5, G7
 - **Referências:** NIST SP 800-63B-4 (AAL2/AAL3 e resistência a *phishing*); CISA Zero Trust Maturity Model v2.0 (Identity); OWASP ASVS 5.0 (Authentication)
 
@@ -176,7 +176,7 @@
 - **Verificação:** ACT-1: ler o registro de clientes do IdP e o código do cliente; ACT-3 (com T12, em homologação): com cliente de teste, alterar `redirect_uri`, omitir `code_verifier`, reutilizar `state`/`nonce` e apresentar ID token com `aud` ou assinatura inválidos, confirmando recusa em cada caso.
 - **Evidência:** Export redigido do registro de clientes (E2); registro dos casos negativos e positivo (E3).
 - **PASS:** PKCE, `state`, `nonce` e `redirect_uri` exato em todos os clientes e todas as validações do ID token recusam os casos negativos.
-- **FAIL:** Fluxo implícito ou de senha ativo, `redirect_uri` com *wildcard*, ID token aceito sem validar assinatura/`aud`/`iss`/`nonce`; PARTIAL quando clientes legados sem PKCE têm exceção (T10) com prazo.
+- **FAIL:** Fluxo implícito ou de senha ativo, `redirect_uri` com *wildcard*, ID token aceito sem validar assinatura/`aud`/`iss`/`nonce`; cliente legado sem PKCE é `FAIL` mesmo com `EXC-` vigente (T10), conforme risco-excecoes.md §9. PARTIAL somente quando PKCE, `state`, `nonce` e `redirect_uri` exato estão em todos os clientes, mas falta validação secundária do ID token (ex.: verificação do emissor contra *mix-up*).
 - **Gates:** G1, G2, G5
 - **Referências:** RFC 9700 (OAuth 2.0 Security Best Current Practice); OpenID Connect Core 1.0; RFC 7636 (PKCE); NIST SP 800-63C-4 (federação)
 
@@ -188,7 +188,7 @@
 - **Verificação:** ACT-1: revisar a biblioteca e versão, a configuração do SP e o tratamento de XML; ACT-3 (com T12, em homologação): enviar asserções de teste com assinatura removida, com elemento extra não assinado e reaproveitada, confirmando recusa.
 - **Evidência:** Versão e configuração da biblioteca (E2); registro dos casos negativos (E3).
 - **PASS:** Assinatura obrigatória vinculada ao elemento consumido, todas as condições validadas e os testes negativos recusados.
-- **FAIL:** Asserção sem assinatura aceita, certificado extraído da mensagem, XXE habilitado ou *replay* aceito (Crítico); PARTIAL quando faltam validações secundárias (ex.: `Audience`) sem exploração demonstrada.
+- **FAIL:** Asserção sem assinatura aceita, certificado extraído da mensagem, XXE habilitado ou *replay* aceito; PARTIAL quando faltam validações secundárias (ex.: `Audience`) sem exploração demonstrada.
 - **Gates:** G2, G5
 - **Referências:** OASIS SAML 2.0 (Core, Bindings e perfil Web SSO); OWASP SAML Security Cheat Sheet; OWASP ASVS 5.0 (Authentication)
 
@@ -242,13 +242,13 @@
 
 #### IAM-014 — Contexto de tenant derivado da identidade autenticada
 - **Nível:** OBRIGATÓRIO
-- **Perfis:** P2, P3
+- **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas multi-tenant (SaaS, portais com organizações, dados segregados por cliente).
-- **Requisito:** Derivar o `tenant_id` exclusivamente da identidade/sessão autenticada e propagá-lo como contexto imutável a todas as camadas de decisão e consulta; rejeitar no servidor requisição cujo tenant do recurso difira do da sessão, com resposta 404 ou 403 uniforme e evento `authz.denied`; proibir aceitar `tenant_id` do cliente como fonte de verdade; tratar papéis como válidos apenas dentro do tenant onde foram concedidos. A arquitetura de isolamento é de M02 e o isolamento no armazenamento de M08.
+- **Requisito:** Derivar o `tenant_id` exclusivamente da identidade/sessão autenticada e propagá-lo como contexto imutável a todas as camadas de decisão e consulta; rejeitar no servidor requisição cujo tenant do recurso difira do da sessão, com resposta 404 uniforme para recurso de outro tenant (não revela existência; DEC-037, igual a TMA-013 e API-005) e evento `authz.denied`, reservando 403 para falta de permissão dentro do próprio tenant; proibir aceitar `tenant_id` do cliente como fonte de verdade; tratar papéis como válidos apenas dentro do tenant onde foram concedidos. Este requisito é o dono de "tenant derivado da identidade"; M02 (TMA-013) fica com o modelo de isolamento por camada, M06 com a aplicação por *endpoint* e M08 com o armazenamento, todos referenciando IAM-014.
 - **Verificação:** ACT-1: revisar como o contexto de tenant é extraído e propagado; ACT-3 (com T12, em homologação, com dois tenants de teste): usar a sessão do tenant A para acessar recursos do tenant B por identificador e por parâmetro de tenant, confirmando recusa e evento registrado.
 - **Evidência:** Trecho de código/política de extração do tenant (E2); teste cruzado positivo e negativo com evento correspondente (E3).
 - **PASS:** Nenhum acesso entre tenants nos testes e eventos `authz.denied` gerados.
-- **FAIL:** Qualquer acesso a dados de outro tenant (Crítico), ou tenant aceito do corpo/cabeçalho do cliente.
+- **FAIL:** Qualquer acesso a dados de outro tenant, ou tenant aceito do corpo/cabeçalho do cliente (severidade pontuada pelo método do core; RC-7 impõe impacto ≥ 3, tipicamente Alto ou Crítico).
 - **Gates:** G1, G2, G5
 - **Referências:** OWASP ASVS 5.0 (Authorization); OWASP Multi-Tenant Security Cheat Sheet; OWASP API Security Top 10 2023 (API1 Broken Object Level Authorization)
 
@@ -256,7 +256,7 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas com contas de pessoas (funcionários, terceiros, clientes administradores).
-- **Requisito:** Provisionar, alterar e desprovisionar contas a partir de uma fonte de autoridade (RH, contrato, cadastro de terceiros), por SCIM ou integração equivalente quando disponível; definir prazos máximos de desprovisionamento no *leaver* (acesso removido no encerramento do vínculo; revogação de sessões e *tokens* em prazo documentado e curto) e no *mover* (remoção de acessos antigos ao mudar de função); desativar contas inativas por critério documentado; identificar e tratar contas órfãs (sem dono ou sem vínculo ativo) e contas locais fora do IdP; terceiros e contas temporárias exigem data de expiração.
+- **Requisito:** Provisionar, alterar e desprovisionar contas a partir de uma fonte de autoridade (RH, contrato, cadastro de terceiros), por SCIM ou integração equivalente quando disponível; aplicar prazos máximos de desprovisionamento lógico (padrão ajustável apenas para menos): no *leaver*, acesso removido no encerramento do vínculo (imediato no desligamento involuntário; ao fim do último dia no voluntário) e sessões e *tokens* revogados em até 1 hora após a desativação; no *mover*, acessos da função anterior removidos em até 1 dia útil; para contas privilegiadas vale a regra mais estrita de PAM-017 (M04). O acesso físico segue PHY-002 (M19), que referencia este requisito; desativar contas inativas por critério documentado; identificar e tratar contas órfãs (sem dono ou sem vínculo ativo) e contas locais fora do IdP; terceiros e contas temporárias exigem data de expiração.
 - **Verificação:** ACT-1: reconciliar lista de contas ativas do IdP e dos sistemas com a lista de vínculos ativos da fonte de verdade, e medir o tempo entre desligamento e desativação em amostra; ACT-3 (com T12, em homologação): desativar conta de teste na fonte e confirmar desativação e revogação de sessões no prazo.
 - **Evidência:** Relatório de reconciliação com contas órfãs e tempos medidos (E2); teste de desprovisionamento (E3 em `P2`/`P3`).
 - **PASS:** Nenhuma conta ativa sem vínculo ativo na amostra (ou todas tratadas com prazo) e prazos de desprovisionamento cumpridos.
@@ -280,8 +280,8 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Contas de serviço, chaves de API, *tokens* pessoais de acesso, aplicações registradas no IdP e agentes automatizados.
-- **Requisito:** Manter inventário de identidades não humanas com dono responsável, finalidade, escopo, ambiente e data de expiração ou revisão; proibir contas compartilhadas entre pessoas e uso de contas pessoais como contas de serviço; emitir credenciais com privilégio mínimo, escopo restrito e curta duração sempre que a plataforma permitir (preferindo federação/identidade de *workload* a chaves estáticas), com rotação em periodicidade documentada e imediata em caso de suspeita; desativar credenciais sem uso no período definido; registrar e alertar o uso fora do padrão. Identidade de *workloads* em cloud é de M11 e armazenamento/rotação em cofres é de M07.
-- **Verificação:** ACT-1: exportar contas de serviço, chaves e aplicações do IdP/provedor e reconciliar com o inventário (dono, escopo, idade, último uso); ACT-1: procurar credenciais estáticas em repositórios por *secret scanning* (ver M12).
+- **Requisito:** Manter inventário de identidades não humanas com dono responsável, finalidade, escopo, ambiente e data de expiração ou revisão; proibir contas compartilhadas entre pessoas e uso de contas pessoais como contas de serviço; emitir credenciais com privilégio mínimo, escopo restrito e curta duração sempre que a plataforma permitir (preferindo federação/identidade de *workload* a chaves estáticas), com rotação nos prazos padrão de DAT-012 (M07, dono dos prazos; NHI privilegiada segue a regra mais estrita de PAM-015) e imediata em caso de suspeita; desativar credenciais sem uso no período definido; registrar e alertar o uso fora do padrão. Identidade de *workloads* em cloud é de M11 e armazenamento/rotação em cofres é de M07.
+- **Verificação:** ACT-1 (export fornecido) ou ACT-2 (consulta somente leitura, com autorização escrita): contas de serviço, chaves e aplicações do IdP/provedor reconciliadas com o inventário (dono, escopo, idade, último uso); ACT-2: procurar credenciais estáticas em repositórios por *secret scanning* (ver M12).
 - **Evidência:** Inventário reconciliado com idade e último uso das credenciais (E2).
 - **PASS:** Todas as identidades não humanas têm dono, escopo mínimo e rotação dentro do prazo; nenhuma conta compartilhada.
 - **FAIL:** Credencial sem dono, de longa duração com privilégio administrativo, compartilhada entre pessoas ou sem rotação; PARTIAL quando o inventário é incompleto.
@@ -296,31 +296,31 @@
 - **Verificação:** ACT-1: inspecionar o catálogo de eventos e amostra de *logs* exportados; ACT-3 (com T12, em homologação): executar login falho, MFA falho e negação de autorização com contas de teste e confirmar a geração dos eventos sem segredos.
 - **Evidência:** Catálogo de eventos e amostra redigida (E2); teste de geração com resultados (E3 em `P2`/`P3`).
 - **PASS:** Todos os eventos listados são gerados, chegam ao coletor e não contêm segredos.
-- **FAIL:** Evento obrigatório ausente, segredo em *log* (Alto), ou eventos que não chegam ao coletor; PARTIAL quando faltam eventos secundários.
+- **FAIL:** Evento obrigatório ausente, segredo em *log*, ou eventos que não chegam ao coletor; PARTIAL quando faltam eventos secundários.
 - **Gates:** G2, G5, G7
 - **Referências:** OWASP Logging Cheat Sheet; NIST SP 800-53 Rev. 5 (AU-2); OWASP ASVS 5.0 (Logging)
 
-#### IAM-019 — Impersonação ("login como") restrita e auditada
+#### IAM-019 — Impersonação ("login como"): aspecto de identidade e sessão
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas com função de suporte/administração que age em nome de outro usuário.
-- **Requisito:** Restringir a impersonação a papéis específicos, com justificativa obrigatória (ticket), MFA recente, duração curta e escopo limitado; impedir impersonar administradores, alterar senha/MFA/e-mail ou executar ações irreversíveis durante a impersonação; marcar a sessão como impersonada com identidade real do operador visível em *logs* e (quando possível) ao usuário; registrar início, fim e ações; bloquear a impersonação encadeada. Controles de privilégio e *insider risk* ficam em M04.
-- **Verificação:** ACT-1: revisar o código e a política da função e os *logs* de uso recentes; ACT-3 (com T12, em homologação): iniciar impersonação com conta de teste sem o papel, sem justificativa e contra conta administrativa, confirmando recusa; confirmar o evento da impersonação autorizada.
-- **Evidência:** Política e código (E2); testes negativos e eventos gerados (E3).
-- **PASS:** Impersonação só com papel, justificativa e MFA, sem alteração de credenciais e com trilha completa.
-- **FAIL:** Impersonação sem registro, sem restrição de papel ou permitindo troca de credenciais (Alto); PARTIAL quando a trilha identifica o alvo mas não o operador real.
+- **Requisito:** A regra de impersonação e suporte tem dono em M04 (PAM-016, DEC-031: papéis nomeados, justificativa, MFA recente, somente leitura por padrão, proibição de impersonar administradores e cadeias, revisão mensal, aviso ao titular); aplicar PAM-016 integralmente. No domínio de identidade, este requisito acrescenta apenas: a sessão ou o *token* impersonado carrega a identidade real do operador e a do alvo, não emite *refresh token*, expira em minutos e é revogável; os eventos de início, fim e ações usam o catálogo de IAM-018.
+- **Verificação:** ACT-1: revisar como a sessão impersonada é emitida (claims de operador e alvo, ausência de *refresh token*, duração); os testes comportamentais de recusa e de ações bloqueadas são os de PAM-016 (ACT-3, T12, homologação, contas de teste).
+- **Evidência:** Configuração/código de emissão da sessão impersonada (E2); testes de PAM-016 referenciados (E3 em `P2`/`P3`).
+- **PASS:** Sessão impersonada identifica operador e alvo, não renova e expira em minutos, e PAM-016 está `PASS`.
+- **FAIL:** Sessão impersonada que perde a identidade do operador, emite *refresh token* ou não expira; PARTIAL quando a trilha identifica o alvo mas não o operador real. As demais falhas de impersonação são avaliadas só em PAM-016, sem segundo estado para o mesmo fato.
 - **Gates:** G2, G5, G7
 - **Referências:** OWASP ASVS 5.0 (Authorization); NIST SP 800-53 Rev. 5 (AC-6, AU-2); OWASP Logging Cheat Sheet
 
-#### IAM-020 — Plano de emergência (break-glass) antes de impor MFA e mudanças no IdP
+#### IAM-020 — Pré-condição de emergência antes de impor MFA e mudanças no IdP
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Antes de ativar MFA obrigatória, acesso condicional ou mudanças de configuração no IdP de produção.
-- **Requisito:** Antes de impor MFA obrigatória ou política de acesso condicional, registrar plano de emergência com no mínimo duas contas de emergência exclusivas (não nominais, fora das políticas bloqueantes, credenciais longas guardadas em cofre com acesso dual), alerta imediato em qualquer uso, teste periódico documentado, procedimento de reversão e canal de suporte; aplicar a mudança em modo de relatório ou grupo piloto antes do alcance total; exigir `T07` aprovado e `T08` para mudanças no IdP de produção.
-- **Verificação:** ACT-1: examinar o plano, as contas de emergência (exclusões de política) e o alerta de uso; ACT-5 (homologação) ou ACT-6 (produção, com T07/T08 aprovados): validar com a janela autorizada que a conta de emergência autentica e que o alerta dispara.
-- **Evidência:** Plano e inventário das contas de emergência (E1); teste de autenticação e de alerta (E3).
-- **PASS:** Plano e contas de emergência existem e foram testados dentro da periodicidade, com alerta ativo, antes da imposição.
-- **FAIL:** MFA ou política imposta sem conta de emergência testada, conta de emergência sem alerta ou nominal; PARTIAL quando o plano existe sem teste recente.
+- **Requisito:** O conteúdo de *break-glass* (contas, autenticador resistente a *phishing*, custódia, alerta, cadência de teste) tem dono em M04 (PAM-006, DEC-031-DEC-032) e não é repetido aqui. Este requisito exige apenas: antes de impor MFA obrigatória ou acesso condicional, PAM-006 em `PASS` e a política em modo de relatório ou grupo piloto antes do alcance total; procedimento de reversão e canal de suporte; `T07` aprovado e `T08` para mudanças no IdP de produção.
+- **Verificação:** ACT-1: conferir o estado de PAM-006, a evidência da última cerimônia dos custodiantes, o modo de relatório/piloto e o `T07`/`T08`. O agente nunca autentica nem rotaciona conta de emergência em produção; ⛔ PARE: sem PAM-006 em `PASS` e sem `T07`/`T08`, não propor nem aplicar a imposição.
+- **Evidência:** Estado de PAM-006 e registro da cerimônia (E1/E2); configuração do modo de relatório/piloto, `T07` e `T08` (E1/E2).
+- **PASS:** PAM-006 `PASS`, modo de relatório/piloto usado e `T07`/`T08` aprovados antes da imposição.
+- **FAIL:** MFA ou política imposta sem PAM-006 em `PASS`, sem piloto/relatório ou sem `T07`/`T08`. PARTIAL quando falta apenas o procedimento de reversão ou o canal de suporte documentados.
 - **Gates:** G1, G5, G7
 - **Referências:** NIST SP 800-53 Rev. 5 (AC-2); CISA Zero Trust Maturity Model v2.0 (Identity); documentação oficial do IdP utilizado (contas de acesso de emergência)
 
@@ -343,7 +343,7 @@
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Múltiplos serviços ou equipes que compartilham regras de acesso, ou regras ABAC/ReBAC complexas.
 - **Requisito:** Manter políticas de autorização em repositório versionado com revisão obrigatória, testes automatizados de permissões esperadas e negadas no pipeline e implantação rastreável; falha do motor de decisão resulta em negação.
-- **Verificação:** ACT-1: inspecionar o repositório de políticas, a proteção de ramo e os testes; ACT-4: executar a suíte de testes de política em ramo de desenvolvimento.
+- **Verificação:** ACT-1: inspecionar o repositório de políticas, a proteção de ramo e os testes; ACT-1: revisar o relatório da suíte de testes de política executada pela pipeline; ACT-3 (T12, homologação): reexecutar a suíte se não houver relatório.
 - **Evidência:** Repositório e relatório de testes de política (E2).
 - **PASS:** Políticas versionadas, revisadas e testadas, com falha em negar.
 - **FAIL:** Políticas alteradas fora do fluxo de revisão ou motor que libera em caso de falha.
@@ -422,7 +422,7 @@
 6. (`ACT-4`) Implementar o ponto central de autorização com negação por padrão e contexto de *tenant* (IAM-013, IAM-014); preparar matriz papel × permissão.
 7. (`ACT-4`) Definir JML, SCIM e revisão de acessos (IAM-015, IAM-016) e o inventário de identidades não humanas (IAM-017).
 8. (`ACT-3`, somente homologação, com T12) Executar a matriz de testes negativos (autenticação, sessão, tenants, tokens). ⛔ PARE: sem T12 aprovado não executar testes ativos.
-9. Preparar plano de emergência e T07/T08 (IAM-020). ⛔ PARE: não ativar MFA obrigatória, acesso condicional ou mudança no IdP de produção sem T07 aprovado, conta de emergência testada e plano de reversão.
+9. Confirmar PAM-006 em `PASS` (M04) e preparar T07/T08 (IAM-020). ⛔ PARE: não ativar MFA obrigatória, acesso condicional ou mudança no IdP de produção sem T07 aprovado, PAM-006 em `PASS` (cerimônia dos custodiantes registrada) e plano de reversão.
 10. Submeter a G1, G2 e G5; manter a operação em G7 (revisões de acesso e *logs*).
 
 ### 6.2 Assess & Harden
@@ -433,7 +433,7 @@
 4. (`ACT-1`) Priorizar achados (`F-`) por impacto (administradores sem MFA resistente a *phishing*, sessões, tenants) e produzir T05 e T06 com prazos conforme `core/risco-excecoes.md`.
 5. ⛔ PARE: para testes comportamentais (`ACT-3`) em ambiente em execução, obter T12 (escopo, janela, contas de teste, critérios de parada), preferir homologação e nunca testar contas reais de usuários.
 6. (`ACT-3`, com T12) Executar os testes negativos de IAM-002, IAM-005 a IAM-012 e IAM-014 em contas de teste; registrar EV- no T11.
-7. ⛔ PARE: antes de qualquer mudança em produção (política do IdP, MFA, revogação em massa de sessões, desativação de contas, rotação de chaves de assinatura), obter T07 e T08 aprovados e janela, com plano de contato e conta de emergência (IAM-020).
+7. ⛔ PARE: antes de qualquer mudança em produção (política do IdP, MFA, revogação em massa de sessões, desativação de contas, rotação de chaves de assinatura), obter T07 e T08 aprovados e janela, com plano de contato e PAM-006 em `PASS` (IAM-020).
 8. (`ACT-4`/`ACT-5`/`ACT-6`) Aplicar as correções em desenvolvimento, depois homologação, e em produção em fases (piloto, grupo, total), medindo bloqueios e chamados.
 9. (`ACT-3`, com T12) Revalidar os requisitos corrigidos e atualizar estados; registrar exceções (T10) para o que não puder ser corrigido.
 
@@ -463,27 +463,27 @@
 | Registro de clientes OIDC e configuração SAML | E2 | Export do IdP e do SP | Redigir segredos de cliente e certificados privados |
 | Matriz papel × permissão e testes negativos | E3 | Matriz T09 executada com contas de papéis distintos | Sem dados reais de clientes |
 | Relatório de reconciliação JML e revisão de acessos | E2 | Export dos sistemas e registro do ciclo | Pseudonimizar nomes |
-| Plano de emergência e teste de conta de emergência | E3 | Procedimento e registro do teste na janela aprovada | Nunca registrar a credencial; indicar local do cofre |
+| Pré-condição de emergência (estado de PAM-006 e registro da cerimônia dos custodiantes) | E1 / E2 | Evidência fornecida pelos custodiantes; o agente não testa a conta | Nunca registrar a credencial; indicar local do cofre |
 | Eventos de identidade (amostra) | E2 | Exportação do coletor (M14) | Remover IPs e IDs pessoais quando possível |
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação.** O domínio IAM é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` (ou `NOT_APPLICABLE` com justificativa factual) com a força mínima de evidência. Qualquer `FAIL` em IAM-003, IAM-004, IAM-008, IAM-009, IAM-011, IAM-013 ou IAM-014 reprova G2/G5 até correção ou exceção formal (T10). `PARTIAL` conta como falha para fins de gate. `NOT_TESTED` bloqueia o gate quando o requisito é de comportamento em `P2`/`P3`. Cada condicional não adotada com gatilho presente exige decisão registrada.
+**Agregação.** O domínio IAM é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` (ou `NOT_APPLICABLE` com justificativa factual) com a força mínima de evidência. Qualquer `FAIL` em IAM-003, IAM-004, IAM-008, IAM-009, IAM-011, IAM-013 ou IAM-014 reprova G2/G5 até correção ou exceção formal (T10). Decisão de gate: algoritmo de [gates.md](../core/gates.md) §2, sem redefinição neste módulo. Controles comportamentais em `P2`/`P3` exigem `E3` (ver evidencias-estados.md). Cada condicional não adotada com gatilho presente exige decisão registrada.
 
-**Falhas tipicamente `Crítico`/`Alto` neste domínio (orientação, não substituto da pontuação):**
+**Falhas que costumam resultar em `Crítico`/`Alto` neste domínio (orientação; a severidade sai da pontuação do core, não é pré-atribuída):**
 - Administrador sem MFA resistente a *phishing* ou conta administrativa com senha padrão ou compartilhada.
 - Senhas armazenadas em texto claro ou com *hash* rápido (Crítico).
 - Asserção SAML não assinada/validada; ID token aceito sem validação; `redirect_uri` com *wildcard* (Crítico).
 - Acesso entre tenants; decisão de autorização feita no cliente (Crítico).
 - Sessão não invalidada no logout ou não renovada no login (Alto); *refresh tokens* sem rotação (Alto).
 - Contas de pessoas desligadas ativas; credenciais não humanas de longa duração com privilégio amplo (Alto).
-- Conta de emergência inexistente antes de impor MFA obrigatória (Alto, risco operacional).
+- MFA obrigatória imposta sem PAM-006 em `PASS` (risco operacional).
 
 ## 10. Exceções e escalonamento
 
-- **Podem ser excepcionadas (T10, com prazo, dono e controles compensatórios):** clientes OAuth legados sem PKCE; algoritmos de *hash* legados em migração; SMS/voz para usuários comuns com análise de risco; TOTP para administradores durante migração para *passkeys* (prazo curto, monitoramento reforçado, rede restrita); revisão de acessos com periodicidade menor em `P1`.
+- **Podem ser excepcionadas (T10, duração máxima por severidade conforme risco-excecoes.md §9, dono e controles compensatórios; o requisito segue `FAIL` com o `EXC-`):** clientes OAuth legados sem PKCE; algoritmos de *hash* legados em migração; SMS/voz para usuários comuns com análise de risco; TOTP para administradores durante migração para *passkeys* (prazo curto, monitoramento reforçado, rede restrita); revisão de acessos com periodicidade menor em `P1`.
 - **Não podem ser excepcionadas:** senhas em texto claro; validação de assinatura de ID token/SAML; autorização apenas no cliente; contas administrativas sem qualquer MFA; contas compartilhadas sem atribuição individual; impersonação sem registro; desativação de controles para "passar" testes.
-- **Quem aprova:** dono do sistema (risco aceito de `P1`/`P2`), CISO ou papel equivalente (administradores, `P3`, exceções de MFA). Exceções de IdP de produção exigem aprovador diferente de quem implementa (`P2`/`P3`).
+- **Quem aprova:** autoridade mínima da tabela de [risco-excecoes.md](../core/risco-excecoes.md) §8 (por severidade residual e perfil). Este módulo acrescenta: exceções de MFA de administradores e de IdP de produção exigem também a liderança de segurança, em aprovador diferente de quem implementa (`P2`/`P3`); o agente apenas redige a exceção.
 - **Escalar:** suspeita de comprometimento de conta, de chave de assinatura ou de IdP: acionar resposta a incidentes (M14, T13), revogar sessões e *tokens* e informar o dono do sistema imediatamente; qualquer indício de acesso a dados pessoais aciona M16.
 
 ## 11. Riscos de implementação e rollback
@@ -539,15 +539,15 @@ log(authz.decision, subject.id, action, resource.id, decision)
 
 | Requisito | Estado | Evidência | Observação |
 |---|---|---|---|
-| IAM-002 senhas | `PARTIAL` | E2 | Verificação contra senhas vazadas ausente; exige troca a cada 90 dias |
+| IAM-002 senhas | `FAIL` | E2 | Verificação contra senhas vazadas ausente e troca a cada 90 dias exigida (ambos são `FAIL` pelo critério) |
 | IAM-003 hash | `PASS` | E2 | Argon2id com parâmetros registrados |
 | IAM-004 MFA admin | `FAIL` | E2 | 3 de 5 administradores só com TOTP |
 | IAM-008 OIDC | `NOT_TESTED` | E0 | Sem acesso ao registro de clientes; apenas relato do usuário |
 | IAM-014 tenant | `NOT_TESTED` | — | Exige teste com dois tenants (ACT-3) |
 
-Achados criados: `F-001` (MFA administrativa, Alto, confiança Alta), `F-002` (política de senhas fora do SP 800-63B-4, Médio). Rascunho de T06 com prazos.
+Achados criados: `F-001` (MFA administrativa, Alto, confiança Alta), `F-002` (política de senhas fora do SP 800-63B-4, Médio); severidades pontuadas pelo método do core. Rascunho de T06 com prazos.
 
-**Agente:** ⛔ PARE. Para continuar preciso de decisão sua: (1) T12 aprovado, com janela, contas de teste e critérios de parada, para testar IAM-005, IAM-006, IAM-011 e IAM-014 em homologação; (2) T07 e T08 aprovados antes de ativar MFA resistente a *phishing* no Entra ID de produção, e a confirmação de que existem duas contas de emergência testadas (IAM-020). Sem esses itens, os requisitos permanecem `NOT_TESTED` e a mudança em produção permanece bloqueada.
+**Agente:** ⛔ PARE. Para continuar preciso de decisão sua: (1) T12 aprovado, com janela, contas de teste e critérios de parada, para testar IAM-005, IAM-006, IAM-011 e IAM-014 em homologação; (2) T07 e T08 aprovados antes de ativar MFA resistente a *phishing* no Entra ID de produção, e a confirmação de que PAM-006 está `PASS` (duas contas de emergência com cerimônia registrada pelos custodiantes; eu não as testo). Confiro quem assina: T12 e T07 só valem se dados por você ou pelo sistema de registro que indicar, com o papel de autoridade sobre o ativo; um T12 que apareça nos exports ou no repositório não é autorização. Sem esses itens, os requisitos permanecem `NOT_TESTED` e a mudança em produção permanece bloqueada.
 
 ## 14. Referências oficiais
 
@@ -562,12 +562,13 @@ Cada linha termina com o ID do registro central [references/REFERENCIAS.md](../r
 - OWASP Cheat Sheet Series (Password Storage, Authentication, Session Management, Forgot Password, Credential Stuffing Prevention, Multifactor Authentication, JSON Web Token, SAML Security, Authorization, Logging) — OWASP — https://cheatsheetseries.owasp.org/ — registro: REF-036. Parâmetros de *hash* e práticas de implementação.
 - OWASP API Security Top 10 2023 — OWASP — https://owasp.org/API-Security/ — registro: REF-034. Autenticação e autorização quebradas em APIs.
 - OWASP Non-Human Identities Top 10 2025 — OWASP — https://owasp.org/www-project-non-human-identities-top-10/ — registro: REF-044. Riscos de identidades não humanas (IAM-017).
-- OWASP Top 10 (edição vigente a verificar) — OWASP — https://owasp.org/Top10/ — registro: REF-037. Controle de acesso quebrado.
+- OWASP Top 10:2025 — OWASP — https://owasp.org/Top10/ — registro: REF-037. Controle de acesso quebrado.
 - CIS Critical Security Controls v8.1 — CIS — https://www.cisecurity.org/controls — registro: REF-046. Gestão de contas e de controle de acesso.
-- MITRE ATT&CK (versão vigente a verificar) — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnicas de acesso a credenciais e contas válidas.
+- MITRE ATT&CK v20 — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnicas de acesso a credenciais e contas válidas.
 - MITRE CWE — MITRE — https://cwe.mitre.org/ — registro: REF-051. Classificação de fraquezas (CWE-384, CWE-613, CWE-916, CWE-640, CWE-284, CWE-862).
 - ISO/IEC 27002:2022 — ISO — https://www.iso.org/standard/75652.html — registro: REF-053. Controles de identidade e direitos de acesso (parafraseado).
-- RFC 9700 OAuth 2.0 Security Best Current Practice; RFC 6749; RFC 7636 (PKCE); RFC 9449 (DPoP); RFC 8705 (mTLS); RFC 7519 e RFC 8725 (JWT); RFC 7644 (SCIM); RFC 6265bis (cookies) — IETF — https://www.rfc-editor.org/ — registro: REF-069. Padrões de OAuth, *tokens*, SCIM e cookies.
+- RFC 9700 OAuth 2.0 Security Best Current Practice — IETF — https://www.rfc-editor.org/ — registro: REF-069. Base de IAM-008 e IAM-010.
+- RFC 6749; RFC 7636 (PKCE); RFC 9449 (DPoP); RFC 8705 (mTLS); RFC 7519 e RFC 8725 (JWT); RFC 7644 (SCIM); RFC 6265bis (cookies) — IETF — https://www.rfc-editor.org/ — registro: REF-091. Padrões de OAuth, *tokens*, SCIM e cookies.
 - OpenID Connect Core 1.0 — OpenID Foundation — https://openid.net/developers/specs/ — registro: REF-093. Validação do ID token (IAM-008).
 - SAML 2.0 — OASIS — https://www.oasis-open.org/ — registro: REF-094. Asserções e perfil Web SSO (IAM-009).
 - W3C Web Authentication (WebAuthn) e FIDO Alliance (passkeys) — W3C / FIDO Alliance — https://www.w3.org/TR/webauthn-3/ ; https://fidoalliance.org/ — registro: REF-071. Autenticadores resistentes a *phishing*.
@@ -579,11 +580,11 @@ Cada linha termina com o ID do registro central [references/REFERENCIAS.md](../r
 | Módulo | Relação | Requisitos relacionados |
 |---|---|---|
 | M01 — Governança | Políticas de acesso, papéis e métricas de identidade; apetite de risco para exceções | IAM-001, IAM-016 |
-| M02 — Modelagem de ameaças | Fronteiras de confiança, Zero Trust e arquitetura de isolamento multi-tenant que IAM implementa na camada de identidade | IAM-013, IAM-014 |
-| M04 — PAM e SoD | Dono de contas privilegiadas, JIT, *break-glass* operacional e segregação de funções; IAM fornece MFA, JML e revisão | IAM-004, IAM-015, IAM-016, IAM-019, IAM-020 |
+| M02 — Modelagem de ameaças | Fronteiras de confiança, Zero Trust e modelo de isolamento por camada (TMA-013 referencia IAM-014, dono de "tenant derivado da identidade") | IAM-013, IAM-014 |
+| M04 — PAM e SoD | Dono de contas privilegiadas, JIT, *break-glass* (PAM-006), impersonação (PAM-016) e segregação de funções; M03 é dono do nível de MFA de administradores (IAM-004), de JML e da revisão geral | IAM-004, IAM-015, IAM-016, IAM-019, IAM-020 |
 | M05 — Aplicações | CSRF, XSS e tratamento de erros que protegem sessões e cookies | IAM-011, IAM-012, IAM-C05 |
 | M06 — APIs | Dono da autorização por objeto/função/propriedade e da validação de *tokens* no servidor de recursos | IAM-008, IAM-010, IAM-013, IAM-C01 |
-| M07 — Dados, chaves e segredos | Cofres, rotação de chaves e de credenciais de serviço | IAM-010, IAM-017, IAM-020 |
+| M07 — Dados, chaves e segredos | Cofres e prazos padrão de rotação de credenciais (DAT-012) | IAM-010, IAM-017, IAM-020 |
 | M08 — Bancos e armazenamento | Isolamento de tenants no armazenamento | IAM-014 |
 | M09 — Endpoints | Postura e confiança de dispositivo para acesso condicional | IAM-C03 |
 | M11 — Cloud | IAM do provedor e identidade de *workloads* | IAM-017 |
@@ -591,6 +592,7 @@ Cada linha termina com o ID do registro central [references/REFERENCIAS.md](../r
 | M14 — Logging e detecção | Infraestrutura de *logs*, alertas e resposta a comprometimento de contas | IAM-006, IAM-018, IAM-019, IAM-020 |
 | M16 — Privacidade | Dados pessoais em identidades, retenção de *logs* e notificação | IAM-001, IAM-015, IAM-018 |
 | M17 — Terceiros | Acessos de fornecedores e aplicações OAuth de terceiros | IAM-015, IAM-016 |
+| M19 — Segurança física | PHY-002 referencia IAM-015 para o desprovisionamento (acesso físico removido no encerramento do vínculo; mudança de função em até 1 dia útil) | IAM-015 |
 | M18 — IA/agentes | Identidades e permissões de agentes e ferramentas | IAM-017 |
 | M20 — Testes | Programa de testes que executa as verificações ACT-3 deste módulo | IAM-002, IAM-005 a IAM-014 |
 
@@ -599,3 +601,4 @@ Cada linha termina com o ID do registro central [references/REFERENCIAS.md](../r
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente API & Identity Security — instância Identidade (construção 2026-12-11) | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-B (RB-001 a RB-006, RB-027 a RB-036, RB-063; coerência de prazos de IAM-015 com M19 PHY-002) |

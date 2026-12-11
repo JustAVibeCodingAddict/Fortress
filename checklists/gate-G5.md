@@ -41,10 +41,10 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [IAM-011](../modules/M03-identidade-autenticacao-autorizacao.md#iam-011--sessões-geradas-e-controladas-no-servidor) | Sessões geradas e controladas no servidor | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-012](../modules/M03-identidade-autenticacao-autorizacao.md#iam-012--cookies-de-sessão-e-logout-com-invalidação-no-servidor) | Cookies de sessão e logout com invalidação no servidor | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-013](../modules/M03-identidade-autenticacao-autorizacao.md#iam-013--modelo-central-de-autorização-com-negação-por-padrão) | Modelo central de autorização com negação por padrão | OBRIG. | P1, P2, P3 |  |  |  |
-| [IAM-014](../modules/M03-identidade-autenticacao-autorizacao.md#iam-014--contexto-de-tenant-derivado-da-identidade-autenticada) | Contexto de tenant derivado da identidade autenticada | OBRIG. | P2, P3 |  |  |  |
+| [IAM-014](../modules/M03-identidade-autenticacao-autorizacao.md#iam-014--contexto-de-tenant-derivado-da-identidade-autenticada) | Contexto de tenant derivado da identidade autenticada | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-018](../modules/M03-identidade-autenticacao-autorizacao.md#iam-018--eventos-de-identidade-registrados) | Eventos de identidade registrados | OBRIG. | P1, P2, P3 |  |  |  |
-| [IAM-019](../modules/M03-identidade-autenticacao-autorizacao.md#iam-019--impersonação-login-como-restrita-e-auditada) | Impersonação ("login como") restrita e auditada | OBRIG. | P1, P2, P3 |  |  |  |
-| [IAM-020](../modules/M03-identidade-autenticacao-autorizacao.md#iam-020--plano-de-emergência-break-glass-antes-de-impor-mfa-e-mudanças-no-idp) | Plano de emergência (break-glass) antes de impor MFA e mudanças no IdP | OBRIG. | P1, P2, P3 |  |  |  |
+| [IAM-019](../modules/M03-identidade-autenticacao-autorizacao.md#iam-019--impersonação-login-como-aspecto-de-identidade-e-sessão) | Impersonação ("login como"): aspecto de identidade e sessão | OBRIG. | P1, P2, P3 |  |  |  |
+| [IAM-020](../modules/M03-identidade-autenticacao-autorizacao.md#iam-020--pré-condição-de-emergência-antes-de-impor-mfa-e-mudanças-no-idp) | Pré-condição de emergência antes de impor MFA e mudanças no IdP | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-C01](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c01--tokens-vinculados-ao-remetente-dpop-ou-mtls) | Tokens vinculados ao remetente (DPoP ou mTLS) | COND. | P3 |  |  |  |
 | [IAM-C02](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c02--política-de-autorização-como-código-opa-cedar-ou-equivalente) | Política de autorização como código (OPA, Cedar ou equivalente) | COND. | P2, P3 |  |  |  |
 | [IAM-C03](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c03--acesso-condicional-e-confiança-de-dispositivo) | Acesso condicional e confiança de dispositivo | COND. | P2, P3 |  |  |  |
@@ -55,7 +55,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 
 | ID | Requisito | Nível | Perfis | Estado | Evidência | Observações |
 |---|---|---|---|---|---|---|
-| [PAM-016](../modules/M04-pam-sod-insider-risk.md#pam-016--ferramentas-de-suporte-impersonação-e-acesso-administrativo-a-dados-de-clientes) | Ferramentas de suporte, impersonação e acesso administrativo a dados de clientes | OBRIG. | P2, P3 |  |  |  |
+| [PAM-016](../modules/M04-pam-sod-insider-risk.md#pam-016--ferramentas-de-suporte-impersonação-e-acesso-administrativo-a-dados-de-clientes) | Ferramentas de suporte, impersonação e acesso administrativo a dados de clientes | OBRIG. | P1, P2, P3 |  |  |  |
 
 ## M05 — APP
 
@@ -65,7 +65,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [APP-002](../modules/M05-aplicacoes-logica-negocio.md#app-002--consultas-parametrizadas-e-prevenção-de-injeção-em-sql-nosql-e-ldap) | Consultas parametrizadas e prevenção de injeção em SQL, NoSQL e LDAP | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-003](../modules/M05-aplicacoes-logica-negocio.md#app-003--execução-de-comandos-de-so-e-templates-sem-injeção) | Execução de comandos de SO e templates sem injeção | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-004](../modules/M05-aplicacoes-logica-negocio.md#app-004--encoding-de-saída-por-contexto-e-auto-escaping) | Encoding de saída por contexto e auto-escaping | OBRIG. | P1, P2, P3 |  |  |  |
-| [APP-005](../modules/M05-aplicacoes-logica-negocio.md#app-005--política-csp-estrita-com-nonce-ou-hash-e-implantação-via-report-only) | Política CSP estrita com nonce ou hash e implantação via report-only | OBRIG. | P1, P2, P3 |  |  |  |
+| [APP-005](../modules/M05-aplicacoes-logica-negocio.md#app-005--política-csp-básica-em-p1-nonce-ou-hash-a-partir-de-p2-e-implantação-via-report-only) | Política CSP (básica em P1; nonce ou hash a partir de P2) e implantação via report-only | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-006](../modules/M05-aplicacoes-logica-negocio.md#app-006--cabeçalhos-http-de-segurança-essenciais) | Cabeçalhos HTTP de segurança essenciais | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-007](../modules/M05-aplicacoes-logica-negocio.md#app-007--proteção-contra-csrf-com-samesite-e-token) | Proteção contra CSRF com SameSite e token | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-008](../modules/M05-aplicacoes-logica-negocio.md#app-008--ssrf-no-código-allowlist-de-destino-e-resolução-controlada) | SSRF no código: allowlist de destino e resolução controlada | OBRIG. | P1, P2, P3 |  |  |  |
@@ -83,7 +83,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [APP-020](../modules/M05-aplicacoes-logica-negocio.md#app-020--clientes-móveis-alinhados-ao-owasp-masvs) | Clientes móveis alinhados ao OWASP MASVS | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-021](../modules/M05-aplicacoes-logica-negocio.md#app-021--clientes-desktop-atualização-assinada-ipc-e-electron-endurecido) | Clientes desktop: atualização assinada, IPC e Electron endurecido | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-022](../modules/M05-aplicacoes-logica-negocio.md#app-022--binding-seguro-de-objetos-e-redirecionamentos-validados) | Binding seguro de objetos e redirecionamentos validados | OBRIG. | P1, P2, P3 |  |  |  |
-| [APP-023](../modules/M05-aplicacoes-logica-negocio.md#app-023--revisão-de-código-e-sast-com-triagem-no-gate-g2) | Revisão de código e SAST com triagem no gate G2 | OBRIG. | P1, P2, P3 |  |  |  |
+| [APP-023](../modules/M05-aplicacoes-logica-negocio.md#app-023--regras-de-sast-específicas-da-aplicação-e-revisão-dos-caminhos-sensíveis) | Regras de SAST específicas da aplicação e revisão dos caminhos sensíveis | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-C01](../modules/M05-aplicacoes-logica-negocio.md#app-c01--trusted-types-contra-xss-baseado-em-dom) | Trusted Types contra XSS baseado em DOM | COND. | P2, P3 |  |  |  |
 | [APP-C02](../modules/M05-aplicacoes-logica-negocio.md#app-c02--coop-coep-e-isolamento-de-origem-cruzada) | COOP, COEP e isolamento de origem cruzada | COND. | P2, P3 |  |  |  |
 | [APP-C03](../modules/M05-aplicacoes-logica-negocio.md#app-c03--varredura-de-malware-e-desarme-de-conteúdo-em-uploads) | Varredura de malware e desarme de conteúdo em uploads | COND. | P2, P3 |  |  |  |
@@ -169,7 +169,8 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [NET-016](../modules/M10-redes-dns-tls-segmentacao.md#net-016--tls-moderno-12-apenas-suítes-fortes-e-validação-de-certificado) | TLS moderno: 1.2+ apenas, suítes fortes e validação de certificado | OBRIG. | P1, P2, P3 |  |  |  |
 | [NET-020](../modules/M10-redes-dns-tls-segmentacao.md#net-020--gestão-da-superfície-de-ataque-externa) | Gestão da superfície de ataque externa | OBRIG. | P2, P3 |  |  |  |
 | [NET-021](../modules/M10-redes-dns-tls-segmentacao.md#net-021--telemetria-de-rede-para-detecção) | Telemetria de rede para detecção | OBRIG. | P2, P3 |  |  |  |
-| [NET-C01](../modules/M10-redes-dns-tls-segmentacao.md#net-c01--hsts-e-preload-de-hsts) | HSTS e *preload* de HSTS | COND. | P1, P2, P3 |  |  |  |
+| [NET-022](../modules/M10-redes-dns-tls-segmentacao.md#net-022--hsts-em-endpoints-web-servidos-por-https) | HSTS em endpoints web servidos por HTTPS | OBRIG. | P1, P2, P3 |  |  |  |
+| [NET-C01](../modules/M10-redes-dns-tls-segmentacao.md#net-c01--includesubdomains-e-preload-de-hsts) | `includeSubDomains` e *preload* de HSTS | COND. | P1, P2, P3 |  |  |  |
 | [NET-C06](../modules/M10-redes-dns-tls-segmentacao.md#net-c06--idsips-em-pontos-de-passagem) | IDS/IPS em pontos de passagem | COND. | P3 |  |  |  |
 
 ## M12 — DSO
@@ -193,7 +194,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [DET-003](../modules/M14-logging-deteccao-resposta.md#det-003--logs-sem-segredos-e-com-dados-pessoais-minimizados) | Logs sem segredos e com dados pessoais minimizados | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-005](../modules/M14-logging-deteccao-resposta.md#det-005--integridade-e-imutabilidade-dos-logs) | Integridade e imutabilidade dos logs | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-008](../modules/M14-logging-deteccao-resposta.md#det-008--centralização-de-logs-e-siem) | Centralização de logs e SIEM | OBRIG. | P1, P2, P3 |  |  |  |
-| [DET-009](../modules/M14-logging-deteccao-resposta.md#det-009--monitoramento-da-saúde-das-fontes-de-log) | Monitoramento da saúde das fontes de log | OBRIG. | P2, P3 |  |  |  |
+| [DET-009](../modules/M14-logging-deteccao-resposta.md#det-009--monitoramento-da-saúde-das-fontes-de-log) | Monitoramento da saúde das fontes de log | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-010](../modules/M14-logging-deteccao-resposta.md#det-010--cobertura-de-detecção-para-cloud-e-endpoint) | Cobertura de detecção para cloud e endpoint | OBRIG. | P2, P3 |  |  |  |
 | [DET-011](../modules/M14-logging-deteccao-resposta.md#det-011--engenharia-de-detecção-como-código-mapeada-ao-attck) | Engenharia de detecção como código mapeada ao ATT&CK | OBRIG. | P2, P3 |  |  |  |
 | [DET-012](../modules/M14-logging-deteccao-resposta.md#det-012--casos-de-uso-mínimos-de-detecção) | Casos de uso mínimos de detecção | OBRIG. | P1, P2, P3 |  |  |  |
@@ -225,7 +226,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [PRV-001](../modules/M16-privacidade-protecao-dados.md#prv-001--privacidade-por-concepção-e-por-padrão-com-linddun) | Privacidade por concepção e por padrão com LINDDUN | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-003](../modules/M16-privacidade-protecao-dados.md#prv-003--necessidade-e-minimização-de-dados) | Necessidade e minimização de dados | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-004](../modules/M16-privacidade-protecao-dados.md#prv-004--transparência-aviso-de-privacidade) | Transparência: aviso de privacidade | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-006](../modules/M16-privacidade-protecao-dados.md#prv-006--ripddpia-gatilhos-e-conteúdo-mínimo) | RIPD/DPIA: gatilhos e conteúdo mínimo | OBRIG. | P2, P3 |  |  |  |
+| [PRV-006](../modules/M16-privacidade-protecao-dados.md#prv-006--ripddpia-gatilhos-e-conteúdo-mínimo) | RIPD/DPIA: gatilhos e conteúdo mínimo | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-007](../modules/M16-privacidade-protecao-dados.md#prv-007--processo-de-atendimento-a-direitos-dos-titulares) | Processo de atendimento a direitos dos titulares | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-008](../modules/M16-privacidade-protecao-dados.md#prv-008--execução-técnica-dos-direitos-localizar-exportar-corrigir-e-excluir) | Execução técnica dos direitos: localizar, exportar, corrigir e excluir | OBRIG. | P2, P3 |  |  |  |
 | [PRV-009](../modules/M16-privacidade-protecao-dados.md#prv-009--consentimento-granular-informado-e-revogável) | Consentimento granular, informado e revogável | OBRIG. | P1, P2, P3 |  |  |  |
@@ -236,7 +237,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [PRV-018](../modules/M16-privacidade-protecao-dados.md#prv-018--dados-pessoais-sensíveis-e-categorias-especiais) | Dados pessoais sensíveis e categorias especiais | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-019](../modules/M16-privacidade-protecao-dados.md#prv-019--privacidade-em-logs-telemetria-e-analytics) | Privacidade em logs, telemetria e analytics | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-020](../modules/M16-privacidade-protecao-dados.md#prv-020--dados-pessoais-em-ambientes-de-teste-e-desenvolvimento) | Dados pessoais em ambientes de teste e desenvolvimento | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-021](../modules/M16-privacidade-protecao-dados.md#prv-021--privacidade-em-ia-base-legal-minimização-e-uso-de-dados-para-treinamento) | Privacidade em IA: base legal, minimização e uso de dados para treinamento | OBRIG. | P2, P3 |  |  |  |
+| [PRV-021](../modules/M16-privacidade-protecao-dados.md#prv-021--privacidade-em-ia-base-legal-minimização-e-uso-de-dados-para-treinamento) | Privacidade em IA: base legal, minimização e uso de dados para treinamento | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-C01](../modules/M16-privacidade-protecao-dados.md#prv-c01--linddun-aprofundado-para-sistemas-de-alto-risco) | LINDDUN aprofundado para sistemas de alto risco | COND. | P2, P3 |  |  |  |
 | [PRV-C02](../modules/M16-privacidade-protecao-dados.md#prv-c02--plataforma-de-gestão-de-consentimento-e-preferências) | Plataforma de gestão de consentimento e preferências | COND. | P2, P3 |  |  |  |
 
@@ -261,7 +262,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [AIS-009](../modules/M18-ia-llm-agentes.md#ais-009--sandbox-para-execução-de-código-e-ferramentas-arriscadas) | Sandbox para execução de código e ferramentas arriscadas | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-010](../modules/M18-ia-llm-agentes.md#ais-010--segredos-nunca-em-prompts-system-prompt-não-é-segredo-nem-controle) | Segredos nunca em prompts; system prompt não é segredo nem controle | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-011](../modules/M18-ia-llm-agentes.md#ais-011--dados-sensíveis-em-prompts-logs-e-provedores) | Dados sensíveis em prompts, logs e provedores | OBRIG. | P1, P2, P3 |  |  |  |
-| [AIS-012](../modules/M18-ia-llm-agentes.md#ais-012--sem-treinamento-ou-ajuste-com-dados-de-clientes-sem-base-legal) | Sem treinamento ou ajuste com dados de clientes sem base legal | OBRIG. | P2, P3 |  |  |  |
+| [AIS-012](../modules/M18-ia-llm-agentes.md#ais-012--sem-treinamento-ou-ajuste-com-dados-de-clientes-sem-base-legal) | Sem treinamento ou ajuste com dados de clientes sem base legal | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-013](../modules/M18-ia-llm-agentes.md#ais-013--rag-com-autorização-por-documento-aplicada-na-recuperação) | RAG com autorização por documento aplicada na recuperação | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-014](../modules/M18-ia-llm-agentes.md#ais-014--isolamento-multi-tenant-e-integridade-de-índices-memórias-e-dados-de-ajuste) | Isolamento multi-tenant e integridade de índices, memórias e dados de ajuste | OBRIG. | P2, P3 |  |  |  |
 | [AIS-015](../modules/M18-ia-llm-agentes.md#ais-015--cadeia-de-suprimentos-de-modelos-proveniência-formato-seguro-e-versões-fixadas) | Cadeia de suprimentos de modelos: proveniência, formato seguro e versões fixadas | OBRIG. | P1, P2, P3 |  |  |  |

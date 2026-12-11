@@ -22,6 +22,7 @@
 10. [O que não é excepcionável](#10-o-que-não-é-excepcionável)
 11. [Risco residual](#11-risco-residual)
 12. [Exemplo completo](#12-exemplo-completo)
+13. [Histórico de alterações](#13-histórico-de-alterações)
 
 ---
 
@@ -83,9 +84,9 @@ Aplique em ordem e registre quais regras foram usadas:
 | Severidade | Ação esperada | Efeito nos gates |
 |---|---|---|
 | Crítico | Comunicar o responsável imediatamente; recomendar contenção; corrigir ou mitigar efetivamente no prazo | Bloqueia lançamento e mudanças relacionadas; gate `REPROVADO` |
-| Alto | Correção prioritária com responsável e prazo | Em `P2`/`P3`, bloqueia o gate salvo exceção aprovada; em `P1`, exige exceção ou correção antes do lançamento |
-| Médio | Correção planejada e acompanhada | Não bloqueia sozinho; precisa estar no plano com prazo |
-| Baixo | Correção no ciclo de manutenção | Não bloqueia |
+| Alto | Correção prioritária com responsável e prazo | Bloqueia `G5`/`G6` em todos os perfis salvo exceção vigente (em `P1`, a exceção pode ser aprovada pelo dono do sistema) |
+| Médio | Correção planejada e acompanhada | Não reprova o gate se estiver no plano aprovado (T06) com prazo dentro do SLA e registrado no T10 como exceção temporária; fora disso, vale a regra 1 do algoritmo de gates |
+| Baixo | Correção no ciclo de manutenção | Idem Médio |
 | Informativo | Melhoria ou observação | Não bloqueia |
 
 ## 5. Confiança do achado
@@ -96,7 +97,7 @@ Aplique em ordem e registre quais regras foram usadas:
 | Média | Indícios fortes (ex.: configuração vulnerável lida), sem reprodução comportamental | "Provável", com o que falta para confirmar |
 | Baixa | Hipótese baseada em padrão, versão ou documentação | "Hipótese a verificar"; severidade marcada como **potencial** |
 
-Achados de confiança Baixa não bloqueiam gates sozinhos, mas geram tarefa de verificação. Hipótese com impacto potencial 4 em ativo exposto recebe prazo de verificação equivalente ao de severidade Alto.
+**Achado confirmado** = confiança Alta ou Média. Hipótese (confiança Baixa) de severidade potencial Crítico ou Alto no escopo de um gate deixa o gate `BLOQUEADO` até ser verificada ou coberta por exceção ([gates.md](gates.md#2-algoritmo-de-decisão)); hipóteses de severidade menor geram tarefa de verificação. Hipótese de Crítico em ativo exposto é verificada no prazo de contenção de Crítico (≤ 24 h). A confiança de um achado só é reduzida com nova evidência registrada.
 
 ## 6. Prazos padrão de tratamento
 
@@ -162,7 +163,10 @@ Uma exceção formal (`EXC-NNN`, [T10](../templates/T10-registro-excecoes.md)) �
 10. cadência de revisão e estado.
 
 Regras:
-- **Duração máxima:** Crítico 30 dias; Alto 90 dias; Médio 180 dias; Baixo 365 dias. Renovação exige reavaliação e nova aprovação; duas renovações seguidas sem progresso escalam ao nível de autoridade superior.
+- **Duração máxima:** Crítico 30 dias; Alto 90 dias; Médio 180 dias; Baixo 365 dias — pela severidade do achado **antes** dos controles compensatórios. Renovação exige reavaliação e nova aprovação, com contador de renovações no T10: Crítico admite **no máximo uma** renovação, e só se o risco residual tiver sido repontuado abaixo de Crítico por controle compensatório verificado (`E2`/`E3`); Alto admite no máximo duas; além disso, apenas a autoridade do nível acima pode renovar, com plano de saída datado.
+- O risco residual de requisito `NOT_TESTED`/`BLOCKED` coberto por exceção é pontuado como se estivesse em `FAIL` (pior caso plausível).
+- A exceção só é **vigente** depois que os controles compensatórios declarados estiverem implantados e verificados (`E2`/`E3`); até lá, o achado segue aberto para fins de gate.
+- **Exceção temporária de Médio/Baixo:** item do plano aprovado (T06) com responsável, prazo dentro do SLA e risco residual, aprovado pela autoridade da seção 8; registra-se no T10 referenciando o `REM-`, sem processo adicional.
 - O agente **pode redigir** a exceção, **nunca aprová-la**.
 - A exceção **não altera o estado** do requisito: um `FAIL` continua `FAIL`, com referência ao `EXC-`.
 - Exceção expirada devolve o achado ao estado aberto, com prazo vencido, e é escalada.
@@ -190,3 +194,10 @@ Regras:
 > - Confiança: Alta (reproduzido).
 > - Prazo: correção ≤ 30 dias; gate `G5` bloqueado para `P2` até correção ou exceção aprovada.
 > - Requisito relacionado: verificação de autorização por objeto em APIs ([M06](../modules/M06-apis-integracoes.md)).
+
+## 13. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-05 | Chief Security Architect | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Chief Security Architect | Informativo não pontuado; Alto bloqueia G5/G6 em todos os perfis; definição de achado confirmado e tratamento de hipóteses Crítico/Alto; exceções: duração pela severidade original, vigência após compensatórios verificados, exceção temporária de Médio/Baixo via T06, limites de renovação, risco residual de itens não testados (exemplos e revisão REV-A) |

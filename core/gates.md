@@ -22,6 +22,7 @@
 10. [G6 — Deploy e mudança em produção](#10-g6--deploy-e-mudança-em-produção)
 11. [G7 — Operação contínua](#11-g7--operação-contínua)
 12. [Registro de decisão de gate](#12-registro-de-decisão-de-gate)
+13. [Histórico de alterações](#13-histórico-de-alterações)
 
 ---
 
@@ -30,21 +31,44 @@
 - Um gate é um **ponto de decisão** entre fases. Ele combina dois conjuntos de critérios:
   1. **critérios de processo** do próprio gate (seções 4–11 deste documento, IDs `Gn-k`);
   2. **requisitos de domínio** dos módulos mapeados ao gate (campo `Gates` dos requisitos), listados nos checklists gerados `checklists/gate-Gn.md`, filtrados pelos módulos aplicáveis e pelo perfil.
-- **Quem decide:** o responsável humano indicado em cada gate. O agente prepara o pacote de evidências e **recomenda**; em `P2`/`P3`, a decisão de `G5` e `G6` é sempre humana. Em `P1`, o dono do sistema decide.
+- **Quem decide:** sempre uma **pessoa** — o responsável indicado em cada gate (em `P1`, normalmente o dono do sistema). O agente prepara o pacote de evidências e **recomenda**; nunca registra a decisão final. Bloqueios automáticos de CI (*fail-closed*) são permitidos; aprovações automáticas não.
 - **Significado honesto:** `APROVADO` quer dizer "as evidências disponíveis satisfazem os critérios do gate no escopo declarado". Não quer dizer "seguro" nem "sem vulnerabilidades".
 - Gates são cumulativos por fase, mas podem ser executados de forma contínua (ex.: `G2`/`G3` a cada *pull request*).
+- **O estado no checklist de um gate refere-se ao critério verificável naquela fase.** Em `G0` e `G1`, um requisito de domínio é avaliado pela sua **incorporação** ao escopo, ao desenho ou ao plano (selecionado, com dono, refletido na arquitetura e no plano de testes; força `E1`/`E2`); a **efetividade** é verificada (`E2`/`E3`) nos gates seguintes em que o requisito aparece. Requisito mapeado apenas a `G0`/`G1` é avaliado integralmente nessa fase.
 
 ## 2. Algoritmo de decisão
 
-Aplicar na ordem; a primeira regra que se aplica define a decisão:
+Definições usadas abaixo:
+- **Item em aberto:** critério de processo ou requisito `OBRIGATÓRIO` aplicável em `FAIL`, `PARTIAL`, `NOT_TESTED` ou `BLOCKED`; recomendação `CONDICIONAL` com gatilho presente que não foi adotada nem tem decisão registrada.
+- **Achado confirmado:** confiança Alta ou Média ([risco-excecoes.md](risco-excecoes.md#5-confiança-do-achado)). **Hipótese:** confiança Baixa.
+- **Exceção vigente:** aprovada pela autoridade exigida, dentro do prazo e com controles compensatórios já verificados. Achados **Médio** e **Baixo** que estejam no plano de correção aprovado (T06), com responsável e prazo dentro do SLA, contam como exceção temporária quando registrados no T10 com referência ao item `REM-` ([risco-excecoes.md](risco-excecoes.md#9-exceções)).
 
-1. Algum critério de processo do gate ou requisito `OBRIGATÓRIO` aplicável em `FAIL`/`PARTIAL` **sem** exceção aprovada e vigente → **`REPROVADO`**.
-2. Algum achado **Crítico** confirmado e aberto no escopo do gate → **`REPROVADO`**. Se a organização decidir prosseguir mesmo assim, o registro mostra "REPROVADO — prosseguimento por decisão de risco `EXC-NNN`"; a FORTRESS nunca converte essa situação em aprovação.
-3. Algum critério ou requisito obrigatório aplicável em `NOT_TESTED`/`BLOCKED` **sem** exceção aprovada → **`BLOQUEADO`** (evidência insuficiente para decidir).
-4. Todos os itens que não estão em `PASS`/`NOT_APPLICABLE` estão cobertos por exceções aprovadas e vigentes, e não há Crítico aberto → **`APROVADO COM EXCEÇÕES`**.
-5. Caso contrário → **`APROVADO`**.
+Aplicar na ordem; a **primeira** regra cuja condição for verdadeira define a decisão:
 
-Em `P2`/`P3`, achado **Alto** aberto sem exceção aprovada também leva a `REPROVADO` em `G5` e `G6`.
+1. Algum achado **Crítico** confirmado e aberto no escopo do gate → **`REPROVADO`**. Se a organização decidir prosseguir mesmo assim, o registro mostra "REPROVADO — prosseguimento por decisão de risco `EXC-NNN`"; a FORTRESS nunca converte essa situação em aprovação.
+2. Algum achado **Alto** confirmado e aberto sem exceção vigente → **`REPROVADO`** em `G5` e `G6` (em todos os perfis; em `P1` a exceção pode ser aprovada pelo dono do sistema) e nos demais gates em que o achado estiver no escopo.
+3. Algum item em aberto em `FAIL`/`PARTIAL` sem exceção vigente → **`REPROVADO`**.
+4. Algum item em aberto em `NOT_TESTED`/`BLOCKED` sem exceção vigente, ou alguma **hipótese** de severidade Crítico ou Alto no escopo ainda não verificada → **`BLOQUEADO`** (evidência insuficiente para decidir).
+5. Existe **ao menos um** item em aberto e **todos** estão cobertos por exceção vigente → **`APROVADO COM EXCEÇÕES`**.
+6. **Não há** item em aberto: todos os critérios de processo e requisitos obrigatórios aplicáveis estão em `PASS` ou `NOT_APPLICABLE` justificado, e nenhum achado Crítico/Alto está aberto → **`APROVADO`**.
+7. Qualquer outra combinação → **`BLOQUEADO`** (falha segura).
+
+Salvaguardas adicionais:
+- O risco residual de item `NOT_TESTED`/`BLOCKED` coberto por exceção é pontuado como se estivesse em `FAIL` (pior caso plausível).
+- Em `G5`/`G6` de `P2`/`P3`, se mais de 10% dos requisitos obrigatórios aplicáveis estiverem sob exceção, a decisão exige a autoridade do nível acima ([risco-excecoes.md](risco-excecoes.md#8-opções-de-tratamento-de-risco)) e o bloco de gate declara essa proporção.
+- `PASS` por amostragem, `PASS` com evidência fornecida pelo usuário e `PASS` com revisão não independente são contados **separadamente** no registro do gate.
+
+Casos de teste do algoritmo (devem ser preservados em qualquer revisão deste texto):
+
+| Situação | Decisão esperada |
+|---|---|
+| Todos os itens em `PASS`/`NOT_APPLICABLE`, nenhum achado aberto | `APROVADO` (regra 6) |
+| Um obrigatório em `FAIL` coberto por exceção vigente; nada mais em aberto | `APROVADO COM EXCEÇÕES` (regra 5) |
+| Um obrigatório em `NOT_TESTED` sem exceção | `BLOQUEADO` (regra 4) |
+| Hipótese de RCE (Crítico, confiança Baixa) em ativo exposto | `BLOQUEADO` (regra 4) até verificar |
+| Achado Alto confirmado sem exceção em `P1`, em `G5` | `REPROVADO` (regra 2) |
+| Achado Crítico confirmado coberto por exceção | `REPROVADO` (regra 1), com "prosseguimento por decisão de risco" se a organização decidir |
+| Achado Médio no T06 aprovado, no prazo, registrado no T10 | `APROVADO COM EXCEÇÕES` (regra 5) |
 
 ## 3. Visão geral
 
@@ -93,9 +117,9 @@ Em `P2`/`P3`, achado **Alto** aberto sem exceção aprovada também leva a `REPR
 
 | ID | Critério | Método | Ferramentas possíveis | Evidência | Aprovação |
 |---|---|---|---|---|---|
-| G2-1 | Revisão por alguém diferente do autor (`P1`: pode ser agente revisor distinto com checklist, registrando a limitação; `P2`: ≥ 1 humano; `P3`: ≥ 2 ou CODEOWNERS em caminhos sensíveis) | ACT-1 | Plataforma de PR | Registro da revisão (E2) | Revisão concluída sem pendências de segurança |
+| G2-1 | Revisão por alguém diferente do autor. Código gerado por IA: ≥ 1 revisor **humano** em todos os perfis (M18); código escrito por pessoa em `P1`: agente revisor distinto com checklist é aceitável, registrando a limitação; `P2`: ≥ 1 humano; `P3`: ≥ 2 ou CODEOWNERS em caminhos sensíveis. Agente revisor nunca substitui o humano exigido | ACT-1 | Plataforma de PR | Registro da revisão (E2) | Revisão concluída sem pendências de segurança |
 | G2-2 | SAST no *diff* sem achados novos Crítico/Alto não tratados | ACT-2 | Semgrep, CodeQL, SonarQube | Saída com versão e regras (E2) | Zero Crítico/Alto novos abertos |
-| G2-3 | *Secret scanning* sem segredos | ACT-2 | gitleaks, trufflehog, *push protection* | Saída (E2) | Nenhum segredo; vazamento → playbook de [M07](../modules/M07-dados-criptografia-chaves-segredos.md) |
+| G2-3 | *Secret scanning* sem segredos | ACT-2 | gitleaks, trufflehog **com verificação ativa desligada** (ex.: `--no-verification`), *push protection*; a validade de um segredo é confirmada pelo dono dele, nunca pelo agente (PRH-10) | Saída (E2) | Nenhum segredo; vazamento → playbook de [M07](../modules/M07-dados-criptografia-chaves-segredos.md) |
 | G2-4 | Dependências novas/alteradas avaliadas | ACT-2 | OSV-Scanner, Dependabot, Renovate | Saída SCA (E2) | Conforme [M13](../modules/M13-cadeia-suprimentos-dependencias.md) |
 | G2-5 | Testes automatizados, incluindo testes de segurança relevantes (ex.: autorização dos *endpoints* alterados) | ACT-2 | Framework de testes | Resultado do CI (E2/E3) | Testes passam |
 | G2-6 | Modelo de ameaças atualizado se a mudança altera fronteiras, fluxos ou dados | ACT-1 | T03 | T03 atualizado (E1) | Atualizado ou declarado "sem impacto" com justificativa |
@@ -154,7 +178,7 @@ Em `P2`/`P3`, achado **Alto** aberto sem exceção aprovada também leva a `REPR
 
 | ID | Critério | Método | Ferramentas possíveis | Evidência | Aprovação |
 |---|---|---|---|---|---|
-| G6-1 | Mudança aprovada por pessoa autorizada (≠ implementador em `P2`/`P3`) e janela definida | ACT-1 | [T07](../templates/T07-aprovacao-mudanca.md) | T07 aprovado (E1) | Aprovação válida e dentro da janela |
+| G6-1 | Mudança aprovada por pessoa autorizada (≠ implementador em `P2`/`P3`) e janela definida; para lançamento, T07 cita a decisão do G5 e, se ela não for `APROVADO`/`APROVADO COM EXCEÇÕES`, a decisão de risco (`EXC-`) e seu aprovador | ACT-1 | [T07](../templates/T07-aprovacao-mudanca.md) | T07 aprovado (E1) | Aprovação válida e dentro da janela |
 | G6-2 | Plano de *rollback* com gatilhos objetivos, ensaiado quando viável | ACT-1/ACT-3 | [T08](../templates/T08-plano-rollback.md) | T08 (E1) e ensaio (E3) | Presente; ensaio registrado ou justificativa |
 | G6-3 | *Backup* verificado quando dados/configuração forem afetados | ACT-2 | Ferramentas de *backup* | Registro (E2) | Verificado antes da janela |
 | G6-4 | Monitoramento ativo e critérios de parada definidos | ACT-1 | Observabilidade | Painel/alertas (E2) | Definidos |
@@ -197,6 +221,14 @@ REQUISITOS DE DOMÍNIO: 41 PASS | 2 FAIL | 1 PARTIAL | 3 NOT_TESTED | 0 BLOCKED 
 ACHADOS ABERTOS: Crítico 0 | Alto 1 (F-007) | Médio 3 | Baixo 2
 EXCEÇÕES VIGENTES: nenhuma
 DECISÃO RECOMENDADA: REPROVADO (regra 1: G5-2 em FAIL sem exceção)
+DECISÃO DE RISCO: nenhuma (se a organização prosseguir apesar de REPROVADO: EXC-NNN, aprovador, itens cobertos e itens NÃO cobertos)
 PARA DESBLOQUEAR: corrigir F-007 e retestar (EV-), ou exceção aprovada por autoridade da seção 8 de risco-excecoes.md
-LIMITAÇÕES: sem acesso à produção; G5-4 depende de ambiente de SIEM em HML (BLOCKED → NOT_TESTED)
+LIMITAÇÕES: sem acesso à produção; G5-4 BLOCKED — SIEM de HML indisponível; destrava: time de plataforma provisiona o conector
 ```
+
+## 13. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-05 | Chief Security Architect | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Chief Security Architect | Algoritmo de decisão reescrito com falha segura e casos de teste; hipóteses Crítico/Alto bloqueiam; Alto bloqueia G5/G6 em todos os perfis; G0/G1 avaliam incorporação; G2-1 exige humano para código gerado por IA; G2-3 sem verificação ativa de segredos; G6-1 cita G5 (revisões REV-A e exemplos) |

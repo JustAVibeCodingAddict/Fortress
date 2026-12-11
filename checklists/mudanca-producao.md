@@ -9,7 +9,8 @@ Referências: [../core/autorizacao-mudancas.md](../core/autorizacao-mudancas.md)
 - [ ] Avaliação de impacto (serviços, usuários, dados) registrada; irreversibilidade destacada e confirmada.
 - [ ] *Backup* verificado quando dados ou configuração forem afetados.
 - [ ] Plano de *rollback* (T08) com gatilhos objetivos; ensaiado em homologação quando viável.
-- [ ] Testes em homologação concluídos (evidência `EV-`).
+- [ ] Testes em homologação concluídos (evidência `EV-`), ou ausência de homologação justificada no plano aprovado com risco aceito por escrito (`EXC-`/T04).
+- [ ] Lançamento: decisão do G5 referenciada; se não for `APROVADO`/`APROVADO COM EXCEÇÕES`, a decisão de risco (`EXC-`) e seu aprovador estão registrados.
 - [ ] Artefato a implantar é o artefato verificado (*digest*/assinatura).
 - [ ] Monitoramento e critérios de parada prontos.
 - [ ] O executor tem credencial dedicada, atribuível e de menor privilégio; se for um agente, ele está nomeado na aprovação.

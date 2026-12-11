@@ -18,6 +18,7 @@
 6. [Nível de esforço e artefatos mínimos](#6-nível-de-esforço-e-artefatos-mínimos)
 7. [Roteamento de módulos](#7-roteamento-de-módulos)
 8. [Exemplos de triagem](#8-exemplos-de-triagem)
+9. [Histórico de alterações](#9-histórico-de-alterações)
 
 ---
 
@@ -61,7 +62,7 @@ Pergunte somente o que muda o que você fará. O restante vira premissa registra
 | Escala, tenants e criticidade? | Perfil | `P2` |
 | Setor e jurisdição? | Obrigações legais | Registrar "a confirmar com jurídico"; se houver indício de operação no Brasil, considerar a LGPD |
 | Tecnologias (cloud, Kubernetes, CI/CD, IdP, IA)? | Roteamento de módulos | Inferir do repositório e das configurações |
-| Quais ambientes e acessos o agente tem? | Classes de ação | Apenas o *workspace* (`ACT-1`, `ACT-2` local, `ACT-4`) |
+| Quais ambientes e acessos o agente tem? | Classes de ação | Apenas o *workspace* (`ACT-1`, `ACT-2` local, `ACT-4`), sem acionar sistemas remotos (ver classe pelo efeito em [autorizacao-mudancas.md](autorizacao-mudancas.md#1-princípios)) |
 | Há prazos, janelas de mudança ou restrições? | Planejamento | Nenhuma janela aprovada: nada em produção |
 | Há incidente em curso ou suspeita? | Prioridade | Perguntar sempre que houver sinais |
 
@@ -96,7 +97,7 @@ Aplique a **regra do máximo**: o perfil é o mais alto indicado por qualquer cr
 
 | Nível | Quando | Artefatos mínimos |
 |---|---|---|
-| Pontual | Uma tarefa delimitada: revisar uma função, configurar cabeçalhos, responder dúvida aplicada | Bloco de triagem; IDs dos requisitos tocados com estado; achados no formato curto. Templates só se houver `ACT-3` (T12) ou `ACT-6` (T07/T08) |
+| Pontual | Uma tarefa delimitada: revisar uma função, configurar cabeçalhos, responder dúvida aplicada | Bloco de triagem; IDs dos requisitos tocados com estado; achados no formato curto. Templates conforme a classe de ação: T12 para `ACT-3` e para `ACT-2` em `P3`; T09 e *rollback* para `ACT-5`; T07/T08 para `ACT-6` |
 | Projeto | Um sistema ou funcionalidade relevante | T01, T02, T03, T04, T09, T11 e registros dos gates aplicáveis; em `AH`, também T05 e T06 |
 | Programa | Organização, vários sistemas, avaliação corporativa | Todos os templates aplicáveis, orquestração multiagente ([AGENT_ORCHESTRATION.md](../AGENT_ORCHESTRATION.md)), matriz domínio-agente, governança ([M01](../modules/M01-governanca-risco-politicas.md)), registro de exceções |
 
@@ -122,7 +123,7 @@ O nível de esforço nunca dispensa autorização: um pedido Pontual que exija `
 | IA/LLM, agentes, RAG, servidores MCP, assistentes de código | [M18](../modules/M18-ia-llm-agentes.md) |
 | Instalações próprias, *datacenter*, salas técnicas, dispositivos de borda | [M19](../modules/M19-seguranca-fisica.md) |
 
-Na prática, quase todo sistema real em produção também toca M10 (TLS/DNS), M12 (repositório), M13 (dependências) e M17 (provedor de hospedagem). Exclusões exigem justificativa factual (ver `NOT_APPLICABLE` em [evidencias-estados.md](evidencias-estados.md#2-estados-de-verificação)). A matriz completa por tipo de sistema está em [matrices/aplicabilidade.md](../matrices/aplicabilidade.md).
+Na prática, quase todo sistema real em produção também toca M10 (TLS/DNS), M12 (repositório), M13 (dependências) e M17 (provedor de hospedagem). Exclusões exigem justificativa factual (ver `NOT_APPLICABLE` em [evidencias-estados.md](evidencias-estados.md#2-estados-de-verificação)). **Exclusão por premissa não é `NOT_APPLICABLE`:** vale só até o `G1` e deve ser confirmada com evidência; até lá, os requisitos `P1` do módulo ficam `NOT_TESTED`. A matriz completa por tipo de sistema está em [matrices/aplicabilidade.md](../matrices/aplicabilidade.md).
 
 ## 8. Exemplos de triagem
 
@@ -130,7 +131,9 @@ Na prática, quase todo sistema real em produção também toca M10 (TLS/DNS), M
 ```text
 TRIAGEM — Modo: SB | Perfil: P1 (nomes e e-mails de poucos titulares; sem dados sensíveis) | Esforço: Projeto
 Módulos: M02, M03, M05, M06, M07, M08, M10, M12, M13, M14, M15, M16, M17, M20; M01 proporcional
-Excluídos: M09 (sem servidores próprios: PaaS gerenciado — premissa), M11 (sem IaC/containers — premissa), M18 (sem IA), M19 (sem instalações), M04 (apenas 1 administrador: requisitos fundamentais de PAM aplicados via M03 — premissa a confirmar)
+Incluído também: M04 (há conta administrativa: requisitos P1 de PAM se aplicam, mesmo com uma só pessoa)
+Aplicabilidade a confirmar até o G1 (premissas, não NOT_APPLICABLE): M09 (PaaS gerenciado, sem servidores próprios), M11 (sem IaC/containers)
+Excluídos com justificativa factual: M18 (nenhum componente de IA no código e nas dependências — EV a registrar), M19 (sem instalações próprias)
 Ações: ACT-1/ACT-2 local e ACT-4 no repositório. Nada em produção sem aprovação.
 Premissas: operação no Brasil (LGPD) — a confirmar.
 ```
@@ -148,3 +151,10 @@ TRIAGEM — Possível incidente ativo → M14. Não reinicie nem apague nada ain
 Próximos passos sugeridos: preservar evidências (lista de processos, conexões, logs, snapshot), acionar o responsável pelo incidente,
 decidir contenção com autorização do comandante do incidente (registro em T13).
 ```
+
+## 9. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-05 | Chief Security Architect | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Chief Security Architect | Exclusão por premissa não é NOT_APPLICABLE; templates mínimos por classe de ação no esforço Pontual; *workspace* sem acionar sistemas remotos; exemplo de triagem corrigido (revisão REV-A) |

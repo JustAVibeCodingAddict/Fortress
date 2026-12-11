@@ -14,7 +14,7 @@
 
 1. Uma linha por `EV-`, com todos os campos da [seção 5](../core/evidencias-estados.md#5-registro-de-evidência) de evidências-estados.
 2. Hash SHA-256 do artefato bruto no momento da coleta; guarde o bruto em local controlado.
-3. Redija segredos (tipo, local, impressão curta) e dados pessoais (contagens ou máscara); nunca publique em canal aberto.
+3. Redija segredos (tipo, local e, se preciso distinguir ocorrências, ID do KMS ou HMAC com chave do engajamento; nunca *hash* simples de senhas/PINs) e dados pessoais (contagens ou máscara); nunca publique em canal aberto.
 4. `PASS` exige a força mínima (`E1` documental, `E2` técnico, `E3` comportamental positivo e negativo); `E0` mantém `NOT_TESTED`.
 5. Evidência fornecida pelo usuário: origem "fornecida pelo usuário", integridade não verificada.
 6. Mudança relevante no ativo invalida a evidência: volte o requisito a `NOT_TESTED`.
@@ -42,7 +42,7 @@
 |---|---|---|---|---|
 | <módulo/ID> | <estado> | <EV-NNN (E2)> | <...> | <amostra n/N, se houver> |
 
-Agregação: pior estado entre escopos (`FAIL` > `PARTIAL` > `BLOCKED` > `NOT_TESTED` > `PASS`); amostragem registrada como "PASS (amostra n/N)".
+Agregação: pior estado entre escopos (`FAIL` > `PARTIAL` > `BLOCKED` > `NOT_TESTED` > `PASS`); amostragem registrada como "PASS (amostra n/N)" com seleção por risco + sorteio (semente registrada) e mínimo de max(3, 10%); `PASS` por amostra, com evidência fornecida pelo usuário ou com revisão não independente são contados separadamente.
 
 ## 4. Declaração de redação
 

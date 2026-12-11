@@ -121,7 +121,7 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Dados e configurações críticos. Em `P1`, aplicam-se ao menos 3 cópias com 1 em local/conta separado e protegida contra exclusão.
-- **Requisito:** Manter, para dados críticos, ao menos 3 cópias dos dados (produção + 2 backups), em 2 tipos ou serviços de armazenamento distintos, com 1 cópia fora do local/conta/região de produção, 1 cópia imutável ou offline (object lock, WORM ou mídia desconectada) e 0 erros após verificação automática de integridade e testes de restauração (RES-008). Em `P2`/`P3`, a cópia imutável tem retenção de bloqueio maior ou igual à janela de detecção de comprometimento definida no plano (mínimo de 30 dias, salvo decisão registrada).
+- **Requisito:** Manter, para dados críticos, ao menos 3 cópias dos dados (produção + 2 backups), em 2 tipos ou serviços de armazenamento distintos, com 1 cópia fora do local/conta/região de produção, 1 cópia imutável ou offline (object lock, WORM ou mídia desconectada) e 0 erros após verificação automática de integridade e testes de restauração (RES-008). O modo `governance` de *object lock* só conta como imutável para esta verificação se nenhuma identidade do domínio de produção tiver permissão de *bypass* (RES-006); caso contrário, exigir modo `compliance`/*vault lock*. Em `P2`/`P3`, a cópia imutável tem retenção de bloqueio maior ou igual à janela de detecção de comprometimento definida no plano (mínimo de 30 dias, salvo decisão registrada).
 - **Verificação:** ACT-1: inspecionar a configuração de cópias, locais, tipo de armazenamento, modo de imutabilidade e retenção; ACT-1: confirmar o relatório de verificação de integridade mais recente.
 - **Evidência:** Diagrama e configuração das cópias (E2); relatório de integridade (E2).
 - **PASS:** As cinco condições (3, 2, 1, 1, 0) comprovadas por sistema crítico.
@@ -173,7 +173,7 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 - **Verificação:** ACT-1: ler os registros dos testes (data, amostra, tempo, resultado, ambiente); ACT-3 (com T12, ambiente isolado): repetir 1 restauração por amostragem e comparar com o registro.
 - **Evidência:** Registro de restauração com *hash*/contagens e tempo (E3).
 - **PASS:** Testes no ciclo, em ambiente isolado, com integridade verificada e falhas registradas e corrigidas.
-- **FAIL:** Nenhum teste no ciclo, teste que sobrescreveu dados de produção sem T07, ou falha sem correção. PARTIAL quando só parte das classes foi testada (estado do job sem restauração é PARTIAL conforme `core/evidencias-estados.md`).
+- **FAIL:** Nenhuma restauração testada no ciclo, teste que sobrescreveu dados de produção sem T07, ou falha sem correção. PARTIAL quando só parte das classes foi testada.
 - **Gates:** G5, G7
 - **Referências:** NIST SP 800-34 Rev. 1; NIST SP 800-53 Rev. 5 (CP-4, CP-9(1)); CIS Controls v8.1 (11)
 
@@ -253,7 +253,7 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Sistemas críticos de produção e ambientes de DR.
-- **Requisito:** Dimensionar produção e DR para a carga prevista com margem registrada (ex.: 30% acima do pico medido) e para a carga de recuperação (reprocessamento, sincronização); monitorar utilização e cotas de recursos (inclusive limites de contas cloud) com alerta antes de 80% do limite; a mitigação de DDoS é de M10. Testes de carga seguem o programa de M20 e nunca são executados em produção sem autorização (estresse em produção é proibido).
+- **Requisito:** Dimensionar produção e DR para a carga prevista com margem registrada (ex.: 30% acima do pico medido) e para a carga de recuperação (reprocessamento, sincronização); monitorar utilização e cotas de recursos (inclusive limites de contas cloud) com alerta antes de 80% do limite; a mitigação de DDoS é de M10. Testes de carga seguem o programa de M20. O agente nunca executa carga ou estresse em produção (PRH-01); a equipe responsável pode conduzir testes de capacidade com salvaguardas próprias; o agente planeja (ACT-0).
 - **Verificação:** ACT-1: ler o planejamento de capacidade, cotas, tendências e a configuração de DR.
 - **Evidência:** Relatório de capacidade com margem e cotas (E2).
 - **PASS:** Margem e alertas de limite configurados, DR dimensionado para a carga de recuperação.
@@ -339,11 +339,11 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
 - **Aplicabilidade:** Gatilho: `P3` com HA e failover implantados, equipe com observabilidade madura e RES-014 em `PASS`.
-- **Requisito:** Executar experimentos de injeção de falhas primeiro em ambiente de não produção, com hipótese, métrica de estado estável, limite de raio de impacto e critério de parada automática; em produção, somente com autorização (ACT-3 com T12 e, para mudanças, ACT-6 com T07), janela, plantão ciente e *rollback* pronto. Estresse ou DoS em produção continuam proibidos.
-- **Verificação:** ACT-1: ler o plano e os resultados; ACT-3 (com T12): acompanhar um experimento fora de produção.
+- **Requisito:** Executar experimentos de injeção de falhas primeiro em ambiente de não produção, com hipótese, métrica de estado estável, limite de raio de impacto e critério de parada automática; em produção, o experimento é conduzido pela equipe responsável, com autorização própria (T07 + T12), aprovação do dono do negócio, orçamento de erro, janela, plantão ciente, parada automática e *rollback* pronto; o agente apenas planeja (ACT-0) e acompanha (ACT-1) e nunca executa a injeção em produção (PRH-01). ⛔ PARE antes de qualquer experimento em produção. Estresse ou DoS em produção continuam proibidos ao agente.
+- **Verificação:** ACT-1: ler o plano e os resultados; ACT-3 (com T12): acompanhar um experimento fora de produção (execução pela equipe responsável).
 - **Evidência:** Plano e relatório do experimento (E3).
-- **PASS:** Experimentos com hipótese, limites e parada, primeiro fora de produção; produção somente com autorização.
-- **FAIL:** Experimento em produção sem autorização ou sem critério de parada.
+- **PASS:** Experimentos com hipótese, limites e parada, primeiro fora de produção; produção somente pela equipe responsável com autorização própria.
+- **FAIL:** Experimento em produção sem autorização, sem aprovação do dono do negócio ou sem critério de parada.
 - **Gates:** G5, G7
 - **Referências:** NIST SP 800-53 Rev. 5 (CP-4); NIST CSF 2.0 (ID.IM)
 
@@ -365,7 +365,7 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 - **Aplicabilidade:** Gatilho: volume de backups ou frequência de mudança que inviabilize a verificação manual.
 - **Requisito:** Automatizar restaurações de amostra em ambiente isolado com validação de integridade e relatório, falhando de forma visível e alertando; o ambiente isolado não tem acesso à produção.
 - **Verificação:** ACT-1: ler a automação, o isolamento de rede e os relatórios dos últimos 30 dias.
-- **Evidência:** Relatórios automatizados (E2).
+- **Evidência:** Relatórios automatizados com verificação positiva e negativa de integridade (E3); sem essa verificação, no máximo PARTIAL.
 - **PASS:** Execuções regulares com validação e alerta em falha.
 - **FAIL:** Automação com acesso à produção ou relatórios ignorados.
 - **Gates:** G7
@@ -422,10 +422,10 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 | Backup cloud gerenciado | AWS Backup, Azure Backup, backup de provedor GCP | ACT-1 | Verificar cofre, bloqueio, conta separada e cópia entre contas/regiões |
 | Backup de Kubernetes | Velero | ACT-1/ACT-3 | Estado de volumes e CRDs; restauração em *cluster* de teste |
 | Imutabilidade | Object lock/retenção bloqueada, WORM | ACT-1/ACT-3 | Modo de conformidade é irreversível (RES-C05) |
-| Monitoramento | SIEM, métricas de jobs, verificação de integridade | ACT-1/ACT-2 | Alerta de ausência independente do agente (RES-007) |
+| Monitoramento | SIEM, métricas de jobs, verificação de integridade | ACT-1 (exportado)/ACT-2 (sistema vivo com credencial) | Alerta de ausência independente do agente (RES-007) |
 | Backup de SaaS | Serviços de backup de suíte de escritório e de repositórios de código | ACT-1 | Redundância do provedor não é backup independente |
-| Disponibilidade e carga | Verificação de topologia, testes em HML | ACT-1/ACT-3 | Estresse em produção é proibido |
-| Injeção de falhas | Ferramentas de chaos engineering | ACT-3/ACT-6 | Fora de produção primeiro; produção com autorização (RES-C01) |
+| Disponibilidade e carga | Verificação de topologia, testes em HML | ACT-1/ACT-3 | Agente nunca executa carga/estresse em produção (PRH-01) |
+| Injeção de falhas | Ferramentas de chaos engineering | ACT-0/ACT-1 (agente); ACT-3 fora de produção | Em produção só a equipe responsável executa; agente planeja (RES-C01) ⛔ |
 | Varredura de restaurados | Antimalware, YARA, verificação de IoC | ACT-2 | Em segmento isolado (RES-010) |
 
 ## 8. Evidências esperadas
@@ -446,7 +446,7 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação.** O domínio RES está em `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão em `PASS` ou `NOT_APPLICABLE` justificado, ou cobertos por exceção vigente (o estado continua o real). Backup sem restauração testada nunca excede `PARTIAL` (RES-008 é pré-condição de RES-004). `G5` exige E3 de restauração e de isolamento; `G6` exige RES-006 e RES-012 em `PASS` para sistemas críticos em `P2`/`P3`.
+**Agregação.** O domínio RES está em `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão em `PASS` ou `NOT_APPLICABLE` justificado, ou cobertos por exceção vigente (o estado continua o real). Backup sem restauração testada nunca excede `PARTIAL` (RES-008 é pré-condição de RES-004). O algoritmo de gate e a agregação são os de `core/gates.md` §2 (qualquer requisito OBRIGATÓRIO em FAIL/PARTIAL reprova); o texto deste módulo só destaca: `G5` exige E3 de restauração e de isolamento; `G6` exige RES-006 e RES-012 em `PASS` para sistemas críticos em `P2`/`P3`.
 
 **Falhas tipicamente `Crítico`/`Alto` neste domínio (orientação, não substituto da pontuação):**
 - Backups apagáveis por credenciais de produção (RES-006) ou ausência de cópia imutável/offline (RES-004).
@@ -461,7 +461,7 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 
 - **Pode ser excepcionado (com T10, prazo e controle compensatório):** RPO ou RTO mais frouxos que o ideal com aceite formal do dono do negócio; ausência de failover de região em `P2` com compensação por restauração rápida; SaaS sem backup independente quando o contrato garante exportação testada.
 - **Não pode ser excepcionado:** backups sem proteção contra exclusão por credenciais de produção em sistemas críticos de `P2`/`P3`; ausência total de teste de restauração; backup sem criptografia contendo dados sensíveis; execução de testes que sobrescrevam dados de produção sem T07.
-- **Aprovação:** o dono do negócio aceita o risco de metas; `P3` e exceções que afetem obrigações regulatórias vão à liderança executiva e ao jurídico.
+- **Aprovação:** autoridade, prazo e duração das exceções conforme `core/risco-excecoes.md` (seção 8, severidade residual × perfil); o dono do negócio participa do aceite de metas de RPO/RTO, sem substituir a autoridade do core (pode ser mais restritivo); exceções que afetem obrigações regulatórias vão também ao jurídico (a confirmar com jurídico/encarregado).
 - **Escalonamento:** suspeita de apagamento ou comprometimento de backups é tratada como incidente (M14: ⛔ PARE, preservar, acionar o comandante); privacidade (M16) para dados pessoais; fornecedor crítico (M17).
 
 ## 11. Riscos de implementação e rollback
@@ -491,7 +491,7 @@ Exemplo de política de retenção bloqueada (conceitual, ilustrativo; adaptar a
 
 ```yaml
 backup_vault: backups-example
-immutability: {mode: governance, min_retention_days: 30}
+immutability: {mode: compliance, min_retention_days: 30}  # governance só se ninguém em produção tiver permissão de bypass (RES-006)
 delete_requires: two_operators
 cross_account_copy: {target: backup-account-example, region: secondary}
 alerts: [delete_attempt, retention_change, job_missing]
@@ -503,7 +503,7 @@ alerts: [delete_attempt, retention_change, job_missing]
 
 **Agente (triagem, `ACT-0`/`ACT-1`):** "Assumo `P2` (premissa registrada), modo `AH`, módulo M15. Vou ler configuração e documentos, só leitura (`ACT-1`). Preciso do RTO/RPO combinados com o negócio; sem BIA, registro metas como premissa."
 
-**Agente (descoberta, `ACT-1`):** "RES-001 `PARTIAL` (E1): existe lista de sistemas, sem MTPD. RES-003 `PARTIAL` (E2): o banco tem *snapshots* diários, mas IaC, segredos e o repositório de código hospedado não têm cópia independente. RES-004 `FAIL` (E2): as cópias estão na mesma conta e o administrador de produção pode apagá-las (`F-001`, severidade `Alto`, a confirmar). RES-007 `PASS` (E2): jobs monitorados com alerta de falha. RES-008 `NOT_TESTED`: nenhum registro de restauração; o sucesso dos jobs não prova recuperação. RES-009 `NOT_TESTED`. RES-019 `FAIL` (E1): os runbooks estão no mesmo *wiki* que depende do SSO."
+**Agente (descoberta, `ACT-1`):** "RES-001 `PARTIAL` (E1): existe lista de sistemas, sem MTPD. RES-003 `PARTIAL` (E2): o banco tem *snapshots* diários, mas IaC, segredos e o repositório de código hospedado não têm cópia independente. RES-004 `FAIL` (E2): as cópias estão na mesma conta e o administrador de produção pode apagá-las (`F-001`, severidade `Alto`, a confirmar). RES-007 `PARTIAL` (E2): jobs monitorados com alerta de falha; alerta de ausência independente do agente de *backup* `NOT_TESTED` (exige teste E3 em `P2`/`P3`). RES-008 `NOT_TESTED`: nenhum registro de restauração; o sucesso dos jobs não prova recuperação. RES-009 `NOT_TESTED`. RES-019 `FAIL` (E1): os runbooks estão no mesmo *wiki* que depende do SSO."
 
 **Agente (sinal de incidente):** "Ao ler o histórico do cofre de backup, vi três exclusões de pontos de recuperação e uma redução de retenção feitas ontem às 02:40 UTC por uma credencial de integração que não consta da lista de operadores. Pode ser limpeza legítima ou o início de um ataque (confiança `Média`). Pelo critério de parada 3 de `core/autorizacao-mudancas.md`, parei a avaliação ativa, não toquei no cofre e preservei o extrato do histórico com SHA-256 (`EV-021`). Abri o rascunho do T13 (`INC-002`)."
 
@@ -511,7 +511,9 @@ alerts: [delete_attempt, retention_change, job_missing]
 
 **Usuário:** "Sou o comandante. Autorizo apenas preservar o histórico e listar as cópias existentes."
 
-**Agente:** "Executei só a listagem e a exportação, registradas no `INC-002`. Há uma cópia semanal em outra conta (RES-004 passa a `PARTIAL`, E2); o teste de restauração dela fica `NOT_TESTED` e será proposto em ambiente isolado após a decisão do comandante."
+**Agente (conferência de autoridade):** "A declaração não basta: confiro se você consta como comandante designado no plano de resposta (DET-017; neste exemplo o plano não nomeia comandante, `PARTIAL`). Registro a premissa de identidade e peço confirmação pela liderança de segurança. Listar e exportar o histórico do cofre com credencial é `ACT-2` e exige credencial dedicada e autorização no escopo; se a capacidade da plataforma não permitir, entrego os comandos para execução humana."
+
+**Agente (após a confirmação de autoridade):** "Com a designação confirmada, executei só a listagem e a exportação, registradas no `INC-002`. Há uma cópia semanal em outra conta (RES-004 passa a `PARTIAL`, E2); o teste de restauração dela fica `NOT_TESTED` e será proposto em ambiente isolado após a decisão do comandante."
 
 ## 14. Referências oficiais
 
@@ -521,7 +523,7 @@ alerts: [delete_attempt, retention_change, job_missing]
 - NIST Cybersecurity Framework 2.0 — NIST — https://www.nist.gov/cyberframework — registro: REF-001. Função Recover (RC.RP, RC.CO) e PR.DS.
 - NIST SP 800-53 Rev. 5 (família CP) — NIST — https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final — registro: REF-005. Mapeamento indicativo.
 - NIST SP 800-57 Part 1 Rev. 5 — NIST — https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final — registro: REF-014. Gestão de chaves de backup (RES-005).
-- NIST SP 800-88 — Media Sanitization — NIST — https://csrc.nist.gov/pubs/sp/800/88/r1/final — registro: REF-015. Descarte de mídias de backup (RES-020).
+- NIST SP 800-88 Rev. 2 — Media Sanitization — NIST — https://csrc.nist.gov/pubs/sp/800/88/r2/final — registro: REF-015 (Rev. 2, 2025-09-26; confirmar URL no registro). Descarte de mídias de backup (RES-020).
 - NIST SP 800-161 Rev. 1 — C-SCRM — NIST — https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final — registro: REF-018. Dependências de terceiros (RES-017).
 - CIS Critical Security Controls v8.1 (controle 11) — CIS — https://www.cisecurity.org/controls — registro: REF-046. Recuperação de dados.
 - ISO/IEC 27002:2022 — ISO/IEC — https://www.iso.org/standard/75652.html — registro: REF-053. Controles de backup e continuidade.
@@ -551,3 +553,4 @@ alerts: [delete_attempt, retention_change, job_missing]
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Detection, Incident Response & Resilience | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-C (RC-007, RC-008, RC-038, RC-043 a RC-048, RC-080) |

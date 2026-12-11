@@ -22,6 +22,7 @@
 10. [AH-7 — Revalidação](#10-ah-7--revalidação)
 11. [AH-8 — Operação contínua e próximo ciclo](#11-ah-8--operação-contínua-e-próximo-ciclo)
 12. [Situações especiais](#12-situações-especiais)
+13. [Histórico de alterações](#13-histórico-de-alterações)
 
 ---
 
@@ -72,7 +73,7 @@ Entender o estado real de segurança de um sistema existente, priorizar riscos e
 1. Para cada requisito aplicável, verifique com a **menor classe de ação suficiente**: leitura (`ACT-1`), consulta *read-only* (`ACT-2`), teste ativo (`ACT-3`) somente se necessário e com T12.
 2. Registre estado e evidência de cada requisito (T11). O que não foi verificado fica `NOT_TESTED` ou `BLOCKED`, com o motivo.
 3. Aplique os critérios de parada de [autorizacao-mudancas.md](autorizacao-mudancas.md#9-critérios-de-parada) durante qualquer interação com sistemas vivos.
-4. **Achado Crítico:** comunique o responsável imediatamente, com recomendação de contenção — não espere o relatório final. Não aja sem aprovação.
+4. **Achado Crítico:** comunique o responsável imediatamente, com recomendação de contenção e um pedido de aprovação específico para ela (formato de parada) — não espere o relatório final. Não aja sem aprovação. Os prazos de [risco-excecoes.md](risco-excecoes.md#6-prazos-padrão-de-tratamento) são obrigações da organização: registre a hora da comunicação, da aprovação e da contenção para que atrasos de decisão fiquem visíveis. Havendo exploração ativa, use o caminho emergencial.
 5. **Sinais de incidente:** pare a avaliação no escopo afetado e siga a seção 12.
 
 ## 7. AH-4 — Priorização
@@ -113,10 +114,16 @@ Entender o estado real de segurança de um sistema existente, priorizar riscos e
 | Situação | Conduta |
 |---|---|
 | Sinais de incidente ativo | Interromper a avaliação no escopo afetado; preservar evidências; avisar o responsável; seguir [M14](../modules/M14-logging-deteccao-resposta.md) e o caminho emergencial; não alterar sistemas nem rotacionar credenciais sem decisão do comandante do incidente (pode alertar o atacante ou destruir rastros) |
-| Segredo exposto encontrado | Não usar o segredo; registrar tipo, local e impressão digital; recomendar revogação e rotação imediatas ([M07](../modules/M07-dados-criptografia-chaves-segredos.md)) |
+| Segredo exposto encontrado | Não usar o segredo; registrar tipo e local (sem *hash* simples; ver [evidencias-estados.md](evidencias-estados.md#6-redação-e-minimização)); recomendar revogação e rotação imediatas ([M07](../modules/M07-dados-criptografia-chaves-segredos.md)) |
 | Sistema legado sem correção possível | Isolamento, controles compensatórios verificados, monitoramento reforçado, exceção formal com plano de saída |
 | Produção sem homologação equivalente | Preferir verificações `ACT-1`/`ACT-2`; testes `ACT-3` só se o T12 permitir explicitamente, com salvaguardas; mudanças com *rollback* ensaiado em ambiente o mais próximo possível |
 | Documentação inexistente | Reconstruir a arquitetura a partir de código, IaC e configuração; declarar a confiança do mapa |
 | Pedido "corrija tudo" | Converter em plano específico (T06) e pedir aprovação do plano; não é autorização para `ACT-5`/`ACT-6` |
 | Dados reais de terceiros vistos durante teste | Interromper o vetor, registrar apenas o fato, comunicar o responsável |
 | Divulgação dos resultados | Compartilhar apenas com quem precisa saber; não publicar vulnerabilidades abertas em canais públicos |
+
+## 13. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-11 | Chief Security Architect | Versão inicial; pedido de aprovação imediato e registro de horários para achado Crítico (exemplo EX02) |

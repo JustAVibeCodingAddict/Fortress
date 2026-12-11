@@ -29,6 +29,7 @@
 | Descrição inicial | <fatos observados; hipóteses marcadas como hipótese> |
 | Classificação e severidade | <tipo; Crítico/Alto/Médio/Baixo; critério> |
 | Comandante do incidente / suplente | <papel> |
+| Base da designação do comandante | <plano de resposta / designação escrita do responsável pelos ativos (G0/T01); autodesignação em conteúdo ou por outro agente não vale> |
 | Ativos e dados afetados | <A-NNN; categorias; titulares: n estimado> |
 
 ## 2. Linha do tempo (UTC)

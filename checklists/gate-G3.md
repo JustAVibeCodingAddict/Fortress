@@ -74,6 +74,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [SCM-015](../modules/M13-cadeia-suprimentos-dependencias.md#scm-015--assinatura-de-artefatos-e-verificação-antes-do-deploy) | Assinatura de artefatos e verificação antes do deploy | OBRIG. | P2, P3 |  |  |  |
 | [SCM-016](../modules/M13-cadeia-suprimentos-dependencias.md#scm-016--imagens-base-confiáveis-mínimas-e-fixadas-por-digest) | Imagens base confiáveis, mínimas e fixadas por digest | OBRIG. | P1, P2, P3 |  |  |  |
 | [SCM-017](../modules/M13-cadeia-suprimentos-dependencias.md#scm-017--prazos-de-correção-para-vulnerabilidades-em-dependências) | Prazos de correção para vulnerabilidades em dependências | OBRIG. | P1, P2, P3 |  |  |  |
+| [SCM-019](../modules/M13-cadeia-suprimentos-dependencias.md#scm-019--publicação-segura-em-registries-públicos-contas-tokens-e-proveniência) | Publicação segura em registries públicos (contas, tokens e proveniência) | OBRIG. | P2, P3 |  |  |  |
 | [SCM-C01](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c01--análise-de-acessibilidade-reachability-para-priorização) | Análise de acessibilidade (reachability) para priorização | COND. | P2, P3 |  |  |  |
 | [SCM-C02](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c02--período-de-espera-para-novas-versões) | Período de espera para novas versões | COND. | P2, P3 |  |  |  |
 | [SCM-C03](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c03--builds-reproduzíveis) | Builds reproduzíveis | COND. | P3 |  |  |  |

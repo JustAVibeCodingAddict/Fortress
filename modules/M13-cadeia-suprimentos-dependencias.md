@@ -110,10 +110,10 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo sistema que consome dependências de terceiros.
-- **Requisito:** Manter inventário gerado automaticamente a partir dos manifestos e *lockfiles* (e das imagens construídas), incluindo dependências transitivas, versões, ecossistema, origem (registry) e dono do componente no sistema; o inventário DEVE ser atualizado a cada alteração de dependência e permitir a consulta "quais sistemas usam o componente X na versão Y" em até 1 dia útil em `P2`/`P3`. Incluir bibliotecas nativas, pacotes de SO das imagens e componentes copiados (SCM-012).
+- **Requisito:** Manter inventário gerado automaticamente a partir dos manifestos e *lockfiles* (e das imagens construídas), incluindo dependências transitivas, versões, ecossistema, origem (registry) e dono do componente no sistema; o inventário DEVE ser atualizado a cada alteração de dependência e permitir a consulta "quais sistemas usam o componente X na versão Y" em até 4 horas em `P2`/`P3` (valor de referência FORTRESS, o mesmo de SCM-018). Incluir bibliotecas nativas, pacotes de SO das imagens e componentes copiados (SCM-012).
 - **Verificação:** ACT-1: conferir a existência e a data do inventário e sua origem automática; ACT-2: gerar o inventário local (somente leitura) e comparar o número de componentes com o registrado; ACT-1: executar uma consulta de exemplo para um componente conhecido e medir o tempo.
 - **Evidência:** Inventário/SBOM com data e commit (E2); resultado da consulta de exemplo (E2).
-- **PASS:** O inventário coincide (diferença ≤ 5%) com a geração local, inclui transitivas e imagens, e a consulta responde dentro do prazo.
+- **PASS:** O inventário coincide com a geração local (cada divergência explicada e justificada), inclui transitivas e imagens, e a consulta responde dentro do prazo.
 - **FAIL:** Inventário manual, ausente, sem transitivas ou desatualizado em mais de uma *release*. PARTIAL quando cobre código mas não imagens/pacotes de SO.
 - **Gates:** G1, G3, G7
 - **Referências:** NIST SSDF SP 800-218 (PS.3, PW.4); NIST SP 800-161 Rev. 1; CycloneDX 1.7 (ECMA-424); CIS Controls v8.1 (2)
@@ -122,7 +122,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo repositório com dependências de terceiros.
-- **Requisito:** Executar SCA (análise de composição) em cada PR que altere manifestos ou *lockfiles*, em cada build promovível e em varredura agendada ao menos diária (semanal em `P1`) sobre o inventário/SBOM das *releases* implantadas, de modo que uma vulnerabilidade divulgada depois do build seja detectada sem novo commit; bloquear o PR/build com vulnerabilidade Crítica ou Alta explorável e sem correção planejada nos prazos de SCM-017; tratar falha da ferramenta como falha do *check*; registrar versão da ferramenta e das bases de vulnerabilidades. Priorizar com CISA KEV e EPSS (insumos), não só com CVSS. A análise de acessibilidade (*reachability*) é condicional (SCM-C01).
+- **Requisito:** Executar SCA (análise de composição) em cada PR que altere manifestos ou *lockfiles*, em cada build promovível e em varredura agendada ao menos diária (semanal em `P1`) sobre o inventário/SBOM das *releases* implantadas, de modo que uma vulnerabilidade divulgada depois do build seja detectada sem novo commit; bloquear o PR/build com vulnerabilidade Crítica ou Alta explorável, salvo mitigação verificada ou `EXC-NNN` aprovada (correção apenas "planejada" não é tratamento; G3-3 de `core/gates.md`); SCM-003 é dono do limiar e da cadência de varredura de pacotes e imagens (M11 CLD-014 e M12 DSO-016 referenciam este requisito); tratar falha da ferramenta como falha do *check*; registrar versão da ferramenta e das bases de vulnerabilidades. Priorizar com CISA KEV e EPSS (insumos), não só com CVSS. A análise de acessibilidade (*reachability*) é condicional (SCM-C01).
 - **Verificação:** ACT-1: ler a configuração do SCA e dos *checks* obrigatórios (ver M12); ACT-2: executar a ferramenta localmente sobre o último commit e comparar achados com o CI; ACT-3 (com T12, repositório de teste): introduzir dependência com vulnerabilidade conhecida sintética/pública em ramo descartável e confirmar o bloqueio.
 - **Evidência:** Configuração e relatório com versão da base (E2); PR de teste bloqueado (E3, `P2`/`P3`).
 - **PASS:** SCA em PR, build e agendado; limiar bloqueia; reexecução local coincide.
@@ -134,7 +134,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo projeto cujo ecossistema suporte *lockfile* (npm, pip/uv/poetry, Maven/Gradle com verificação, Go `go.sum`, Cargo, Bundler, NuGet etc.).
-- **Requisito:** Versionar o *lockfile* no repositório, instalar em CI/build/imagem exclusivamente a partir do *lockfile* em modo estrito (ex.: `npm ci`, `pip install --require-hashes`, `uv sync --frozen`, `cargo build --locked`, `go mod verify`), falhar o build se o *lockfile* divergir do manifesto, e usar hashes de integridade de cada artefato no *lockfile* (em `P2`/`P3` obrigatório; em `P1` quando a ferramenta suportar sem custo adicional relevante). Revisar mudanças de *lockfile* no PR como código (CODEOWNERS, ver M12) e alertar quando o *lockfile* mudar sem mudança no manifesto ou quando o registry de origem de um pacote mudar.
+- **Requisito:** Versionar o *lockfile* no repositório, instalar em CI/build/imagem exclusivamente a partir do *lockfile* em modo estrito (ex.: `npm ci`, `pip install --require-hashes`, `uv sync --locked`, `cargo build --locked`, `go mod verify`), falhar o build se o *lockfile* divergir do manifesto, e usar hashes de integridade de cada artefato no *lockfile* (em `P2`/`P3` obrigatório; em `P1` quando a ferramenta suportar sem custo adicional relevante). Revisar mudanças de *lockfile* no PR como código (CODEOWNERS, ver M12) e alertar quando o *lockfile* mudar sem mudança no manifesto ou quando o registry de origem de um pacote mudar.
 - **Verificação:** ACT-1: confirmar a presença do *lockfile* e os comandos de instalação no build; ACT-2: executar o build em ambiente limpo e confirmar que a modificação do manifesto sem atualizar o *lockfile* falha; ACT-3 (com T12, ramo descartável): alterar um hash no *lockfile* e confirmar a recusa na instalação.
 - **Evidência:** Lockfile e scripts de build (E2); saída das execuções negativas (E3, `P2`/`P3`).
 - **PASS:** Instalação estrita a partir do *lockfile* com hashes, divergência falha o build.
@@ -242,7 +242,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo artefato implantado ou distribuído (aplicação, imagem, pacote).
-- **Requisito:** Gerar, no pipeline de build, um SBOM do artefato final (incluindo pacotes de SO e camadas de imagem) em CycloneDX (versão vigente no registro central) ou SPDX, vinculado ao *digest* do artefato, contendo no mínimo: nome e versão do componente, identificador (PURL/CPE), fornecedor/origem, hashes, licença, relações de dependência e metadados do build; armazenar o SBOM com retenção igual à do artefato (e ≥ 3 anos para produtos distribuídos em `P3` ou sujeitos ao CRA), indexado por artefato e consultável (ex.: Dependency-Track, GUAC ou repositório do registry); em `P2`/`P3`, assinar o SBOM ou anexá-lo ao artefato como atestação (SCM-015). O SBOM não é prova de ausência de vulnerabilidades e DEVE ser reavaliado continuamente (SCM-003).
+- **Requisito:** Gerar, no pipeline de build, um SBOM do artefato final (incluindo pacotes de SO e camadas de imagem) em CycloneDX (versão vigente no registro central) ou SPDX, vinculado ao *digest* do artefato, contendo no mínimo: nome e versão do componente, identificador (PURL/CPE), fornecedor/origem, hashes, licença, relações de dependência e metadados do build; armazenar o SBOM com retenção igual à do artefato (e conforme a obrigação legal aplicável; para produtos sob o CRA, no mínimo 10 anos ou o período de suporte, o que for maior, a confirmar com o jurídico, REF-083; a retenção legal não é excepcionável), indexado por artefato e consultável (ex.: Dependency-Track, GUAC ou repositório do registry); em `P2`/`P3`, assinar o SBOM ou anexá-lo ao artefato como atestação (SCM-015). O SBOM não é prova de ausência de vulnerabilidades e DEVE ser reavaliado continuamente (SCM-003).
 - **Verificação:** ACT-1: conferir o passo de geração no pipeline e o local de armazenamento; ACT-1: obter o SBOM da última release de produção por *digest* e validar o esquema; ACT-2: comparar uma amostra de 10 componentes do SBOM com o *lockfile* e com a imagem (somente leitura).
 - **Evidência:** SBOM da última release com data e *digest* (E2); resultado da validação de esquema e da comparação (E2).
 - **PASS:** SBOM válido por release, ligado ao *digest*, armazenado e consultável, coerente com a amostra.
@@ -266,7 +266,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Artefatos e imagens implantados em staging ou produção e artefatos distribuídos a terceiros.
-- **Requisito:** Assinar cada artefato promovível (imagem, pacote, binário) e seus atestados (SBOM, proveniência) no pipeline com identidade do *workflow* (Sigstore/cosign sem chaves com OIDC e registro de transparência, ou chave em KMS/HSM com acesso restrito ao passo de release, ver M07), publicar as assinaturas junto ao registry e exigir a verificação da assinatura (e da proveniência em `P3`) antes do deploy, comparando a identidade do assinante e o emissor OIDC esperados, não apenas a presença de assinatura; em Kubernetes, a aplicação ocorre por admission control (M11). Deploy de artefato sem assinatura válida é bloqueado; *bypass* só com `T07` e EXC.
+- **Requisito:** Assinar cada artefato promovível (imagem, pacote, binário) e seus atestados (SBOM, proveniência) no pipeline com identidade do *workflow* (Sigstore/cosign sem chaves com OIDC e registro de transparência, ou chave em KMS/HSM com acesso restrito ao passo de release, ver M07; o registro público de transparência expõe identidade e nomes de repositórios: quando esses metadados forem sensíveis, usar instância Sigstore privada ou chave em KMS), publicar as assinaturas junto ao registry e exigir a verificação da assinatura (e da proveniência em `P3`) antes do deploy, comparando a identidade do assinante e o emissor OIDC esperados, não apenas a presença de assinatura; em Kubernetes, a aplicação ocorre por admission control (M11, CLD-C03, que implementa SCM-015 em *clusters* e é obrigatória sempre que SCM-015 se aplica). Deploy de artefato sem assinatura válida é bloqueado; *bypass* só com `T07` e EXC.
 - **Verificação:** ACT-1: ler a etapa de assinatura e a política de verificação; ACT-2: verificar a assinatura de um artefato de produção com a identidade esperada (somente leitura); ACT-3 (com T12, staging): tentar implantar artefato não assinado e artefato assinado por identidade diferente e confirmar a recusa.
 - **Evidência:** Saída da verificação com identidade e emissor (E2); registros dos testes negativos (E3).
 - **PASS:** Artefatos assinados e verificados por identidade; os dois testes negativos recusados.
@@ -282,7 +282,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Verificação:** ACT-1: ler os Dockerfiles e conferir o `FROM` por *digest* e a origem; ACT-2: varrer as imagens com scanner (somente leitura) e contar vulnerabilidades Crítica/Alta; ACT-1: verificar a data da última reconstrução.
 - **Evidência:** Dockerfiles e saída do scanner (E2); histórico de reconstruções (E2).
 - **PASS:** 100% dos `FROM` por *digest* de fonte aprovada, reconstrução em dia e sem Crítica/Alta explorável fora do prazo.
-- **FAIL:** `FROM` por tag mutável (`latest`), imagem de origem desconhecida ou sem reconstrução há mais de 90 dias. PARTIAL quando por *digest* mas sem reconstrução periódica.
+- **FAIL:** `FROM` por tag mutável (`latest`), imagem de origem desconhecida ou sem reconstrução há mais de 90 dias, ou acima do prazo da política sem EXC. PARTIAL quando por *digest* mas sem reconstrução periódica (reconstrução fora do prazo da política, até 90 dias, sem `EXC-NNN`); reconstrução acima do prazo da política sem EXC é FAIL.
 - **Gates:** G3, G6, G7
 - **Referências:** NIST SP 800-190; SLSA v1.2; NIST SSDF SP 800-218 (PW.4); CIS Controls v8.1 (7, 16)
 
@@ -290,7 +290,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo achado de vulnerabilidade em dependências, imagens e componentes de terceiros.
-- **Requisito:** Tratar cada achado conforme a severidade e os prazos de `risco-excecoes.md`, a contar da confirmação: Crítico em ≤ 24 h se exposto à internet e ≤ 72 h nos demais; Alto em ≤ 7 dias se exposto e ≤ 30 dias nos demais; Médio em ≤ 90 dias; Baixo em ≤ 180 dias ou no próximo ciclo; vulnerabilidade presente no CISA KEV em ativo exposto tem, no mínimo, prazo de Alto. Ajustar a severidade pelo contexto (acessibilidade do código vulnerável, exposição, EPSS, existência de exploração, VEX) e registrar a justificativa de rebaixamento; quando não houver correção disponível, aplicar mitigação ou substituição e abrir EXC; registrar mitigação por VEX. Prazos mais longos exigem aceite de risco registrado.
+- **Requisito:** Tratar cada achado conforme a severidade e os prazos de contenção/mitigação e de correção definitiva da seção 6 de `core/risco-excecoes.md` (as duas colunas, a contar da confirmação; este módulo não os redefine), incluindo a regra do CISA KEV em ativo exposto. Ajustar a severidade pelo contexto (acessibilidade do código vulnerável, exposição, EPSS, existência de exploração, VEX) e registrar a justificativa de rebaixamento; quando não houver correção disponível, aplicar mitigação ou substituição e abrir EXC; registrar mitigação por VEX. Prazos mais longos exigem aceite de risco registrado.
 - **Verificação:** ACT-1: exportar achados abertos com data de confirmação e severidade; ACT-1: calcular o tempo de vida de cada achado e comparar com o prazo; ACT-1: verificar justificativas de rebaixamento e EXC vigentes.
 - **Evidência:** Relatório de achados com datas e prazos (E2); EXC e justificativas (E1).
 - **PASS:** Nenhum achado Crítico/Alto fora do prazo sem EXC vigente e rebaixamentos justificados.
@@ -302,13 +302,25 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Qualquer indício de dependência maliciosa, conta de mantenedor comprometida, artefato adulterado ou imagem base comprometida.
-- **Requisito:** Manter e testar (exercício de mesa anual) procedimento de resposta: (1) confirmar a ocorrência e abrir `INC-NNN` (M14); (2) usar o inventário/SBOM (SCM-002, SCM-013) para localizar sistemas, builds e releases afetados em até 4 horas; (3) conter bloqueando a versão no *proxy* e no CI; (4) tratar todo segredo exposto aos jobs que instalaram o componente como comprometido e rotacioná-lo (M07, M12); (5) reconstruir a partir de versão segura conhecida e redeployar; (6) registrar a linha do tempo. ⛔ PARE antes de revogar tokens de CI em uso, redeployar produção ou reescrever histórico (ACT-6, `T07`/`T08`). Confirmar o prazo regulatório de notificação com o jurídico/encarregado quando houver dados pessoais ou obrigação legal.
+- **Requisito:** Manter e testar (exercício de mesa anual) procedimento de resposta: (1) confirmar a ocorrência e abrir `INC-NNN` (M14); (2) usar o inventário/SBOM (SCM-002, SCM-013) para localizar sistemas, builds e releases afetados em até 4 horas; (3) conter bloqueando a versão no *proxy* e no CI; (4) tratar todo segredo exposto aos jobs que instalaram o componente como comprometido e rotacioná-lo (M07, M12); (5) reconstruir a partir de versão segura conhecida e redeployar; (6) registrar a linha do tempo. ⛔ PARE antes de revogar tokens de CI em uso, redeployar produção ou reescrever histórico (ACT-6, `T07`/`T08`); em incidente ativo confirmado por humano, seguir o caminho emergencial de `core/autorizacao-mudancas.md` §8 (comandante designado pelo plano de resposta ou pelo responsável, `T07` retroativo, PRH vigentes; o agente não apaga nem reinstala) e DET-021 (M14); fora de incidente, `T07`/`T08`. Confirmar o prazo regulatório de notificação com o jurídico/encarregado quando houver dados pessoais ou obrigação legal.
 - **Verificação:** ACT-1: ler o procedimento, o registro do último exercício ou incidente; ACT-1: executar uma consulta de exemplo (componente fictício) no inventário e medir o tempo para listar sistemas afetados.
 - **Evidência:** Procedimento (E1); registro do exercício ou do incidente com tempos (E2).
 - **PASS:** Procedimento existe, foi exercitado nos últimos 12 meses e a localização de afetados ocorre dentro do prazo.
 - **FAIL:** Ausência de procedimento, impossibilidade de localizar afetados, ou segredos não rotacionados após comprometimento. PARTIAL quando o procedimento existe mas não foi exercitado.
 - **Gates:** G6, G7
 - **Referências:** NIST SP 800-61 Rev. 3; NIST SP 800-161 Rev. 1; NIST SSDF SP 800-218 (RV.1, RV.2, RV.3)
+
+#### SCM-019 — Publicação segura em registries públicos (contas, tokens e proveniência)
+- **Nível:** OBRIGATÓRIO
+- **Perfis:** P2, P3
+- **Aplicabilidade:** Organização que publica pacotes, imagens ou módulos em registries públicos (npm, PyPI, Maven Central, crates.io, Docker Hub etc.).
+- **Requisito:** Proteger o lado de publicação: (1) contas e organizações da empresa nos registries públicos com 2FA resistente a *phishing* (FIDO2/WebAuthn) obrigatório para todos os mantenedores e pelo menos dois proprietários nomeados; (2) preferir *trusted publishing* por OIDC a *tokens* de longa duração; quando houver *token*, ele DEVE ser granular (um pacote, só publicação), com expiração e guardado no cofre de segredos (M07), nunca em arquivo do repositório; (3) publicar com proveniência/atestação quando o registry suportar (SCM-014); (4) revisar e remover mantenedores e *tokens* inativos ao menos a cada trimestre; (5) monitorar publicações inesperadas dos próprios pacotes. A gestão geral de registries internos e do pipeline fica em M12 (DSO-014).
+- **Verificação:** ACT-1: ler as configurações exportadas de contas e *tokens* e o *workflow* de publicação; ACT-2 (autorização escrita, consulta com credencial): listar mantenedores e *tokens* ativos nos registries; sem credencial, ACT-1 sobre exportação fornecida.
+- **Evidência:** Exportação de mantenedores, 2FA e *tokens* (E2); *workflow* de publicação (E2).
+- **PASS:** 2FA resistente a *phishing* para todos os mantenedores, *trusted publishing* ou *tokens* granulares com expiração, e lista de mantenedores revisada no trimestre.
+- **FAIL:** Mantenedor sem 2FA, *token* de publicação amplo e sem expiração, ou *token* versionado. PARTIAL quando há 2FA mas persistem *tokens* de longa duração sem justificativa.
+- **Gates:** G3, G6
+- **Referências:** SLSA v1.2; NIST SP 800-161 Rev. 1; NIST SSDF SP 800-218 (PS.1, PS.2); documentação de *trusted publishing* dos registries (npm, PyPI)
 
 ## 5. Recomendações condicionais
 
@@ -457,7 +469,7 @@ Verificar disponibilidade e autorização antes de usar; não instalar nem execu
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação.** O domínio SCM é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` ou `NOT_APPLICABLE` justificado. `FAIL` Crítico/Alto de requisito aplicável a `P2`/`P3` torna G3 ou G6 `REPROVADO` salvo exceção aprovada; `PARTIAL` conta como falha para fins de gate; `NOT_TESTED` impede `PASS`. O nível SLSA reportado é o menor nível comprovado, nunca o pretendido.
+**Agregação.** O domínio SCM é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` ou `NOT_APPLICABLE` justificado. A agregação e a decisão de gate seguem a regra 1 de `core/gates.md` §2 (qualquer requisito obrigatório em FAIL/PARTIAL reprova o gate, em qualquer perfil e severidade, salvo exceção vigente) e as regras de severidade de G5/G6; `NOT_TESTED` impede `PASS` e leva a `BLOQUEADO`. A lista abaixo é apenas destaque. O nível SLSA reportado é o menor nível comprovado, nunca o pretendido.
 
 **Falhas que tipicamente são Crítico/Alto** (orientação; a severidade segue `risco-excecoes.md`):
 - Pacote malicioso instalado em build ou ambiente com acesso a segredos (Crítico).
@@ -473,7 +485,7 @@ Verificar disponibilidade e autorização antes de usar; não instalar nem execu
 
 - **Podem ser excepcionados** (`EXC-NNN`, com prazo conforme `risco-excecoes.md`): componente EOL ou sem correção, com mitigação e isolamento; SLSA Build L3 para artefatos não críticos de `P3`; hashes no *lockfile* em ecossistemas sem suporte (compensar com *proxy* e fixação de versão); período de espera de SCM-C02 para correção Crítica (com revisão do *diff*); scripts de instalação necessários por pacote (lista revisada).
 - **Não podem ser excepcionados:** manter pacote malicioso confirmado; confiar em assinatura sem verificar identidade; instalação com scripts de terceiros em job com segredos de produção; expor nome interno a *dependency confusion* sem mitigação; desativar o SCA para fazer o build passar.
-- **Aprovação:** dono do sistema (Médio/Baixo); dono do sistema com liderança de segurança (Alto); executivo responsável com liderança de segurança (Crítico).
+- **Aprovação:** conforme a tabela da seção 8 de `core/risco-excecoes.md` (severidade residual × perfil); este módulo não a redefine.
 - **Escalonar imediatamente** à segurança e abrir fluxo de incidente (M14): pacote malicioso instalado, componente crítico com exploração ativa (KEV), adulteração de artefato, suspeita de comprometimento de conta de publicação.
 
 ## 11. Riscos de implementação e rollback
@@ -526,12 +538,12 @@ cosign verify registry.example.com/app@sha256:<DIGEST_EXAMPLE_ONLY> \
 **Usuário:** "Vamos adicionar uma biblioteca de relatórios que o Copilot sugeriu. Pode instalar e subir?"
 
 **Agente (modo `SB`, perfil assumido `P2`; premissa registrada):**
-> Antes de instalar, verifiquei o nome sugerido (`ACT-2`, consulta somente leitura ao registry oficial, `E2`):
+> Antes de instalar, verifiquei o nome sugerido (`ACT-2`, consulta pública somente leitura ao registry oficial, sem credencial, `E2`):
 > - SCM-007: o pacote `report-lib-pro` **não existe** no registry; há um `reportlib-pro` criado há 6 dias, 1 versão, 40 downloads e sem repositório de origem. Sinais de *slopsquatting*/*typosquatting*: **não instalo**.
-> - Alternativa: `reportlab` (mantido, última release recente, licença compatível, Scorecard 6,1/10; baixo em Code-Review). Registrei a avaliação (SCM-001) no PR; licença a confirmar com o jurídico (SCM-C05): `NOT_TESTED`.
+> - Alternativa: `reportlab` (mantido, última release recente, Scorecard 6,1/10; baixo em Code-Review). Registrei a avaliação (SCM-001) no PR; licença a confirmar com o jurídico (SCM-C05): `NOT_TESTED`; sem a licença confirmada, a avaliação está incompleta.
 > - Preparei o PR com versão fixada, *lockfile* com hashes e instalação com `--ignore-scripts` (SCM-004, SCM-005, SCM-008), sem mesclar.
 >
-> Estados: SCM-001 `PASS` (E1/E2); SCM-007 `PASS` para a alternativa; SCM-003 `PARTIAL` (SCA do PR passa, varredura agendada ainda não configurada); SCM-013/SCM-014/SCM-015 `NOT_TESTED` (pipeline fora do meu acesso).
+> Estados: SCM-001 `PARTIAL` até a confirmação da licença (E1/E2); SCM-007 `PASS` para a alternativa; SCM-003 `PARTIAL` (SCA do PR passa, varredura agendada ainda não configurada); SCM-013/SCM-014/SCM-015 `NOT_TESTED` (pipeline fora do meu acesso).
 > Artefatos: avaliação no PR, `T05` com 1 achado informativo.
 >
 > ⛔ **PARE:** a mesclagem e qualquer deploy passam por G2 (revisão humana) e G6. Confirma a troca para `reportlab`, ou prefere outra biblioteca?
@@ -564,7 +576,7 @@ cosign verify registry.example.com/app@sha256:<DIGEST_EXAMPLE_ONLY> \
 | Módulo | Relação | Requisitos relacionados |
 |---|---|---|
 | M11 — Cloud, containers e IaC | Enforcement de assinatura/proveniência por admission control; varredura de runtime e de IaC | SCM-015, SCM-016 |
-| M12 — DevSecOps e CI/CD | Pipeline, *runners*, registries, ações fixadas e *checks* obrigatórios que executam os controles de SCM | SCM-003, SCM-004, SCM-005, SCM-014 |
+| M12 — DevSecOps e CI/CD | Pipeline, *runners*, registries, ações fixadas e *checks* obrigatórios que executam os controles de SCM | SCM-003, SCM-004, SCM-005, SCM-014, SCM-019 |
 | M14 — Logging e resposta | Fluxo de incidente para pacote malicioso e comprometimento | SCM-018 |
 | M17 — Terceiros e fornecedores | *Due diligence* e cláusulas; M13 consome o SBOM/VEX técnico | SCM-C06 |
 | M18 — IA/LLM e agentes | Pacotes sugeridos por IA e cadeia de suprimentos de modelos | SCM-007 |
@@ -575,3 +587,4 @@ cosign verify registry.example.com/app@sha256:<DIGEST_EXAMPLE_ONLY> \
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente DevSecOps & Supply Chain (construção 2026-12-11) | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-C (RC-005, RC-007, RC-008, RC-021, RC-027 a RC-036, RC-081) |

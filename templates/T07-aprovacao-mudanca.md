@@ -27,6 +27,7 @@
 | Itens de origem | <REM-NNN / F-NNN> |
 | Sistema e ativos | <A-NNN> |
 | Perfil / emergencial? | <Pn> / <Não / Sim: incidente INC-NNN> |
+| Lançamento: decisão do G5 | <decisão e data; se não for APROVADO/APROVADO COM EXCEÇÕES: EXC-NNN e aprovador da decisão de risco> |
 | Implementador / executor | <papel> / <pessoa, agente ou automação nomeada> |
 
 ## 2. Descrição, impacto e irreversibilidade

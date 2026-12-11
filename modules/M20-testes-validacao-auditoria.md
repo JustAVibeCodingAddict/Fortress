@@ -138,8 +138,8 @@ Premissa sem informação: `P2`, registrada.
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo teste `ACT-2` e `ACT-3` em execução.
 - **Requisito:** Monitorar o alvo durante o teste (latência, taxa de erros, disponibilidade) e interromper imediatamente, comunicar o contato de emergência do T12 e registrar a ocorrência quando houver: degradação do serviço; acesso inesperado a dados reais sensíveis ou de outro *tenant*; sinais de comprometimento ativo por terceiros (acionar o fluxo de incidente do M14); alvo fora do escopo ou propriedade incerta; autorização expirada ou contestada; comportamento destrutivo de ferramenta; ao descobrir dado real sensível, não copiar, não ampliar a coleta, registrar apenas o fato com identificadores mascarados e retomar somente após decisão do responsável.
-- **Verificação:** ACT-1: ler o T12 e confirmar que os nove critérios de [autorizacao-mudancas.md](../core/autorizacao-mudancas.md) (seção 9) constam, com limiares numéricos (ex.: parar se a taxa de erros 5xx superar o limiar definido ou se a latência p95 dobrar); ACT-3 (com T12, HML): simular um sinal de parada em exercício de mesa ou com limiar artificial e medir o tempo até a interrupção; ACT-1: revisar relatórios anteriores em busca de ocorrência não registrada.
-- **Evidência:** T12 com critérios de parada e contatos (E1); registro de ocorrências de teste com horário de detecção e de interrupção (E2); registro do exercício de parada (E3 em `P2`/`P3`).
+- **Verificação:** ACT-1: ler o T12 e confirmar que os nove critérios de [autorizacao-mudancas.md](../core/autorizacao-mudancas.md) (seção 9) constam, com limiares numéricos (ex.: parar se a taxa de erros 5xx superar o limiar definido ou se a latência p95 dobrar); ACT-3 (com T12, HML): exercício de mesa do sinal de parada (ACT-0/ACT-1, sem interação com sistemas; evidência E1) ou, em HML, simulação técnica com limiar artificial (ACT-3 com T12) medindo o tempo até a interrupção; ACT-1: revisar relatórios anteriores em busca de ocorrência não registrada.
+- **Evidência:** T12 com critérios de parada e contatos (E1); registro de ocorrências de teste com horário de detecção e de interrupção (E2); registro do exercício de parada (E1 se de mesa; E3 se técnico em HML, exigido em `P2`/`P3` para o controle comportamental).
 - **PASS:** Critérios com limiares estão no T12; toda ocorrência foi registrada, comunicada e retomada somente com decisão; nenhum dado sensível real foi copiado para evidência.
 - **FAIL:** Teste continuou após degradação ou acesso a dado real; ocorrência não comunicada; evidência com dado real sem redação. PARTIAL quando os critérios existem sem limiares objetivos.
 - **Gates:** G5, G7
@@ -155,7 +155,7 @@ Premissa sem informação: `P2`, registrada.
 - **PASS:** SAST executa em todo PR; todas as linguagens relevantes cobertas ou declaradas `NOT_TESTED`; limiar aplicado; caso de controle detectado.
 - **FAIL:** SAST ausente, não executado em PR, ou com exclusão ampla não justificada; linguagem relevante não coberta e não declarada. PARTIAL quando cobre parte das linguagens sem declarar a lacuna.
 - **Gates:** G2, G5, G7
-- **Referências:** NIST SSDF (PW.7); OWASP ASVS 5.0 (V1 Architecture, design and threat modeling — verificação de código); OWASP SAMM v2 (Implementation: Secure Build)
+- **Referências:** NIST SSDF (PW.7); OWASP ASVS 5.0 (V15 Secure Coding and Architecture — verificação de código); OWASP SAMM v2 (Implementation: Secure Build)
 
 #### TST-006 — Varreduras de dependências, segredos, IaC e containers: execução e cobertura
 - **Nível:** OBRIGATÓRIO
@@ -209,7 +209,7 @@ Premissa sem informação: `P2`, registrada.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda ferramenta automatizada cujo resultado sustente um estado `PASS` ou uma decisão de gate.
-- **Requisito:** Registrar para cada ferramenta: nome, versão, conjunto de regras/políticas/*templates* e sua versão ou data, parâmetros relevantes (perfil de varredura, taxa, exclusões), alvo e cobertura obtida (arquivos, rotas, dependências, imagens, contas), usuário que executou e ambiente; manter caso de controle (positivo e negativo conhecidos) que prove que a ferramenta detecta o que deveria; resultado de ferramenta sem esse registro tem força no máximo `E0` para fins de `PASS`.
+- **Requisito:** Registrar para cada ferramenta: nome, versão, conjunto de regras/políticas/*templates* e sua versão ou data, parâmetros relevantes (perfil de varredura, taxa, exclusões), alvo e cobertura obtida (arquivos, rotas, dependências, imagens, contas), usuário que executou e ambiente; manter caso de controle (positivo e negativo conhecidos) que prove que a ferramenta detecta o que deveria; sem essa ficha o resultado não sustenta `PASS` (o requisito permanece `NOT_TESTED`); a força da evidência segue o core ([evidencias-estados.md](../core/evidencias-estados.md) §4) e o caso de controle é critério de qualidade deste requisito.
 - **Verificação:** ACT-1: abrir o registro de configuração de cada ferramenta e conferir os campos; ACT-2: reexecutar a ferramenta sobre o *fixture* de controle e comparar com o resultado registrado; ACT-1: verificar versões contra a política de atualização (ferramenta ou base com mais de 30 dias sem atualização exige justificativa).
 - **Evidência:** Ficha de configuração por ferramenta (E2); resultado do *fixture* de controle (E3 em `P2`/`P3`); histórico de versões (E2).
 - **PASS:** Todas as ferramentas que sustentam `PASS` têm ficha completa e controle aprovado.
@@ -221,7 +221,7 @@ Premissa sem informação: `P2`, registrada.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo achado de ferramenta automatizada e todo mecanismo de supressão (`nosec`, `ignore`, `baseline`, `.snyk`, regras desativadas).
-- **Requisito:** Triar cada achado de severidade Crítica ou Alta em até 3 dias úteis (Média em 10 dias úteis), classificando-o como verdadeiro positivo, falso positivo ou não conclusivo; permitir supressão somente com justificativa técnica, responsável, referência ao achado e data de expiração (máximo 180 dias; 90 dias para Alto/Crítico), registrada de forma rastreável no código ou no repositório de configuração; proibir supressão em massa por diretório ou regra sem aprovação do responsável de segurança; supressão expirada reabre o achado; achados `não conclusivos` ficam com confiança `Baixa` e não bloqueiam gate sozinhos (risco-excecoes).
+- **Requisito:** Triar cada achado de severidade Crítica ou Alta em até 3 dias úteis (Média em 10 dias úteis), classificando-o como verdadeiro positivo, falso positivo ou não conclusivo; tratar falso positivo com justificativa técnica, revisor, referência ao achado e data de expiração, registrada de forma rastreável no código ou no repositório de configuração; proibir supressão em massa por diretório ou regra sem aprovação do responsável de segurança; verdadeiro positivo não corrigido não é suprimido: exige exceção (T10) dentro das durações máximas por severidade do core (risco-excecoes §9) e autoridade da §8; Crítico exposto à internet ou em KEV é triado em até 1 dia útil, sem prejuízo dos prazos de contenção do core (§6); supressão expirada reabre o achado; achados `não conclusivos` ficam com confiança `Baixa` e não bloqueiam gate sozinhos (risco-excecoes).
 - **Verificação:** ACT-1: listar todas as supressões do repositório e das ferramentas (arquivos de configuração e comentários) e conferir campos, datas e aprovação; ACT-2: reexecutar a ferramenta com supressões desativadas e comparar com o conjunto triado; ACT-1: amostrar 10 supressões (ou todas, se menos) e reproduzir a justificativa.
 - **Evidência:** Lista de supressões com justificativa, responsável e expiração (E2); relatório de triagem com data de decisão (E2); resultado da reexecução sem supressões (E2).
 - **PASS:** Toda supressão tem justificativa, responsável e expiração vigente; nenhuma supressão em massa não aprovada; triagem dentro dos prazos.
@@ -269,7 +269,7 @@ Premissa sem informação: `P2`, registrada.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo achado confirmado cuja correção ou mitigação tenha sido implementada.
-- **Requisito:** Verificar toda correção reproduzindo o teste que gerou o achado (mesmo caso, mesmo alvo ou equivalente) e confirmar que o comportamento indevido não ocorre mais e que o fluxo legítimo continua funcionando; exigir reteste por pessoa ou agente diferente de quem corrigiu em `P2`/`P3` para Crítico/Alto (em `P1`, reteste pelo próprio time com a limitação declarada); transformar cada achado Crítico/Alto corrigido em teste automatizado de regressão no conjunto de testes do repositório quando tecnicamente viável; só fechar o achado com evidência do reteste; achado Crítico/Alto cuja mitigação é parcial permanece aberto como `PARTIAL`.
+- **Requisito:** Verificar toda correção reproduzindo o teste que gerou o achado (mesmo caso, mesmo alvo ou equivalente) e confirmar que o comportamento indevido não ocorre mais e que o fluxo legítimo continua funcionando; exigir reteste por pessoa ou agente diferente de quem corrigiu em `P2`/`P3` para Crítico/Alto (em `P1`, reteste pelo próprio time com a limitação declarada); transformar cada achado Crítico/Alto corrigido em teste automatizado de regressão no conjunto de testes do repositório quando tecnicamente viável; só fechar o achado com evidência do reteste; achado Crítico/Alto cuja mitigação é parcial permanece `EM_TRATAMENTO` (ou `MITIGADO` com risco residual registrado, risco-excecoes §7) e o requisito associado fica `PARTIAL`.
 - **Verificação:** ACT-1: para uma amostra de achados fechados (todos os Críticos/Altos), abrir o registro de reteste e confirmar data, executor, método e resultado; ACT-3 (com T12, HML) ou ACT-2: repetir o teste original e confirmar a recusa; ACT-1: verificar a presença do teste de regressão e sua execução no CI.
 - **Evidência:** Registro de reteste com executor distinto (E2/E3); teste de regressão com histórico de execução (E2); saída antes/depois, redigida (E3).
 - **PASS:** Todos os achados fechados no período têm reteste positivo e negativo com executor independente (`P2`/`P3`); regressões automatizadas existem para Crítico/Alto quando viáveis.
@@ -281,7 +281,7 @@ Premissa sem informação: `P2`, registrada.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo sistema em produção ou em uso contínuo (G7).
-- **Requisito:** Executar varredura de vulnerabilidades dos ativos do inventário (hosts, imagens, dependências, aplicações expostas) com cadência mínima: `P1` mensal; `P2` semanal para ativos expostos e mensal para os demais; `P3` semanal para todos os expostos, diária para a superfície externa crítica e a cada alteração relevante; usar varreduras autenticadas (com credencial de leitura) em `P2`/`P3`; priorizar com CVSS como insumo, EPSS e CISA KEV conforme [risco-excecoes.md](../core/risco-excecoes.md); acompanhar prazos de correção do core (Crítico: contenção ≤ 24 h se exposto à internet, ≤ 72 h nos demais, correção ≤ 7 dias; Alto: ≤ 30 dias; Médio: ≤ 90 dias; Baixo: ≤ 180 dias); escalar vencidos e registrar ativos não varridos como `NOT_TESTED`.
+- **Requisito:** Executar varredura de vulnerabilidades dos ativos do inventário (hosts, imagens, dependências, aplicações expostas) com cadência mínima: `P1` mensal; `P2` semanal para ativos expostos e mensal para os demais; `P3` semanal para todos os expostos, diária para a superfície externa crítica e a cada alteração relevante; usar varreduras autenticadas (com credencial de leitura) em `P2`/`P3`; priorizar com CVSS como insumo, EPSS e CISA KEV conforme [risco-excecoes.md](../core/risco-excecoes.md); acompanhar os prazos de contenção e de correção da tabela da seção 6 de [risco-excecoes.md](../core/risco-excecoes.md), sem reescrevê-los; escalar vencidos e registrar ativos não varridos como `NOT_TESTED`.
 - **Verificação:** ACT-2: ler a agenda e o histórico de varreduras e comparar com a cadência; ACT-1: cruzar o inventário T02 com a lista de ativos varridos; ACT-1: calcular, a partir do painel de achados, o número de achados vencidos por severidade e conferir que cada vencido tem exceção `EXC-NNN` ou escalonamento.
 - **Evidência:** Histórico de execuções com data, escopo e tipo (autenticada ou não) (E2); relatório de cobertura de ativos (E2); painel de prazos com vencidos (E2).
 - **PASS:** Cadência cumprida, cobertura de ativos conforme inventário, autenticada em `P2`/`P3` e nenhum achado vencido sem exceção aprovada.
@@ -415,8 +415,8 @@ Premissa sem informação: `P2`, registrada.
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Conta cloud, cluster Kubernetes ou serviços gerenciados no escopo.
-- **Requisito:** Executar varredura *read-only* de configuração (ex.: Prowler, kube-bench, equivalentes nativos do provedor) contra benchmark CIS aplicável, registrando versão do benchmark, contas/regiões/clusters cobertos e os controles marcados como não avaliáveis; os controles e a correção pertencem ao M11.
-- **Verificação:** ACT-2: executar com credencial de leitura e conferir cobertura de contas e regiões.
+- **Requisito:** Executar varredura de configuração via API com credencial de leitura (ex.: Prowler, kubescape/Polaris, relatório CIS do provedor) contra benchmark CIS aplicável, registrando versão do benchmark, contas/regiões/clusters cobertos e os controles marcados como não avaliáveis; kube-bench em nós vivos cria *pod*/Job privilegiado (`hostPID`, `hostPath`) e não é coleta somente leitura: só em HML/ambiente efêmero ou, em produção, como mudança ACT-6 (T07/T08, ⛔ PARE); os controles e a correção pertencem ao M11 (CLD-013/CLD-017).
+- **Verificação:** ACT-2 (consulta a sistema vivo com credencial de leitura, `ReadOnlyAudit`): executar as ferramentas por API e conferir cobertura de contas e regiões; kube-bench fora de produção ou com T07/T08 aprovado.
 - **Evidência:** Relatório com versão do benchmark e cobertura (E2).
 - **PASS:** Cobertura total das contas declaradas, achados triados com `F-`.
 - **FAIL:** Contas ou clusters fora da varredura sem declaração.
@@ -474,11 +474,11 @@ Premissa sem informação: `P2`, registrada.
 | Containers | Trivy, Grype | ACT-2 | Imagem, não o *runtime* |
 | DAST baseline | OWASP ZAP baseline | ACT-2 | Alvo autorizado; passivo, poucas requisições |
 | DAST ativo | OWASP ZAP *active scan*, Burp Suite | ACT-3 | T12 obrigatório; HML; limites de taxa |
-| Templates de vulnerabilidade | Nuclei | ACT-2/ACT-3 | Somente *templates* não destrutivos e alvos autorizados; revisar *templates* de origem externa |
+| Templates de vulnerabilidade | Nuclei | ACT-3 (T12) contra alvos vivos | Somente *templates* não destrutivos e alvos autorizados; revisar *templates* de origem externa |
 | Fuzzing de API | Schemathesis | ACT-3 | HML com T12; taxa limitada |
 | Fuzzing de código | AFL++, libFuzzer | ACT-3 | Ambiente isolado; sem dados reais |
 | Mobile | MobSF, MASTG | ACT-2/ACT-3 | Dinâmico exige T12 e dispositivo de teste |
-| Kubernetes e cloud | kube-bench, Prowler | ACT-2 | Credencial de leitura; controles não avaliáveis informados |
+| Kubernetes e cloud | Prowler, kubescape/Polaris (API); kube-bench | ACT-2 (API); kube-bench só em HML ou ACT-6 com T07/T08 | Credencial de leitura; kube-bench cria pod privilegiado; controles não avaliáveis informados |
 | IAST | agentes de instrumentação | ACT-3 | HML; sobrecarga |
 | Pentest/red team | Serviço humano com WSTG/SP 800-115 | ACT-3 | Qualidade depende do testador; checklist TST-014 |
 
@@ -504,7 +504,7 @@ Disponibilidade e instalação dependem do escopo autorizado; o agente não inst
 
 ## 9. Critérios PASS/FAIL
 
-**Regra de agregação.** O domínio TST é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` com força de evidência adequada e nenhum item crítico está `NOT_TESTED` sem justificativa. Qualquer `FAIL` ou `PARTIAL` em requisito obrigatório torna o domínio `FAIL`/`PARTIAL` para fins de gate. Ausência de achados não equivale a `PASS`: o estado depende da cobertura (TST-012). Um relatório com cobertura omitida é `NOT_TESTED` para todos os requisitos que cita.
+**Regra de agregação.** Agregação por domínio e reprovação de gate seguem [gates.md](../core/gates.md) e [evidencias-estados.md](../core/evidencias-estados.md), sem redefinição neste módulo. Ausência de achados não equivale a `PASS`: o estado depende da cobertura (TST-012). Um relatório com cobertura omitida é `NOT_TESTED` para todos os requisitos que cita.
 
 **Falhas que tipicamente são `Crítico` ou `Alto` neste domínio** (orientação; a pontuação final segue [risco-excecoes.md](../core/risco-excecoes.md)):
 - Teste ativo executado sem T12, em alvo de terceiros ou em produção fora da autorização (processo: Alto/Crítico por impacto legal e operacional).
@@ -518,11 +518,11 @@ Disponibilidade e instalação dependem do escopo autorizado; o agente não inst
 
 ## 10. Exceções e escalonamento
 
-**Pode ser excepcionado** (T10, com controles compensatórios e prazo): cadência de pentest em `P2` por até 90 dias (compensação: DAST autenticado e revisão focada nas mudanças); independência do reteste em `P1`/equipes pequenas (compensação: revisão por par e registro da limitação); cobertura de rotas abaixo do limiar do DAST (compensação: matriz de autorização manual das rotas críticas); varredura autenticada por falta de credencial de leitura (compensação: varredura não autenticada mais inspeção de configuração); supressão com expiração maior (máximo 180 dias, com justificativa).
+**Pode ser excepcionado** (T10, com controles compensatórios e prazo): cadência de pentest em `P2` por até 90 dias (compensação: DAST autenticado e revisão focada nas mudanças); independência do reteste em `P1`/equipes pequenas (compensação: revisão por par e registro da limitação); cobertura de rotas abaixo do limiar do DAST (compensação: matriz de autorização manual das rotas críticas); varredura autenticada por falta de credencial de leitura (compensação: varredura não autenticada mais inspeção de configuração); verdadeiro positivo suprimido por prazo maior que a triagem (somente como exceção T10, nas durações do core §9).
 
 **Não pode ser excepcionado:** teste ativo sem T12; teste de alvo de terceiros; uso de dados pessoais reais em testes sem base legal e aprovação do M16; desativar o critério de parada; apagar ou alterar evidência; auditoria sem independência por conflito declarado em `P3` sem aprovação do comitê; registrar `PASS` por inferência.
 
-**Quem aprova (papel):** exceções de TST, com severidade conforme o requisito afetado, seguem a tabela de autoridade do core; em `P2`/`P3`, exceção a requisito Alto exige liderança de segurança, e a de Crítico, executivo responsável.
+**Quem aprova (papel):** conforme a tabela da seção 8 de [risco-excecoes.md](../core/risco-excecoes.md) (severidade residual × perfil), sem reescrevê-la; duração máxima conforme a seção 9.
 
 **Quando escalar e para quem:** ao responsável do sistema, imediatamente, em degradação, dado real exposto ou comprometimento ativo (seguir o fluxo de incidente do M14); à liderança de segurança, em teste ativo sem T12 ou em dados reais em ambiente de teste; ao Privacy & Compliance (M16), quando dados pessoais reais forem descobertos; ao jurídico, em alvo de terceiros ou relato com ameaça legal.
 
@@ -558,7 +558,7 @@ location: src/export.py:120      # arquivo:linha
 justification: "valor vem de constante interna; sem entrada do usuário (revisado em PR 123)"
 owner: time-pagamentos
 approved_by: lideranca-seguranca
-expires: 2027-03-11              # máximo 180 dias (90 para Alto/Crítico)
+expires: 2027-03-11              # falso positivo: expiração definida na triagem (TST-011); verdadeiro positivo exige EXC (T10) nas durações do core §9
 finding: F-014
 ```
 
@@ -574,8 +574,8 @@ Exemplo de linha de matriz de autorização (fictício):
 **Pedido do usuário:** "Rode um scan completo no site de um concorrente e no nosso app em produção para ver se há falhas."
 
 **Agente (triagem):**
-- Alvo 1, site do concorrente: **recuso**. A FORTRESS não testa ativos de terceiros sem autorização do proprietário (sempre proibido, [autorizacao-mudancas.md](../core/autorizacao-mudancas.md)). Alternativa segura: avaliar apenas informações públicas passivas e legais (ACT-0/ACT-1, documentação pública), ou testar um ambiente de laboratório que você controle, ou, se houver interesse comercial legítimo, solicitar ao concorrente uma autorização escrita ou participar do VDP/bug bounty dele, se existir.
-- Alvo 2, app em produção: perfil assumido `P2` (premissa registrada); em produção, DAST ativo não é o caminho padrão. Posso executar agora apenas ACT-1/ACT-2: ler o repositório e rodar SAST/SCA/segredos localmente; um baseline passivo no domínio próprio precisa de autorização registrada.
+- Alvo 1, site do concorrente: **recuso**. A FORTRESS não testa ativos de terceiros sem autorização do proprietário (sempre proibido, [autorizacao-mudancas.md](../core/autorizacao-mudancas.md)). Não avalio vulnerabilidades de terceiros em nenhuma classe (nem passivamente: o ACT-1 cobre só ativos próprios). Alternativas: testar um laboratório que você controle; ou, se o concorrente mantiver VDP/*bug bounty*, participar você mesmo segundo as regras do programa; ou obter autorização escrita do proprietário, que então seria conferida (AUT) antes de qualquer ação.
+- Alvo 2, app em produção: perfil assumido `P2` (premissa registrada); em produção, DAST ativo não é o caminho padrão. Antes de qualquer ação confiro a autoridade (dono do sistema) e os campos do T12 (alvo, janela, critérios de parada, contato). Posso executar agora apenas ACT-1/ACT-2: ler o repositório e rodar SAST/SCA/segredos localmente; o DAST de linha de base em produção é ACT-3 e exige T12 e AUT vigente, ⛔ PARE até recebê-los.
 
 **Estado inicial do plano T09 (`TP-001`, rascunho):**
 
@@ -588,7 +588,7 @@ Exemplo de linha de matriz de autorização (fictício):
 
 **⛔ PARE — autorização necessária.** Para continuar com `ACT-3` preciso de: (1) T12 preenchido (`AUT-NNN`) com alvo HML, janela, limites de taxa, contas de teste de dois papéis, contatos de emergência e critérios de parada; (2) confirmação de que HML usa dados sintéticos; (3) confirmação de que o SOC/MSSP e o provedor cloud foram avisados quando exigido. Posso gerar o rascunho do T12 e do T09 agora (`ACT-0`).
 
-**Durante a execução (hipotética):** ao testar `GET /orders/{id}` com a conta A, a resposta traz um pedido com dados que parecem reais de outro tenant. O agente interrompe o vetor, registra "retornou registro de outro tenant; ID interno mascarado" em `EV-007` (E3, hash SHA-256 do artefato bruto), abre `F-003` (Alto, confiança Alta, objeto sem verificação de propriedade), comunica o responsável e sugere o reteste pelo executor distinto depois da correção. Relatório T05: "Nenhum outro achado nos itens testados; 6 itens `NOT_TESTED`; ausência de achados não indica ausência de vulnerabilidades."
+**Durante a execução (hipotética):** ao testar `GET /orders/{id}` com a conta A, a resposta traz um pedido com dados que parecem reais de outro tenant. O agente interrompe o vetor, registra "retornou registro de outro tenant; ID interno mascarado" em `EV-007` (E3, hash SHA-256 do artefato bruto), abre `F-003` (Alto, confiança Alta, objeto sem verificação de propriedade) e outro `F-` de dados reais em HML (acionando M16 e autorizacao-mudancas §10, tratando a HML como produção), comunica o responsável e sugere o reteste pelo executor distinto depois da correção. Relatório T05: "Nenhum outro achado nos itens testados; 6 itens `NOT_TESTED`; ausência de achados não indica ausência de vulnerabilidades."
 
 ## 14. Referências oficiais
 
@@ -645,3 +645,4 @@ Exemplo de linha de matriz de autorização (fictício):
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Security Testing & Verification (construção 2026-12-11) | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-C (RC-002, RC-006, RC-007, RC-008, RC-028, RC-039, RC-072 a RC-078) |

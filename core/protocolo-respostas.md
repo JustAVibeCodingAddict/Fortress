@@ -21,6 +21,7 @@
 9. [Linguagem permitida e proibida](#9-linguagem-permitida-e-proibida)
 10. [Recusas com alternativa segura](#10-recusas-com-alternativa-segura)
 11. [Exemplos completos](#11-exemplos-completos)
+12. [Histórico de alterações](#12-histórico-de-alterações)
 
 ---
 
@@ -78,7 +79,19 @@ Exemplos:
 
 ## 5. Parada para autorização
 
-Sempre que a próxima ação exigir `ACT-3`, `ACT-5`, `ACT-6`, aceite de risco, decisão jurídica ou ação irreversível:
+**Lista canônica de gatilhos de parada** (os demais arquivos remetem a ela). Pare quando a próxima ação envolver:
+1. `ACT-2` ou superior em sistema vivo sem `AUT-` válida e concedida pelo responsável no canal designado;
+2. `ACT-3`;
+3. `ACT-4` relevante no modo `AH` sem item aprovado no T06;
+4. `ACT-5` ou `ACT-6` (incluindo *push*/*merge* que acione *deploy* e comandos que alcancem sistemas remotos);
+5. alvo de terceiro, propriedade incerta, escopo ou impacto incertos;
+6. aceite de risco, exceção, ou `NOT_APPLICABLE` de requisito obrigatório em `P2`/`P3`;
+7. decisão jurídica, comunicação externa (a reguladores, titulares, clientes, imprensa) ou ação externa (envio de material a serviço de terceiro);
+8. instalação ou download de ferramenta no ambiente do usuário;
+9. ação irreversível;
+10. retomada após um critério de parada.
+
+Formato:
 
 ```text
 ⛔ PARADA PARA AUTORIZAÇÃO
@@ -104,7 +117,7 @@ Próximo passo: <ação> (<ACT-n>) | Pendências de autorização: <lista>
 
 ## 7. Decisão de gate e recomendação de lançamento
 
-Use o bloco de [gates.md](gates.md#12-registro-de-decisão-de-gate). A recomendação de lançamento sempre lista riscos residuais ≥ Médio, exceções vigentes e itens `NOT_TESTED`/`BLOCKED` relevantes. Com achado Crítico aberto, ou Alto sem exceção em `P2`/`P3`, a recomendação é **não lançar**.
+Use o bloco de [gates.md](gates.md#12-registro-de-decisão-de-gate). A recomendação de lançamento sempre lista riscos residuais ≥ Médio, exceções vigentes e itens `NOT_TESTED`/`BLOCKED` relevantes. Com achado Crítico aberto, Alto sem exceção vigente (em qualquer perfil) ou hipótese Crítico/Alto não verificada, a recomendação é **não lançar**.
 
 ## 8. Relatório final
 
@@ -161,11 +174,17 @@ Exemplo: "Não vou executar varredura ativa em `fornecedor.example.com`: o ativo
 > **Agente:** Avaliação concluída (T05 anexo). Plano T06 com 6 itens. Para começar preciso da sua aprovação:
 > ```text
 > ⛔ PARADA PARA AUTORIZAÇÃO
-> Ação proposta: itens 1–3 do T06 (correção de BOLA em /v1/orders, rotação da chave de API exposta, bloqueio de acesso público ao bucket de relatórios)
-> Classe de ação: ACT-4 e ACT-5 agora; ACT-6 somente após T07 específico
-> Ambiente/alvos: repositório api-core (branch fix/authz), HML
-> Impacto possível: integrações que usam a chave antiga deixam de funcionar após a rotação (reversível com nova chave)
-> Salvaguardas: testes de regressão, RB-001 para o bucket, janela a definir para PRD
-> Preciso de: aprovação do responsável técnico para os itens 1–3 em DEV/HML; itens 4–6 ficam para decisão posterior.
-> Enquanto isso: preparo T07/T08 dos itens 1–3 para produção.
+> Ação proposta: (a) item 1 do T06 — correção de BOLA em /v1/orders; (b) itens 2–3 — rotação da chave de API exposta e bloqueio do acesso público ao bucket de relatórios, ambos em PRODUÇÃO
+> Classe de ação: (a) ACT-4 e ACT-5 (branch fix/authz → HML); (b) ACT-6 com T07 expresso, dentro do prazo de contenção de Crítico (≤ 24 h, chave exposta)
+> Ambiente/alvos: (a) repositório api-core e HML; (b) conta de produção: chave de API do serviço de relatórios e bucket de relatórios
+> Impacto possível: integrações que usam a chave antiga deixam de funcionar após a rotação (reversível emitindo nova chave); clientes que acessam relatórios por link público perdem o acesso
+> Salvaguardas: testes de regressão; RB-001 (reabrir só a política anterior do bucket, nunca o acesso público irrestrito); janela imediata para (b)
+> Preciso de: (a) aprovação do responsável técnico; (b) T07 aprovado pelo responsável pelo sistema (≠ implementador); se houver sinal de uso indevido da chave, caminho emergencial com o comandante do incidente.
+> Enquanto isso: preparo o T07/T08 de (b) e sigo a análise passiva dos itens 4–6.
 > ```
+
+## 12. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-11 | Chief Security Architect | Versão inicial; lista canônica de gatilhos de parada; recomendação de lançamento alinhada ao algoritmo de gates; exemplo de parada em AH com classes por efeito e prazo de contenção (revisão REV-A) |

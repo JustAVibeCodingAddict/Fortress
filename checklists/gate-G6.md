@@ -18,7 +18,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | ID | Requisito | Nível | Perfis | Estado | Evidência | Observações |
 |---|---|---|---|---|---|---|
 | [PAM-003](../modules/M04-pam-sod-insider-risk.md#pam-003--cofre-pam-e-fim-de-credenciais-privilegiadas-compartilhadas-e-estáticas) | Cofre PAM e fim de credenciais privilegiadas compartilhadas e estáticas | OBRIG. | P1, P2, P3 |  |  |  |
-| [PAM-004](../modules/M04-pam-sod-insider-risk.md#pam-004--intermediação-e-gravação-de-sessões-privilegiadas) | Intermediação e gravação de sessões privilegiadas | OBRIG. | P2, P3 |  |  |  |
+| [PAM-004](../modules/M04-pam-sod-insider-risk.md#pam-004--intermediação-e-gravação-de-sessões-privilegiadas) | Intermediação e gravação de sessões privilegiadas | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-005](../modules/M04-pam-sod-insider-risk.md#pam-005--acesso-just-in-time-e-just-enough-sem-privilégio-permanente) | Acesso just-in-time e just-enough, sem privilégio permanente | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-006](../modules/M04-pam-sod-insider-risk.md#pam-006--contas-break-glass-seladas-monitoradas-e-testadas) | Contas break-glass seladas, monitoradas e testadas | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-007](../modules/M04-pam-sod-insider-risk.md#pam-007--administração-somente-a-partir-de-dispositivos-gerenciados-e-endurecidos-paw-em-p3) | Administração somente a partir de dispositivos gerenciados e endurecidos; PAW em P3 | OBRIG. | P2, P3 |  |  |  |
@@ -106,7 +106,8 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [NET-018](../modules/M10-redes-dns-tls-segmentacao.md#net-018--hardening-de-dispositivos-de-rede-e-plano-de-gestão-isolado) | *Hardening* de dispositivos de rede e plano de gestão isolado | OBRIG. | P1, P2, P3 |  |  |  |
 | [NET-019](../modules/M10-redes-dns-tls-segmentacao.md#net-019--redes-sem-fio-autenticação-forte-e-isolamento-de-convidados) | Redes sem fio: autenticação forte e isolamento de convidados | OBRIG. | P1, P2, P3 |  |  |  |
 | [NET-021](../modules/M10-redes-dns-tls-segmentacao.md#net-021--telemetria-de-rede-para-detecção) | Telemetria de rede para detecção | OBRIG. | P2, P3 |  |  |  |
-| [NET-C01](../modules/M10-redes-dns-tls-segmentacao.md#net-c01--hsts-e-preload-de-hsts) | HSTS e *preload* de HSTS | COND. | P1, P2, P3 |  |  |  |
+| [NET-022](../modules/M10-redes-dns-tls-segmentacao.md#net-022--hsts-em-endpoints-web-servidos-por-https) | HSTS em endpoints web servidos por HTTPS | OBRIG. | P1, P2, P3 |  |  |  |
+| [NET-C01](../modules/M10-redes-dns-tls-segmentacao.md#net-c01--includesubdomains-e-preload-de-hsts) | `includeSubDomains` e *preload* de HSTS | COND. | P1, P2, P3 |  |  |  |
 | [NET-C02](../modules/M10-redes-dns-tls-segmentacao.md#net-c02--dnssec) | DNSSEC | COND. | P2, P3 |  |  |  |
 | [NET-C03](../modules/M10-redes-dns-tls-segmentacao.md#net-c03--mta-sts-e-tls-rpt) | MTA-STS e TLS-RPT | COND. | P2, P3 |  |  |  |
 | [NET-C04](../modules/M10-redes-dns-tls-segmentacao.md#net-c04--pki-privada-para-mtls-interno) | PKI privada para mTLS interno | COND. | P2, P3 |  |  |  |
@@ -167,6 +168,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [SCM-015](../modules/M13-cadeia-suprimentos-dependencias.md#scm-015--assinatura-de-artefatos-e-verificação-antes-do-deploy) | Assinatura de artefatos e verificação antes do deploy | OBRIG. | P2, P3 |  |  |  |
 | [SCM-016](../modules/M13-cadeia-suprimentos-dependencias.md#scm-016--imagens-base-confiáveis-mínimas-e-fixadas-por-digest) | Imagens base confiáveis, mínimas e fixadas por digest | OBRIG. | P1, P2, P3 |  |  |  |
 | [SCM-018](../modules/M13-cadeia-suprimentos-dependencias.md#scm-018--resposta-a-componente-ou-pacote-comprometido) | Resposta a componente ou pacote comprometido | OBRIG. | P1, P2, P3 |  |  |  |
+| [SCM-019](../modules/M13-cadeia-suprimentos-dependencias.md#scm-019--publicação-segura-em-registries-públicos-contas-tokens-e-proveniência) | Publicação segura em registries públicos (contas, tokens e proveniência) | OBRIG. | P2, P3 |  |  |  |
 | [SCM-C03](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c03--builds-reproduzíveis) | Builds reproduzíveis | COND. | P3 |  |  |  |
 | [SCM-C05](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c05--conformidade-de-licenças-oss) | Conformidade de licenças OSS | COND. | P2, P3 |  |  |  |
 | [SCM-C07](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c07--requisitos-de-fabricante-sob-o-eu-cyber-resilience-act) | Requisitos de fabricante sob o EU Cyber Resilience Act | COND. | P2, P3 |  |  |  |

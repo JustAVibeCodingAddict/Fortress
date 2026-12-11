@@ -14,7 +14,7 @@
 
 1. Redija sumário sem promessas absolutas ("seguro", "sem vulnerabilidades"); diga o que foi visto e o que não foi.
 2. Nunca `PASS` sem evidência na força exigida; `NOT_TESTED` e `BLOCKED` aparecem no relatório com motivo.
-3. Evidência redigida: nenhum segredo (use tipo, local e impressão curta) nem dado pessoal real.
+3. Evidência redigida: nenhum segredo (use tipo, local e, se necessário, ID do KMS ou HMAC com chave do engajamento — nunca *hash* simples de senha/PIN) nem dado pessoal real.
 4. Achado de confiança Baixa é hipótese, com severidade marcada "potencial".
 5. Cada achado traz a classe de ação necessária para corrigi-lo; correção em produção segue [T07](T07-aprovacao-mudanca.md).
 6. Exceção não muda estado: `FAIL` sob exceção continua `FAIL` com `EXC-`.

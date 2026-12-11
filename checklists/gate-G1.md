@@ -59,11 +59,11 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [IAM-007](../modules/M03-identidade-autenticacao-autorizacao.md#iam-007--recuperação-de-conta-segura) | Recuperação de conta segura | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-008](../modules/M03-identidade-autenticacao-autorizacao.md#iam-008--oidcoauth-20-seguro-conforme-rfc-9700) | OIDC/OAuth 2.0 seguro conforme RFC 9700 | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-013](../modules/M03-identidade-autenticacao-autorizacao.md#iam-013--modelo-central-de-autorização-com-negação-por-padrão) | Modelo central de autorização com negação por padrão | OBRIG. | P1, P2, P3 |  |  |  |
-| [IAM-014](../modules/M03-identidade-autenticacao-autorizacao.md#iam-014--contexto-de-tenant-derivado-da-identidade-autenticada) | Contexto de tenant derivado da identidade autenticada | OBRIG. | P2, P3 |  |  |  |
+| [IAM-014](../modules/M03-identidade-autenticacao-autorizacao.md#iam-014--contexto-de-tenant-derivado-da-identidade-autenticada) | Contexto de tenant derivado da identidade autenticada | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-015](../modules/M03-identidade-autenticacao-autorizacao.md#iam-015--ciclo-de-vida-joinermoverleaver-integrado-à-fonte-de-verdade) | Ciclo de vida joiner/mover/leaver integrado à fonte de verdade | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-016](../modules/M03-identidade-autenticacao-autorizacao.md#iam-016--revisão-periódica-de-acessos) | Revisão periódica de acessos | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-017](../modules/M03-identidade-autenticacao-autorizacao.md#iam-017--identidades-não-humanas-inventário-dono-escopo-e-rotação) | Identidades não humanas: inventário, dono, escopo e rotação | OBRIG. | P1, P2, P3 |  |  |  |
-| [IAM-020](../modules/M03-identidade-autenticacao-autorizacao.md#iam-020--plano-de-emergência-break-glass-antes-de-impor-mfa-e-mudanças-no-idp) | Plano de emergência (break-glass) antes de impor MFA e mudanças no IdP | OBRIG. | P1, P2, P3 |  |  |  |
+| [IAM-020](../modules/M03-identidade-autenticacao-autorizacao.md#iam-020--pré-condição-de-emergência-antes-de-impor-mfa-e-mudanças-no-idp) | Pré-condição de emergência antes de impor MFA e mudanças no IdP | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-C01](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c01--tokens-vinculados-ao-remetente-dpop-ou-mtls) | Tokens vinculados ao remetente (DPoP ou mTLS) | COND. | P3 |  |  |  |
 | [IAM-C03](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c03--acesso-condicional-e-confiança-de-dispositivo) | Acesso condicional e confiança de dispositivo | COND. | P2, P3 |  |  |  |
 | [IAM-C05](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c05--padrão-bff-para-spas-e-clientes-públicos) | Padrão BFF para SPAs e clientes públicos | COND. | P2, P3 |  |  |  |
@@ -77,7 +77,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [PAM-001](../modules/M04-pam-sod-insider-risk.md#pam-001--inventário-de-contas-privilegiadas-humanas-e-não-humanas) | Inventário de contas privilegiadas humanas e não humanas | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-002](../modules/M04-pam-sod-insider-risk.md#pam-002--contas-administrativas-separadas-das-de-uso-diário) | Contas administrativas separadas das de uso diário | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-003](../modules/M04-pam-sod-insider-risk.md#pam-003--cofre-pam-e-fim-de-credenciais-privilegiadas-compartilhadas-e-estáticas) | Cofre PAM e fim de credenciais privilegiadas compartilhadas e estáticas | OBRIG. | P1, P2, P3 |  |  |  |
-| [PAM-004](../modules/M04-pam-sod-insider-risk.md#pam-004--intermediação-e-gravação-de-sessões-privilegiadas) | Intermediação e gravação de sessões privilegiadas | OBRIG. | P2, P3 |  |  |  |
+| [PAM-004](../modules/M04-pam-sod-insider-risk.md#pam-004--intermediação-e-gravação-de-sessões-privilegiadas) | Intermediação e gravação de sessões privilegiadas | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-005](../modules/M04-pam-sod-insider-risk.md#pam-005--acesso-just-in-time-e-just-enough-sem-privilégio-permanente) | Acesso just-in-time e just-enough, sem privilégio permanente | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-006](../modules/M04-pam-sod-insider-risk.md#pam-006--contas-break-glass-seladas-monitoradas-e-testadas) | Contas break-glass seladas, monitoradas e testadas | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-007](../modules/M04-pam-sod-insider-risk.md#pam-007--administração-somente-a-partir-de-dispositivos-gerenciados-e-endurecidos-paw-em-p3) | Administração somente a partir de dispositivos gerenciados e endurecidos; PAW em P3 | OBRIG. | P2, P3 |  |  |  |
@@ -89,7 +89,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [PAM-013](../modules/M04-pam-sod-insider-risk.md#pam-013--registro-e-alerta-de-atividade-privilegiada) | Registro e alerta de atividade privilegiada | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-014](../modules/M04-pam-sod-insider-risk.md#pam-014--acesso-de-desenvolvedores-à-produção) | Acesso de desenvolvedores à produção | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-015](../modules/M04-pam-sod-insider-risk.md#pam-015--rotação-e-governança-de-credenciais-de-nhis-privilegiadas) | Rotação e governança de credenciais de NHIs privilegiadas | OBRIG. | P1, P2, P3 |  |  |  |
-| [PAM-016](../modules/M04-pam-sod-insider-risk.md#pam-016--ferramentas-de-suporte-impersonação-e-acesso-administrativo-a-dados-de-clientes) | Ferramentas de suporte, impersonação e acesso administrativo a dados de clientes | OBRIG. | P2, P3 |  |  |  |
+| [PAM-016](../modules/M04-pam-sod-insider-risk.md#pam-016--ferramentas-de-suporte-impersonação-e-acesso-administrativo-a-dados-de-clientes) | Ferramentas de suporte, impersonação e acesso administrativo a dados de clientes | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-017](../modules/M04-pam-sod-insider-risk.md#pam-017--revogação-imediata-de-privilégios-no-desligamento-e-na-mudança-de-função) | Revogação imediata de privilégios no desligamento e na mudança de função | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-018](../modules/M04-pam-sod-insider-risk.md#pam-018--triagem-de-pessoal-para-funções-privilegiadas-conforme-a-lei) | Triagem de pessoal para funções privilegiadas, conforme a lei | OBRIG. | P2, P3 |  |  |  |
 | [PAM-019](../modules/M04-pam-sod-insider-risk.md#pam-019--governança-do-programa-de-insider-risk-com-validação-jurídica) | Governança do programa de insider risk com validação jurídica | OBRIG. | P2, P3 |  |  |  |
@@ -101,7 +101,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | ID | Requisito | Nível | Perfis | Estado | Evidência | Observações |
 |---|---|---|---|---|---|---|
 | [APP-001](../modules/M05-aplicacoes-logica-negocio.md#app-001--validação-de-entrada-no-servidor-por-allowlist-e-esquema) | Validação de entrada no servidor por allowlist e esquema | OBRIG. | P1, P2, P3 |  |  |  |
-| [APP-005](../modules/M05-aplicacoes-logica-negocio.md#app-005--política-csp-estrita-com-nonce-ou-hash-e-implantação-via-report-only) | Política CSP estrita com nonce ou hash e implantação via report-only | OBRIG. | P1, P2, P3 |  |  |  |
+| [APP-005](../modules/M05-aplicacoes-logica-negocio.md#app-005--política-csp-básica-em-p1-nonce-ou-hash-a-partir-de-p2-e-implantação-via-report-only) | Política CSP (básica em P1; nonce ou hash a partir de P2) e implantação via report-only | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-008](../modules/M05-aplicacoes-logica-negocio.md#app-008--ssrf-no-código-allowlist-de-destino-e-resolução-controlada) | SSRF no código: allowlist de destino e resolução controlada | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-011](../modules/M05-aplicacoes-logica-negocio.md#app-011--upload-de-arquivos-tipo-tamanho-e-armazenamento-fora-da-raiz-web) | Upload de arquivos: tipo, tamanho e armazenamento fora da raiz web | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-015](../modules/M05-aplicacoes-logica-negocio.md#app-015--fluxo-de-negócio-e-valores-calculados-impostos-no-servidor) | Fluxo de negócio e valores calculados impostos no servidor | OBRIG. | P1, P2, P3 |  |  |  |
@@ -264,7 +264,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [PRV-002](../modules/M16-privacidade-protecao-dados.md#prv-002--bases-legais-e-finalidade-por-operação-de-tratamento) | Bases legais e finalidade por operação de tratamento | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-003](../modules/M16-privacidade-protecao-dados.md#prv-003--necessidade-e-minimização-de-dados) | Necessidade e minimização de dados | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-005](../modules/M16-privacidade-protecao-dados.md#prv-005--registro-das-operações-de-tratamento-ropa) | Registro das operações de tratamento (RoPA) | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-006](../modules/M16-privacidade-protecao-dados.md#prv-006--ripddpia-gatilhos-e-conteúdo-mínimo) | RIPD/DPIA: gatilhos e conteúdo mínimo | OBRIG. | P2, P3 |  |  |  |
+| [PRV-006](../modules/M16-privacidade-protecao-dados.md#prv-006--ripddpia-gatilhos-e-conteúdo-mínimo) | RIPD/DPIA: gatilhos e conteúdo mínimo | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-007](../modules/M16-privacidade-protecao-dados.md#prv-007--processo-de-atendimento-a-direitos-dos-titulares) | Processo de atendimento a direitos dos titulares | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-009](../modules/M16-privacidade-protecao-dados.md#prv-009--consentimento-granular-informado-e-revogável) | Consentimento granular, informado e revogável | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-011](../modules/M16-privacidade-protecao-dados.md#prv-011--retenção-e-eliminação-de-dados-pessoais) | Retenção e eliminação de dados pessoais | OBRIG. | P1, P2, P3 |  |  |  |
@@ -276,7 +276,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [PRV-018](../modules/M16-privacidade-protecao-dados.md#prv-018--dados-pessoais-sensíveis-e-categorias-especiais) | Dados pessoais sensíveis e categorias especiais | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-019](../modules/M16-privacidade-protecao-dados.md#prv-019--privacidade-em-logs-telemetria-e-analytics) | Privacidade em logs, telemetria e analytics | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-020](../modules/M16-privacidade-protecao-dados.md#prv-020--dados-pessoais-em-ambientes-de-teste-e-desenvolvimento) | Dados pessoais em ambientes de teste e desenvolvimento | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-021](../modules/M16-privacidade-protecao-dados.md#prv-021--privacidade-em-ia-base-legal-minimização-e-uso-de-dados-para-treinamento) | Privacidade em IA: base legal, minimização e uso de dados para treinamento | OBRIG. | P2, P3 |  |  |  |
+| [PRV-021](../modules/M16-privacidade-protecao-dados.md#prv-021--privacidade-em-ia-base-legal-minimização-e-uso-de-dados-para-treinamento) | Privacidade em IA: base legal, minimização e uso de dados para treinamento | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-C01](../modules/M16-privacidade-protecao-dados.md#prv-c01--linddun-aprofundado-para-sistemas-de-alto-risco) | LINDDUN aprofundado para sistemas de alto risco | COND. | P2, P3 |  |  |  |
 | [PRV-C05](../modules/M16-privacidade-protecao-dados.md#prv-c05--avaliação-de-transferência-com-medidas-suplementares) | Avaliação de transferência com medidas suplementares | COND. | P2, P3 |  |  |  |
 
@@ -315,7 +315,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [AIS-008](../modules/M18-ia-llm-agentes.md#ais-008--delegação-entre-agentes-sem-escalonamento-confused-deputy) | Delegação entre agentes sem escalonamento (*confused deputy*) | OBRIG. | P2, P3 |  |  |  |
 | [AIS-009](../modules/M18-ia-llm-agentes.md#ais-009--sandbox-para-execução-de-código-e-ferramentas-arriscadas) | Sandbox para execução de código e ferramentas arriscadas | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-011](../modules/M18-ia-llm-agentes.md#ais-011--dados-sensíveis-em-prompts-logs-e-provedores) | Dados sensíveis em prompts, logs e provedores | OBRIG. | P1, P2, P3 |  |  |  |
-| [AIS-012](../modules/M18-ia-llm-agentes.md#ais-012--sem-treinamento-ou-ajuste-com-dados-de-clientes-sem-base-legal) | Sem treinamento ou ajuste com dados de clientes sem base legal | OBRIG. | P2, P3 |  |  |  |
+| [AIS-012](../modules/M18-ia-llm-agentes.md#ais-012--sem-treinamento-ou-ajuste-com-dados-de-clientes-sem-base-legal) | Sem treinamento ou ajuste com dados de clientes sem base legal | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-013](../modules/M18-ia-llm-agentes.md#ais-013--rag-com-autorização-por-documento-aplicada-na-recuperação) | RAG com autorização por documento aplicada na recuperação | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-014](../modules/M18-ia-llm-agentes.md#ais-014--isolamento-multi-tenant-e-integridade-de-índices-memórias-e-dados-de-ajuste) | Isolamento multi-tenant e integridade de índices, memórias e dados de ajuste | OBRIG. | P2, P3 |  |  |  |
 | [AIS-015](../modules/M18-ia-llm-agentes.md#ais-015--cadeia-de-suprimentos-de-modelos-proveniência-formato-seguro-e-versões-fixadas) | Cadeia de suprimentos de modelos: proveniência, formato seguro e versões fixadas | OBRIG. | P1, P2, P3 |  |  |  |

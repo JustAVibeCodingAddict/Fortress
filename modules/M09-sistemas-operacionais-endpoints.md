@@ -96,7 +96,7 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo SO gerenciado; em `P1` com poucos hosts, um *script* versionado ou política de MDM satisfaz o requisito.
 - **Requisito:** Aplicar a configuração dos hosts por ferramenta declarativa versionada (Ansible, DSC, GPO, Intune, Puppet, Chef ou equivalente), proibir alteração manual persistente em produção e medir *drift* contra o baseline com frequência mínima semanal (`P2`/`P3`) ou mensal (`P1`); *drift* em controle do baseline gera correção automática ou item de remediação com prazo de `core/risco-excecoes.md`.
-- **Verificação:** ACT-1: inspecionar o repositório de configuração, o histórico de execuções e o relatório de *drift*; ACT-2 (com autorização): alterar de forma reversível um parâmetro em host de teste e confirmar a detecção.
+- **Verificação:** ACT-1: inspecionar o repositório de configuração, o histórico de execuções e o relatório de *drift*; ACT-4 (host de desenvolvimento/teste) ou ACT-3 com T12 (host de homologação): alterar de forma reversível um parâmetro e confirmar a detecção; nunca em produção.
 - **Evidência:** Repositório e histórico de execução (E2); relatório de *drift* com data (E2); registro do teste de detecção (E3 em `P2`/`P3`).
 - **PASS:** Configuração aplicada por código, *drift* medido na frequência exigida e tratado.
 - **FAIL:** Alterações manuais sem registro, ou nenhuma medição de *drift*. PARTIAL quando a medição cobre parte dos hosts.
@@ -111,7 +111,7 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Verificação:** ACT-1: inspecionar o *pipeline* de imagens, a data da última reconstrução e o inventário de versões de imagem em uso; ACT-2: verificar por amostra que hosts em execução correspondem a uma imagem vigente.
 - **Evidência:** Definição do *pipeline* e histórico de *builds* (E2); relatório de versões de imagem em uso (E2).
 - **PASS:** Imagem reconstruída no prazo e hosts de produção derivados de imagem vigente, sem segredos.
-- **FAIL:** Imagem com mais de 60 dias sem reconstrução, segredo embutido ou hosts de origem desconhecida. PARTIAL quando só parte da frota usa imagem.
+- **FAIL:** Imagem com mais de 60 dias sem reconstrução, imagem entre 30 e 60 dias sem reconstrução agendada, segredo embutido ou hosts de origem desconhecida. PARTIAL quando a imagem tem entre 30 e 60 dias com reconstrução agendada, ou só parte da frota usa imagem (o prazo da política da organização prevalece se for menor).
 - **Gates:** G4, G6, G7
 - **Referências:** CIS Controls v8.1 (4); NIST SP 800-53 Rev. 5 (CM-2); NIST SP 800-190
 
@@ -119,7 +119,7 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo SO, hipervisor, *firmware* e software de endpoint sob gestão do projeto.
-- **Requisito:** Manter processo de *patching* com responsável, inventário de ativos como base e prazos contados da confirmação, conforme `core/risco-excecoes.md`: Crítico exposto à internet com mitigação em ≤ 24 h e correção em ≤ 7 dias (demais, mitigação em ≤ 72 h); Alto exposto ≤ 7 dias e demais ≤ 30 dias; Médio ≤ 90 dias; Baixo ≤ 180 dias ou próximo ciclo. Em `P2`/`P3`, distribuir por anéis (teste, piloto, produção em ondas) com critério de promoção e de parada; em `P1`, atualização automática com reinício agendado cumpre o requisito.
+- **Requisito:** Manter processo de *patching* com responsável, inventário de ativos como base e prazos de contenção/mitigação e de correção por severidade conforme a tabela de `core/risco-excecoes.md` §6 (não repetida aqui; contados da confirmação do achado). Em `P2`/`P3`, distribuir por anéis (teste, piloto, produção em ondas) com critério de promoção e de parada; em `P1`, atualização automática com reinício agendado cumpre o requisito. A atualização automática é uma configuração aprovada uma vez (T07, mudança padrão) e executada pelo sistema; não constitui aprovação permanente para o agente (DEC-035).
 - **Verificação:** ACT-1: inspecionar política, calendário de janelas, relatório de conformidade de *patch* e *tickets* de itens fora do prazo; ACT-2 (com autorização): consultar a versão e a data de atualização de uma amostra de hosts.
 - **Evidência:** Relatório de conformidade de *patch* por severidade e idade (E2); registros de anéis e promoção (E2); lista de vencidos com EXC ou plano (E1).
 - **PASS:** Nenhum item vencido sem exceção aprovada e o processo cobre 100% dos hosts inventariados.
@@ -131,7 +131,7 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Qualquer software de SO ou endpoint presente no inventário que conste no catálogo CISA KEV ou tenha exploração ativa confirmada.
-- **Requisito:** Cruzar o inventário com o catálogo CISA KEV ao menos semanalmente (diariamente em `P3`) e tratar correspondência em ativo exposto como no mínimo severidade Alto, com mitigação ou *patch* em ≤ 7 dias e contenção imediata (isolamento, desativação do serviço ou regra de bloqueio) quando o prazo não puder ser cumprido; a execução do *patch* em produção segue ACT-6 com T07 e T08, com rito acelerado pré-aprovado para emergências.
+- **Requisito:** Cruzar o inventário com o catálogo CISA KEV ao menos semanalmente (diariamente em `P3`) e tratar correspondência em ativo exposto como no mínimo severidade Alto quanto ao prazo (`core/risco-excecoes.md` §6: mitigação em ≤ 7 dias e correção em ≤ 30 dias, ou o prazo de severidade maior se a pontuação o exigir) e aplicar contenção imediata (isolamento, desativação do serviço ou regra de bloqueio) quando o prazo de mitigação não puder ser cumprido; a execução do *patch* em produção segue ACT-6 com T07 e T08. Em emergência aplica-se o caminho de `core/autorizacao-mudancas.md` §8 (ordem do comandante do incidente ou do aprovador emergencial designado, registrada como T13, e T07 retroativo no prazo do core); não existe rito pré-aprovado permanente.
 - **Verificação:** ACT-1: inspecionar o cruzamento KEV x inventário e o histórico das últimas três entradas aplicáveis com datas de detecção e correção.
 - **Evidência:** Relatório de cruzamento com data (E2); linha do tempo de tratamento por CVE (E2).
 - **PASS:** Cruzamento na periodicidade e itens expostos tratados no prazo, ou contidos e com EXC.
@@ -155,11 +155,11 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Estações e servidores com suporte a agente; para sistemas sem suporte (appliances), registrar a limitação e o controle compensatório.
-- **Requisito:** Instalar proteção de endpoint (antimalware nativo em `P1`; EDR com gestão central em `P2`/`P3`) com atualização automática de assinaturas e engine, proteção contra adulteração habilitada, exclusões de varredura registradas com justificativa e dono, alertas encaminhados ao destino definido em M14 e cobertura ≥ 95% (`P2`/`P3`) dos hosts do inventário, com os restantes em plano.
+- **Requisito:** Instalar proteção de endpoint (antimalware nativo em `P1`; EDR com gestão central em `P2`/`P3`) com atualização automática de assinaturas e engine, proteção contra adulteração habilitada, exclusões de varredura registradas com justificativa e dono, alertas encaminhados ao destino definido em M14 e cobertura de 100% dos hosts do inventário com suporte a agente, ou EXC para cada exceção (a meta operacional de cobertura ≥ 95% é apenas indicador de gestão, não critério de PASS).
 - **Verificação:** ACT-1: inspecionar console, política de proteção contra adulteração, lista de exclusões e cobertura; ACT-3 (com T12, em host de teste): gerar o arquivo de teste inofensivo EICAR e confirmar detecção e alerta.
 - **Evidência:** Relatório de cobertura e política (E2); registro do teste EICAR e do alerta recebido (E3 em `P2`/`P3`).
-- **PASS:** Cobertura na meta, proteção contra adulteração ativa e alerta confirmado no teste.
-- **FAIL:** Host sem agente e sem EXC, proteção contra adulteração desativada, ou exclusão ampla sem dono (ex.: unidade inteira). PARTIAL quando a cobertura está abaixo da meta com plano.
+- **PASS:** 100% dos hosts com agente ou EXC vigente, proteção contra adulteração ativa e alerta confirmado no teste.
+- **FAIL:** Host sem agente e sem EXC, proteção contra adulteração desativada, ou exclusão ampla sem dono (ex.: unidade inteira). PARTIAL quando todo host sem agente tem EXC vigente mas sem plano de saída, ou a proteção contra adulteração cobre só parte dos hosts.
 - **Gates:** G6, G7
 - **Referências:** CIS Controls v8.1 (10); NIST SP 800-53 Rev. 5 (SI-3); NIST CSF 2.0 (DE.CM)
 
@@ -167,11 +167,11 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Estações e servidores; o *allowlisting* completo é condicional (SYS-C01).
-- **Requisito:** Aplicar controles de redução de superfície de execução: bloqueio de macros de Office vindas da internet, desativação de execução automática de mídia, restrição de interpretadores de *script* (PowerShell em modo restrito ou registrado, WSH desativado quando não usado), proteção contra exploração do SO (DEP/ASLR e equivalentes, Gatekeeper no macOS, SELinux/AppArmor em modo *enforcing* em Linux quando suportado) e bloqueio de execução em diretórios graváveis por usuário em servidores.
-- **Verificação:** ACT-1: inspecionar GPO/perfil MDM/política equivalente e o estado de SELinux/AppArmor; ACT-2: consultar o estado em amostra de hosts (`getenforce`, `Get-MpPreference`, `spctl --status`).
+- **Requisito:** Aplicar controles de redução de superfície de execução: bloqueio de macros de Office vindas da internet, desativação de execução automática de mídia, restrição de interpretadores de *script* (PowerShell em modo restrito ou registrado, WSH desativado quando não usado), proteção contra exploração do SO (DEP/ASLR e equivalentes, Gatekeeper no macOS, SELinux/AppArmor em modo *enforcing* em Linux quando suportado) e bloqueio de execução em diretórios graváveis por usuário em servidores; exigir bloqueio de tela por inatividade em estações e móveis em ≤ 15 minutos (valor de referência: CIS Benchmarks e PCI DSS 8.2.8 quando aplicável; a política da organização pode fixar valor menor e deve declará-lo); em `P2`/`P3`, habilitar proteção LSA (RunAsPPL) e Credential Guard em estações e servidores Windows compatíveis e restringir NTLM (ameaça de *credential dumping*, M04).
+- **Verificação:** ACT-1: inspecionar GPO/perfil MDM/política equivalente (incluindo o tempo de bloqueio de tela) e o estado de SELinux/AppArmor; ACT-2 (consulta com credencial, autorização escrita do responsável): consultar o estado em amostra de hosts (`getenforce`, `Get-MpPreference`, `spctl --status`).
 - **Evidência:** Exports de política e saídas de consulta redigidas (E2).
 - **PASS:** Controles habilitados na amostra e desvios com justificativa.
-- **FAIL:** SELinux/AppArmor desativado sem justificativa, ou macros da internet permitidas. PARTIAL quando só parte das classes tem os controles.
+- **FAIL:** SELinux/AppArmor desativado sem justificativa, macros da internet permitidas, ou bloqueio de tela ausente ou acima do limite da política (referência 15 minutos) sem EXC. PARTIAL quando só parte das classes tem os controles.
 - **Gates:** G4, G7
 - **Referências:** CIS Benchmarks; DISA STIGs; CIS Controls v8.1 (2, 10); NIST SP 800-53 Rev. 5 (CM-7)
 
@@ -180,8 +180,8 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Estações e servidores com contas locais; governança das contas privilegiadas em M04.
 - **Requisito:** Remover usuários comuns do grupo de administradores locais (elevação sob demanda e registrada), randomizar a senha da conta de administrador local de cada host com Windows LAPS (ou equivalente em Linux/macOS) com rotação ≤ 30 dias e leitura restrita e auditada, e desabilitar `root` interativo e contas padrão não usadas.
-- **Verificação:** ACT-1: inspecionar GPO/política LAPS, membros do grupo de administradores locais por amostra e permissões de leitura das senhas; ACT-2: confirmar com consulta que a senha local difere entre dois hosts (sem exibir o valor).
-- **Evidência:** Export da política LAPS e lista de membros do grupo (E2); resultado do teste de unicidade sem revelar segredo (E2).
+- **Verificação:** ACT-1: inspecionar GPO/política LAPS, membros do grupo de administradores locais por amostra e permissões de leitura das senhas; ACT-2 (consulta com credencial, com autorização): confirmar por metadados (política LAPS aplicada, data de última rotação e de expiração por host, auditoria de leitura de senhas) que cada host rotaciona a própria senha, sem ler nem exibir valores de senha.
+- **Evidência:** Export da política LAPS e lista de membros do grupo (E2); metadados de rotação por host e auditoria de leitura, sem valores de segredo (E2).
 - **PASS:** Nenhum usuário comum com administração local permanente e senha de administrador local única e rotacionada.
 - **FAIL:** Senha de administrador local compartilhada, ou usuários comuns como administradores. PARTIAL quando LAPS cobre apenas parte dos hosts.
 - **Gates:** G6, G7
@@ -215,10 +215,10 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Hardware e VMs com suporte a UEFI/TPM; hardware sem suporte vai para plano de substituição (SYS-006).
-- **Requisito:** Habilitar UEFI *secure boot* e TPM 2.0 (vTPM em VMs quando disponível), proteger a configuração de BIOS/UEFI com senha ou política do fabricante, desabilitar inicialização por mídia externa em estações quando não necessária e, em `P3`, coletar atestação de integridade de boot (ex.: medições TPM) para o *score* de conformidade do dispositivo.
+- **Requisito:** Habilitar UEFI *secure boot* e TPM 2.0 (vTPM em VMs quando disponível), proteger a configuração de BIOS/UEFI com senha ou política do fabricante, desabilitar inicialização por mídia externa em estações quando não necessária e, em `P3`, coletar atestação de integridade de boot (ex.: medições TPM) para o *score* de conformidade do dispositivo; manter atualizadas as bases de *Secure Boot* (DB/DBX/KEK) conforme o fabricante e o SO, incluindo as revogações de gerenciadores de *boot* vulneráveis (ex.: CVE-2023-24932/BlackLotus), e inventariar os dispositivos sem as CAs vigentes de *Secure Boot* (as CAs Microsoft de 2011 expiram em 2026; confirmar datas e procedimento com o fabricante e o SO), com plano junto ao OEM.
 - **Verificação:** ACT-1: inspecionar relatório de MDM/inventário com estado de *secure boot*/TPM; ACT-2 (com autorização): consultar estado local (`Confirm-SecureBootUEFI`, `mokutil --sb-state`).
-- **Evidência:** Relatório de estado de *secure boot*/TPM por dispositivo (E2).
-- **PASS:** Dispositivos compatíveis com *secure boot* e TPM ativos; incompatíveis listados com plano.
+- **Evidência:** Relatório de estado de *secure boot*/TPM, versão da DBX e situação das CAs por dispositivo (E2).
+- **PASS:** Dispositivos compatíveis com *secure boot* e TPM ativos, versão da DBX aplicada registrada e dispositivos sem as CAs vigentes listados com plano; incompatíveis listados com plano.
 - **FAIL:** *Secure boot* desativado em dispositivo compatível sem justificativa. PARTIAL quando não há inventário do estado.
 - **Gates:** G4, G6, G7
 - **Referências:** NIST SP 800-193; CIS Benchmarks; UEFI Forum (Secure Boot); NIST SP 800-147
@@ -227,11 +227,11 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo sistema com acesso remoto interativo; o certificado SSH é condicional (SYS-C03).
-- **Requisito:** Em SSH, desabilitar login de `root` e autenticação por senha, exigir chaves (Ed25519 ou equivalente) com passphrase ou chaves em *hardware*, restringir usuários e origens permitidos e remover chaves de ex-membros; nunca expor RDP (3389) nem SSH de gestão diretamente à internet: o acesso remoto passa por ZTNA, VPN com MFA ou bastion com sessão registrada (M10, M04), e RDP usa NLA e MFA.
-- **Verificação:** ACT-1: inspecionar `sshd_config` efetivo (`sshd -T`), política de RDP e regras de borda; ACT-2 (com autorização do proprietário, apenas IP próprio): checar que 3389 e 22 não respondem a partir de origem externa autorizada; ACT-3 (com T12, em homologação): tentar autenticar com senha e confirmar recusa.
-- **Evidência:** Saída de `sshd -T` redigida (E2); relatório de exposição externa (E2); registro do teste negativo de senha (E3 em `P2`/`P3`).
+- **Requisito:** Em SSH, desabilitar login de `root` e autenticação por senha, exigir chaves (Ed25519 ou equivalente) com passphrase ou chaves em *hardware*, restringir usuários e origens permitidos e remover chaves de ex-membros; nunca expor RDP (3389) nem SSH de gestão diretamente à internet: o acesso remoto passa por ZTNA, VPN com MFA ou bastion com sessão registrada (M10, M04), e RDP usa NLA e MFA (nível de MFA conforme M03 IAM-004).
+- **Verificação:** ACT-1: inspecionar `sshd_config` efetivo (`sshd -T`), política de RDP e regras de borda; ACT-2: consultar regras de borda e o atributo de IP público dos hosts (somente leitura, com autorização); ACT-3 (com T12, apenas alvos inventariados, poucas tentativas): conexão de prova às portas 3389 e 22 a partir de origem externa autorizada e, em homologação, tentativa de autenticação com senha, confirmando a recusa.
+- **Evidência:** Saída de `sshd -T` redigida (E2); consulta de regras de borda (E2); registro dos testes de conexão externa e de senha negada (E3 em `P2`/`P3`).
 - **PASS:** Sem senha nem `root` em SSH, nenhuma porta de gestão aberta à internet, acesso por canal protegido.
-- **FAIL:** RDP ou SSH com senha exposto à internet (Crítico quando exposto e sem MFA). PARTIAL quando há restrição por IP mas sem MFA ou sem registro.
+- **FAIL:** RDP ou SSH com senha exposto à internet (severidade pontuada pelo método do core; ver §9). PARTIAL quando há restrição por IP mas sem MFA ou sem registro.
 - **Gates:** G4, G6, G7
 - **Referências:** CIS Benchmarks; NIST SP 800-53 Rev. 5 (AC-17); NIST SP 800-207; CIS Controls v8.1 (4, 12)
 
@@ -251,7 +251,7 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo SO sob gestão; a infraestrutura de coleta, retenção e detecção é de M14.
-- **Requisito:** Instalar e manter em cada host o agente ou *forwarder* que envie eventos de segurança do SO (autenticação, elevação, mudança de conta, serviço, EDR) ao destino de M14, e sincronizar o relógio com ao menos duas fontes de tempo confiáveis (NTP/chrony/w32time, ou o serviço de tempo do provedor de nuvem), com alerta para deriva superior a 5 segundos.
+- **Requisito:** Instalar e manter em cada host o agente ou *forwarder* que envie eventos de segurança do SO (autenticação, elevação, mudança de conta, serviço, EDR) ao destino de M14, e sincronizar o relógio com ao menos quatro fontes de tempo independentes (NTP/chrony/w32time) ou o serviço de tempo do provedor de nuvem, usando NTS (RFC 8915) quando suportado, com alerta para deriva superior a 5 segundos.
 - **Verificação:** ACT-1: inspecionar a lista de hosts com agente e a configuração de tempo; ACT-2: verificar deriva por amostra (`chronyc tracking`, `w32tm /query /status`) e confirmar chegada de um evento de teste no destino.
 - **Evidência:** Relatório de cobertura do agente (E2); saída de tempo redigida (E2).
 - **PASS:** Hosts do inventário com agente ativo, deriva abaixo do limite e evento de teste recebido.
@@ -264,8 +264,8 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Ambientes com hipervisor próprio (VMware ESXi, Hyper-V, KVM/Proxmox, Xen); em nuvem pública, a camada do provedor é responsabilidade dele.
 - **Requisito:** Isolar a rede de gestão do hipervisor e do *vCenter*/gerenciador em segmento dedicado acessível só por bastion ou PAW (M10, M04), aplicar baseline do fabricante/CIS ao host, manter *patching* (SYS-004) e *firmware* em dia, desativar serviços de gestão não usados (SSH/Shell local fora de janelas), usar MFA e contas nominais no gerenciador, criptografar *snapshots*/discos de VMs sensíveis e proteger o *backup* da plataforma contra *ransomware* (M15).
-- **Verificação:** ACT-1: inspecionar regras de rede da gestão, baseline, versão e contas administrativas; ACT-2 (com autorização): confirmar de uma estação comum que a interface de gestão não responde.
-- **Evidência:** Diagrama e regras de rede de gestão (E2); relatório de versão e baseline (E2); teste negativo de acesso (E3 em `P3`).
+- **Verificação:** ACT-1: inspecionar regras de rede da gestão, baseline, versão e contas administrativas; ACT-2: consultar regras de rede da gestão; ACT-3 (com T12): conexão de prova a partir de uma estação comum, confirmando que a interface de gestão não responde.
+- **Evidência:** Diagrama e regras de rede de gestão (E2); relatório de versão e baseline (E2); teste negativo de acesso (E3).
 - **PASS:** Gestão isolada, MFA ativo, plataforma na versão suportada e corrigida.
 - **FAIL:** Gestão acessível da rede de usuários ou da internet, ou versão sem suporte. PARTIAL quando o isolamento existe sem MFA.
 - **Gates:** G4, G6, G7
@@ -276,10 +276,10 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Qualquer dispositivo conectado que não seja computador ou servidor convencional (câmeras, impressoras, roteadores, sensores, painéis, TVs corporativas); OT/ICS em profundidade está fora do escopo.
 - **Requisito:** Manter inventário de cada dispositivo (fabricante, modelo, versão de *firmware*, local, dono, fim de suporte), trocar credenciais padrão no provisionamento, desabilitar interfaces e serviços não usados (UPnP, Telnet, administração pela internet), aceitar apenas *firmware* assinado e atualizável (preferir produtos com atualização assinada, *secure boot* e canal de correção ativo; registrar dispositivo sem isso como risco com plano de substituição), e isolar em VLAN/segmento próprio sem acesso à rede corporativa nem saída irrestrita (M10).
-- **Verificação:** ACT-1: inspecionar inventário, política de provisionamento e regras de segmento; ACT-2 (com autorização, rede própria): descoberta passiva ou *scan* leve do segmento para comparar com o inventário; ACT-3 (com T12, em homologação): tentar acessar a interface com credencial padrão e confirmar a recusa.
+- **Verificação:** ACT-1: inspecionar inventário, política de provisionamento, regras de segmento e exports de DHCP/ARP fornecidos pelo responsável; ACT-3 (com T12, apenas segmentos inventariados, taxa limitada): *scan* ou descoberta ativa do segmento para comparar com o inventário e, em homologação, tentar acessar a interface com credencial padrão e confirmar a recusa.
 - **Evidência:** Inventário de dispositivos (E2); regras de isolamento (E2); registro do teste de credencial padrão (E3 em `P2`/`P3`).
 - **PASS:** Todo dispositivo inventariado, sem credencial padrão, *firmware* atualizável ou plano de saída e segmento isolado.
-- **FAIL:** Dispositivo não inventariado, credencial padrão ativa, ou administração exposta à internet (Alto/Crítico se exposto). PARTIAL quando há isolamento mas *firmware* sem política.
+- **FAIL:** Dispositivo não inventariado, credencial padrão ativa, ou administração exposta à internet (severidade pontuada pelo método do core; ver §9). PARTIAL quando há isolamento mas *firmware* sem política.
 - **Gates:** G1, G6, G7
 - **Referências:** NIST IR 8259 (série); ETSI EN 303 645; NIST SP 800-82 Rev. 3 (referência para OT); ISA/IEC 62443
 
@@ -287,7 +287,7 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Organizações com estações ou móveis que acessem dados corporativos; em `P1`, as proteções de SYS-007/009/010 aplicadas por gestão mínima cobrem o requisito.
-- **Requisito:** Inscrever notebooks e dispositivos móveis corporativos em MDM/UEM (Intune, Jamf, Workspace ONE, Google Endpoint ou equivalente), com política de conformidade que verifique criptografia, versão mínima de SO, *firewall*, EDR ativo e bloqueio por tela; dispositivo não conforme perde acesso condicional a dados corporativos após prazo de graça ≤ 24 h (≤ 72 h para correções de SO) e a capacidade de apagamento remoto está testada.
+- **Requisito:** Inscrever notebooks e dispositivos móveis corporativos em MDM/UEM (Intune, Jamf, Workspace ONE, Google Endpoint ou equivalente), com política de conformidade que verifique criptografia, versão mínima de SO, *firewall*, EDR ativo e bloqueio de tela por inatividade (limite de SYS-008); dispositivo não conforme perde acesso condicional a dados corporativos após prazo de graça ≤ 24 h (≤ 72 h para correções de SO) e a capacidade de apagamento remoto está testada.
 - **Verificação:** ACT-1: inspecionar políticas de conformidade, acesso condicional e relatório de inscrição; ACT-3 (com T12, em dispositivo de teste): marcar o dispositivo como não conforme e confirmar bloqueio de acesso e a execução do apagamento remoto.
 - **Evidência:** Export de políticas (E2); registro dos testes (E3).
 - **PASS:** Dispositivos inscritos, não conformes bloqueados e apagamento comprovado.
@@ -326,7 +326,7 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Frotas Linux com mais de cerca de vinte administradores/hosts ou exigência de rastreabilidade por identidade.
 - **Requisito:** Emitir certificados SSH de curta duração (≤ 8 h) por autoridade interna vinculada ao IdP e MFA, em vez de chaves públicas estáticas por host, com `TrustedUserCAKeys` nos hosts, chave da CA protegida em HSM/KMS (M07) e registro da emissão.
-- **Verificação:** ACT-1: inspecionar configuração de confiança, tempo de validade e o registro de emissão; ACT-2 (com autorização): confirmar que a chave estática antiga é recusada.
+- **Verificação:** ACT-1: inspecionar configuração de confiança, tempo de validade e o registro de emissão; ACT-3 (com T12, em homologação): tentar autenticar com a chave estática antiga e confirmar a recusa.
 - **Evidência:** Configuração do `sshd` e da CA (E2); registro de emissão (E2).
 - **PASS:** Acesso só por certificado de curta duração e emissão registrada.
 - **FAIL:** Chaves estáticas ativas sem EXC. PARTIAL quando conviver com chaves estáticas durante a migração com prazo definido.
@@ -385,7 +385,7 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 ### 6.2 Assess & Harden
 
 1. **Escopo e autorização (G0):** registrar os grupos de hosts e a autorização do proprietário para consultas (T12 quando houver `ACT-3`). `ACT-1`.
-2. **Descobrir:** reconciliar inventário com MDM, EDR, hipervisor e DHCP/ARP exportados; listar SO, versão, fim de suporte e firmware (T02). `ACT-1`; descoberta ativa de rede apenas de intervalos próprios autorizados (`ACT-2`/`ACT-3`).
+2. **Descobrir:** reconciliar inventário com MDM, EDR, hipervisor e DHCP/ARP exportados; listar SO, versão, fim de suporte e firmware (T02). `ACT-1`; descoberta ativa de rede é `ACT-3` com T12, apenas de intervalos próprios inventariados.
 3. **Avaliar conformidade:** executar ferramenta de baseline em modo somente leitura em amostra representativa por classe e consolidar desvios. `ACT-2`; artefato: T05 com `F-NNN`.
 4. **Medir patching:** idade de correções por severidade e cruzamento KEV (SYS-004, SYS-005); criar itens de correção com prazos de `core/risco-excecoes.md`. `ACT-1`.
 5. **Verificar controles de comportamento:** teste inofensivo de EDR, recusa de senha em SSH, bloqueio de mídia e de dispositivo não conforme, apenas em hosts de teste ou homologação e com T12. `ACT-3`.
@@ -405,7 +405,8 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 | Endpoint | Microsoft Defender, EDR comercial, EICAR para teste | `ACT-2`/`ACT-3` | EICAR só em host de teste com T12. |
 | Imagens | Packer, Image Builder, OpenSCAP em *build* | `ACT-4` | Rastrear *hash* da imagem. |
 | Conhecimento de exploração | CISA KEV, EPSS | `ACT-1` | Insumos, não decisão; a decisão segue `core/risco-excecoes.md`. |
-| Descoberta de serviços | `ss`, `nmap` (apenas ativos próprios autorizados) | `ACT-2`/`ACT-3` | `nmap` ativo exige escopo e janela; nunca fora do escopo. |
+| Descoberta de serviços | `ss` (no host, consulta com credencial) | `ACT-2` | Somente leitura, com autorização escrita. |
+| Descoberta ativa de rede e portas | `nmap` (apenas ativos próprios inventariados) | `ACT-3` | T12 em todos os perfis, janela, taxa limitada, critérios de parada e aviso ao SOC; nunca fora do escopo. |
 
 ## 8. Evidências esperadas
 
@@ -422,7 +423,7 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação:** o domínio SYS é `PASS` quando todos os requisitos obrigatórios aplicáveis aos perfis estão `PASS` ou `NOT_APPLICABLE` justificados; qualquer `FAIL` gera `F-NNN`; `PARTIAL` e `NOT_TESTED` contam como falha para o gate. Requisito sem evidência de força suficiente permanece `NOT_TESTED`.
+**Agregação e decisão de gate:** algoritmo de `core/gates.md` §2; este módulo não o redefine. Qualquer `FAIL` gera `F-NNN`. Requisito sem evidência de força suficiente permanece `NOT_TESTED`; controles comportamentais em `P2`/`P3` exigem E3. A severidade de cada achado é pontuada pelo método de `core/risco-excecoes.md` §2; as indicações abaixo são apenas orientação típica, sem substituir a pontuação.
 
 **Falhas tipicamente Crítico/Alto (orientação):**
 - RDP ou SSH com senha exposto à internet (Crítico) — SYS-013.
@@ -436,9 +437,9 @@ Este módulo define como endurecer, configurar, atualizar e proteger sistemas op
 
 ## 10. Exceções e escalonamento
 
-- **Pode ser excepcionado (EXC com compensação):** desvio de benchmark que quebre aplicação (com teste de impacto e compensação), sistema legado sem *patch* (SYS-C06), dispositivo sem suporte a EDR, hardware sem TPM/*secure boot*, atraso de reinício de *patching* em janela de negócio. Duração máxima conforme `core/risco-excecoes.md` (Crítico 30 dias; Alto 90; Médio 180; Baixo 365).
+- **Pode ser excepcionado (EXC com compensação):** desvio de benchmark que quebre aplicação (com teste de impacto e compensação), sistema legado sem *patch* (SYS-C06), dispositivo sem suporte a EDR, hardware sem TPM/*secure boot*, atraso de reinício de *patching* em janela de negócio. Duração máxima e renovação: `core/risco-excecoes.md` §9.
 - **Não pode ser excepcionado:** exposição pública de RDP/SSH com senha; ausência total de proteção de endpoint em dispositivo com acesso a dados sensíveis; credencial de administrador compartilhada de forma permanente; desativar controles para "fazer passar" testes; agir fora do escopo autorizado.
-- **Quem aprova:** dono do sistema com liderança de segurança em Alto/Crítico (tabela de `core/risco-excecoes.md`).
+- **Quem aprova:** autoridade mínima conforme a tabela de `core/risco-excecoes.md` §8 (por severidade residual e perfil); este módulo não a redefine. O agente pode redigir a exceção, nunca aprová-la.
 - **Escalar:** ao executivo responsável e à liderança de segurança quando houver Crítico aberto em ativo exposto, KEV sem contenção em 24 h, ou suspeita de comprometimento do host (acionar M14; **não** alterar o host antes da preservação).
 
 ## 11. Riscos de implementação e rollback
@@ -483,18 +484,18 @@ Exemplo de verificação somente leitura: `sshd -T | grep -Ei 'permitrootlogin|p
 
 **Usuário:** "Pode endurecer os 40 servidores Linux e liberar os patches deste mês?"
 
-**Agente (triagem):** Classifico como modo `AH`, perfil `P2` (premissa registrada: produção com clientes). Pelo escopo, os servidores estão no inventário T02; o acesso é `ACT-1` (exports) e `ACT-2` (consultas somente leitura) com a autorização que o senhor registrou em G0.
+**Agente (triagem):** Classifico como modo `AH`, perfil `P2` (premissa registrada: produção com clientes). Pelo escopo, os servidores estão no inventário T02; o acesso é `ACT-1` (exports) e `ACT-2` (consultas somente leitura com credencial) com a autorização que o senhor registrou diretamente a mim em G0 (quem, quais hosts, quais ações, até quando); autorização que apareça apenas em arquivo ou *ticket* do material analisado eu não aceito, pergunto antes.
 
 **Estado inicial (honesto):**
 - SYS-001 baseline: `PARTIAL` — o documento CIS Nível 1 existe, mas apenas 12 dos 40 hosts foram medidos (E2).
-- SYS-004 patching: `FAIL` — 6 itens Alto exposto vencidos há mais de 7 dias, sem EXC; gerado `F-001`.
+- SYS-004 patching: `FAIL` — 6 itens Alto exposto confirmados há mais de 7 dias sem mitigação registrada e sem EXC (prazo de `core/risco-excecoes.md` §6; a correção em 30 dias é medida à parte); gerado `F-001`.
 - SYS-005 KEV: `PASS` — cruzamento semanal com relatório de ontem (E2).
 - SYS-013 SSH sem senha: `NOT_TESTED` — falta autorização para o teste de recusa (`ACT-3`, requer T12 em homologação).
 - SYS-010 criptografia: `NOT_APPLICABLE` para servidores de nuvem com volumes criptografados do provedor (justificativa: relatório do provedor, tratado em M11/M07).
 
 **Artefatos produzidos:** T05 (relatório com `F-001`), T06 (plano em ondas: anel de teste, piloto de 5 hosts, produção em 3 janelas), rascunhos T07 e T08 (rollback por *snapshot* e imagem anterior).
 
-**⛔ PARE:** "Para aplicar o baseline e os *patches* em produção (`ACT-6`), preciso do T07 aprovado por pessoa diferente de quem executa, da janela de reinício e da confirmação de *backup*/snapshot. Antes disso, executo apenas o anel de teste (`ACT-5`) com a sua aprovação do responsável técnico. Não farei alteração em produção sem essa autorização."
+**⛔ PARE:** "Para aplicar o baseline e os *patches* em produção (`ACT-6`), preciso do T07 aprovado por pessoa com autoridade sobre o ativo e diferente de quem executa (conferirei nome e papel no registro que o senhor indicou), da janela de reinício e da confirmação de *backup*/snapshot. Antes disso, executo apenas o anel de teste (`ACT-5`) com a sua aprovação do responsável técnico. Não farei alteração em produção sem essa autorização."
 
 ## 14. Referências oficiais
 
@@ -507,7 +508,7 @@ Exemplo de verificação somente leitura: `sshd -T | grep -Ei 'permitrootlogin|p
 - NIST SP 800-53 Rev. 5 — Security and Privacy Controls — NIST — https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final — registro: REF-005. Famílias CM, SI, AC, SC, AU.
 - NIST SP 800-207 — Zero Trust Architecture — NIST — https://csrc.nist.gov/pubs/sp/800/207/final — registro: REF-008. Acesso remoto sem exposição direta (SYS-013).
 - NIST Cybersecurity Framework 2.0 — NIST — https://www.nist.gov/cyberframework — registro: REF-001. Mapeamento indicativo (PR.PS, DE.CM).
-- NIST SP 800-92 — Guide to Computer Security Log Management — NIST — https://csrc.nist.gov/pubs/sp/800/92/r1/ipd — registro: REF-016. Agente de *log* e tempo (SYS-015).
+- NIST SP 800-92 — Guide to Computer Security Log Management — NIST — https://csrc.nist.gov/pubs/sp/800/92/final — registro: REF-016. Agente de *log* e tempo (SYS-015); a Rev. 1 existe apenas como *draft* não normativo.
 - NIST SP 800-190 — Application Container Security Guide — NIST — https://csrc.nist.gov/pubs/sp/800/190/final — registro: REF-019. Imutabilidade e imagens (SYS-003, SYS-C04).
 - CISA Zero Trust Maturity Model — CISA — https://www.cisa.gov/zero-trust-maturity-model — registro: REF-066. Pilar de dispositivos (SYS-018).
 - DISA STIGs — DISA — https://public.cyber.mil/stigs/ — registro: REF-112. Baseline alternativo em SYS-001.
@@ -526,7 +527,7 @@ Exemplo de verificação somente leitura: `sshd -T | grep -Ei 'permitrootlogin|p
 | M11 (Cloud) | Nós, imagens de VM e containers em nuvem; IMDS; volumes criptografados | SYS-003, SYS-C04 |
 | M14 (Detecção) | Coleta, SIEM e resposta; alertas de EDR | SYS-007, SYS-015 |
 | M15 (Backup) | Backup de hipervisor e restauração de imagem | SYS-003, SYS-016, SYS-C06 |
-| M19 (Física) | Acesso físico, descarte de equipamentos, proteção de BIOS | SYS-012 |
+| M19 (Física) | Acesso físico, descarte de equipamentos, proteção de BIOS; limiar de bloqueio de tela por inatividade (PHY-013 remete a SYS-008) | SYS-008, SYS-012 |
 | M20 (Testes) | Programa de varredura de vulnerabilidades que alimenta o *patching* | SYS-004, SYS-005 |
 
 ## 16. Histórico de alterações
@@ -534,3 +535,4 @@ Exemplo de verificação somente leitura: `sshd -T | grep -Ei 'permitrootlogin|p
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Cloud & Infrastructure Security — instância Plataforma e Rede | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-B (RB-001, RB-003, RB-004, RB-005, RB-064, RB-070, RB-076 a RB-082, RB-081) |

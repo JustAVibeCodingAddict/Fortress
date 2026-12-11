@@ -37,9 +37,9 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [IAM-011](../modules/M03-identidade-autenticacao-autorizacao.md#iam-011--sessões-geradas-e-controladas-no-servidor) | Sessões geradas e controladas no servidor | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-012](../modules/M03-identidade-autenticacao-autorizacao.md#iam-012--cookies-de-sessão-e-logout-com-invalidação-no-servidor) | Cookies de sessão e logout com invalidação no servidor | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-013](../modules/M03-identidade-autenticacao-autorizacao.md#iam-013--modelo-central-de-autorização-com-negação-por-padrão) | Modelo central de autorização com negação por padrão | OBRIG. | P1, P2, P3 |  |  |  |
-| [IAM-014](../modules/M03-identidade-autenticacao-autorizacao.md#iam-014--contexto-de-tenant-derivado-da-identidade-autenticada) | Contexto de tenant derivado da identidade autenticada | OBRIG. | P2, P3 |  |  |  |
+| [IAM-014](../modules/M03-identidade-autenticacao-autorizacao.md#iam-014--contexto-de-tenant-derivado-da-identidade-autenticada) | Contexto de tenant derivado da identidade autenticada | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-018](../modules/M03-identidade-autenticacao-autorizacao.md#iam-018--eventos-de-identidade-registrados) | Eventos de identidade registrados | OBRIG. | P1, P2, P3 |  |  |  |
-| [IAM-019](../modules/M03-identidade-autenticacao-autorizacao.md#iam-019--impersonação-login-como-restrita-e-auditada) | Impersonação ("login como") restrita e auditada | OBRIG. | P1, P2, P3 |  |  |  |
+| [IAM-019](../modules/M03-identidade-autenticacao-autorizacao.md#iam-019--impersonação-login-como-aspecto-de-identidade-e-sessão) | Impersonação ("login como"): aspecto de identidade e sessão | OBRIG. | P1, P2, P3 |  |  |  |
 | [IAM-C02](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c02--política-de-autorização-como-código-opa-cedar-ou-equivalente) | Política de autorização como código (OPA, Cedar ou equivalente) | COND. | P2, P3 |  |  |  |
 | [IAM-C05](../modules/M03-identidade-autenticacao-autorizacao.md#iam-c05--padrão-bff-para-spas-e-clientes-públicos) | Padrão BFF para SPAs e clientes públicos | COND. | P2, P3 |  |  |  |
 
@@ -51,7 +51,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [APP-002](../modules/M05-aplicacoes-logica-negocio.md#app-002--consultas-parametrizadas-e-prevenção-de-injeção-em-sql-nosql-e-ldap) | Consultas parametrizadas e prevenção de injeção em SQL, NoSQL e LDAP | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-003](../modules/M05-aplicacoes-logica-negocio.md#app-003--execução-de-comandos-de-so-e-templates-sem-injeção) | Execução de comandos de SO e templates sem injeção | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-004](../modules/M05-aplicacoes-logica-negocio.md#app-004--encoding-de-saída-por-contexto-e-auto-escaping) | Encoding de saída por contexto e auto-escaping | OBRIG. | P1, P2, P3 |  |  |  |
-| [APP-005](../modules/M05-aplicacoes-logica-negocio.md#app-005--política-csp-estrita-com-nonce-ou-hash-e-implantação-via-report-only) | Política CSP estrita com nonce ou hash e implantação via report-only | OBRIG. | P1, P2, P3 |  |  |  |
+| [APP-005](../modules/M05-aplicacoes-logica-negocio.md#app-005--política-csp-básica-em-p1-nonce-ou-hash-a-partir-de-p2-e-implantação-via-report-only) | Política CSP (básica em P1; nonce ou hash a partir de P2) e implantação via report-only | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-006](../modules/M05-aplicacoes-logica-negocio.md#app-006--cabeçalhos-http-de-segurança-essenciais) | Cabeçalhos HTTP de segurança essenciais | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-007](../modules/M05-aplicacoes-logica-negocio.md#app-007--proteção-contra-csrf-com-samesite-e-token) | Proteção contra CSRF com SameSite e token | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-008](../modules/M05-aplicacoes-logica-negocio.md#app-008--ssrf-no-código-allowlist-de-destino-e-resolução-controlada) | SSRF no código: allowlist de destino e resolução controlada | OBRIG. | P1, P2, P3 |  |  |  |
@@ -69,7 +69,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [APP-020](../modules/M05-aplicacoes-logica-negocio.md#app-020--clientes-móveis-alinhados-ao-owasp-masvs) | Clientes móveis alinhados ao OWASP MASVS | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-021](../modules/M05-aplicacoes-logica-negocio.md#app-021--clientes-desktop-atualização-assinada-ipc-e-electron-endurecido) | Clientes desktop: atualização assinada, IPC e Electron endurecido | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-022](../modules/M05-aplicacoes-logica-negocio.md#app-022--binding-seguro-de-objetos-e-redirecionamentos-validados) | Binding seguro de objetos e redirecionamentos validados | OBRIG. | P1, P2, P3 |  |  |  |
-| [APP-023](../modules/M05-aplicacoes-logica-negocio.md#app-023--revisão-de-código-e-sast-com-triagem-no-gate-g2) | Revisão de código e SAST com triagem no gate G2 | OBRIG. | P1, P2, P3 |  |  |  |
+| [APP-023](../modules/M05-aplicacoes-logica-negocio.md#app-023--regras-de-sast-específicas-da-aplicação-e-revisão-dos-caminhos-sensíveis) | Regras de SAST específicas da aplicação e revisão dos caminhos sensíveis | OBRIG. | P1, P2, P3 |  |  |  |
 | [APP-C01](../modules/M05-aplicacoes-logica-negocio.md#app-c01--trusted-types-contra-xss-baseado-em-dom) | Trusted Types contra XSS baseado em DOM | COND. | P2, P3 |  |  |  |
 | [APP-C02](../modules/M05-aplicacoes-logica-negocio.md#app-c02--coop-coep-e-isolamento-de-origem-cruzada) | COOP, COEP e isolamento de origem cruzada | COND. | P2, P3 |  |  |  |
 | [APP-C03](../modules/M05-aplicacoes-logica-negocio.md#app-c03--varredura-de-malware-e-desarme-de-conteúdo-em-uploads) | Varredura de malware e desarme de conteúdo em uploads | COND. | P2, P3 |  |  |  |

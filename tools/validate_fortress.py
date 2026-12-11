@@ -419,6 +419,12 @@ def validate_package(rep):
 
 
 # ---------------------------------------------------------------- geração
+def cross_refs(r):
+    """IDs de requisitos de OUTROS módulos citados nos campos do requisito."""
+    ids = {f"{c}-{n}" for v in r["fields"].values() for c, n in REQ_REF_RE.findall(v)}
+    return sorted(i for i in ids if not i.startswith(r["code"] + "-"))
+
+
 def cell(text, limit=None):
     t = (text or "").replace("|", "\\|").replace("\n", " ")
     return t if not limit or len(t) <= limit else t[: limit - 1] + "…"
@@ -433,7 +439,8 @@ def generate(reqs):
     # Matriz de rastreabilidade (Markdown)
     out = io.StringIO()
     out.write("# Matriz de rastreabilidade de requisitos\n\n" + gen_note + "\n")
-    out.write("Colunas: requisito → módulo → nível → perfis → gates → método de verificação → evidência → referências. "
+    out.write("Colunas: requisito → módulo → nível → perfis → gates → método de verificação → evidência → referências → "
+              "requisitos de outros módulos citados pelo requisito (rastreabilidade cruzada). "
               "Use junto com [mapeamento-normas.md](mapeamento-normas.md) e os checklists de gate em "
               "[../checklists/](../checklists/README.md).\n\n")
     out.write("## Resumo\n\n| Módulo | Obrigatórios | Condicionais | Total |\n|---|---|---|---|\n")
@@ -453,22 +460,24 @@ def generate(reqs):
         if not rs:
             continue
         out.write(f"\n## {mid} — {MODULES[mid][0]}\n\n")
-        out.write("| ID | Título | Nível | Perfis | Gates | Verificação | Evidência | Referências |\n"
-                  "|---|---|---|---|---|---|---|---|\n")
+        out.write("| ID | Título | Nível | Perfis | Gates | Verificação | Evidência | Referências | Cita |\n"
+                  "|---|---|---|---|---|---|---|---|---|\n")
         for r in rs:
             f = r["fields"]
             out.write(f"| [{r['id']}](../modules/{r['file']}#{r['anchor']}) | {cell(r['title'])} | "
                       f"{cell(f.get('Nível'))} | {', '.join(r['profiles'])} | {', '.join(r['gates'])} | "
-                      f"{cell(f.get('Verificação'))} | {cell(f.get('Evidência'))} | {cell(f.get('Referências'))} |\n")
+                      f"{cell(f.get('Verificação'))} | {cell(f.get('Evidência'))} | {cell(f.get('Referências'))} | "
+                      f"{', '.join(cross_refs(r))} |\n")
     write(os.path.join(ROOT, "matrices", "rastreabilidade.md"), out.getvalue())
     # CSV completo
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["ID", "Modulo", "Titulo", "Nivel", "Perfis", "Gates"] + FIELDS[2:8] + ["Referencias", "Arquivo"])
+    w.writerow(["ID", "Modulo", "Titulo", "Nivel", "Perfis", "Gates"] + FIELDS[2:8] + ["Referencias", "Cita", "Arquivo"])
     for r in reqs:
         f = r["fields"]
         w.writerow([r["id"], r["module"], r["title"], f.get("Nível"), " ".join(r["profiles"]), " ".join(r["gates"])]
-                   + [f.get(k, "") for k in FIELDS[2:8]] + [f.get("Referências", ""), f"modules/{r['file']}"])
+                   + [f.get(k, "") for k in FIELDS[2:8]] + [f.get("Referências", ""), " ".join(cross_refs(r)),
+                                                               f"modules/{r['file']}"])
     write(os.path.join(ROOT, "matrices", "rastreabilidade.csv"), buf.getvalue())
     # Checklists por gate
     for g in GATES:
@@ -556,6 +565,8 @@ def selftest():
     rep2 = Report()
     check_requirement(bad, "IAM", "sample", rep2)
     assert len(rep2.errors) == 3, rep2.errors  # gate inválido, sem ACT, seção errada
+    xr = dict(reqs[0], fields=dict(reqs[0]["fields"], Requisito="Ver DAT-011 e IAM-002; PAM-C01."))
+    assert cross_refs(xr) == ["DAT-011", "PAM-C01"], cross_refs(xr)
     assert OVERCLAIM_RE.search("sistema 100% seguro") and NEGATION_RE.search("não prometemos 100% seguro")
     print("selftest OK")
 

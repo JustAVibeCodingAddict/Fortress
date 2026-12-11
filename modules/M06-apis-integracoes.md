@@ -85,7 +85,7 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Aplica-se** quando o sistema expõe ou consome qualquer interface programática, inclusive APIs internas e *backends* de aplicativos móveis/SPA.
 - **`NOT_APPLICABLE`** apenas com justificativa factual, por exemplo: "o sistema é um *job* em lote sem *listener* de rede e sem consumo de APIs externas (verificado por inspeção do manifesto de implantação e do código de entrada)". "Só usuários internos usam" não é justificativa. Requisitos de GraphQL, gRPC, WebSocket e *webhooks* são `NOT_APPLICABLE` quando o protocolo não é usado (comprovado no inventário, API-001).
 - **Profundidade por perfil:**
-  - `P1`: inventário simples (planilha ou a própria especificação no repositório), autenticação e autorização por objeto em cada *handler*, validação de esquema, limites básicos, CORS restrito, erros genéricos. Controles fundamentais valem em `P1`.
+  - `P1`: inventário simples (planilha ou a própria especificação no repositório) com reconciliação rota×especificação a cada *release*, registrada (CI bloqueante a partir de `P2`), autenticação e autorização por objeto em cada *handler*, validação de esquema, limites básicos, CORS restrito, erros genéricos. Controles fundamentais valem em `P1`.
   - `P2`: acrescenta *gateway* ou camada equivalente, limites por identidade, DTOs de resposta verificados por teste, testes de autorização negativos (`E3`) no pipeline, *logs* de negação e proteção de fluxos sensíveis.
   - `P3`: acrescenta mTLS/identidade de *workload* entre serviços, *fuzzing* baseado em esquema por *release*, detecção de APIs sombra por tráfego, revisão independente de autorização e quotas por contrato de parceiro.
 - **Modos:** `SB` define o contrato e a autorização antes do código; `AH` descobre o inventário real (incluindo o que não está documentado) antes de corrigir.
@@ -96,11 +96,11 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo sistema que expõe ou consome APIs.
-- **Requisito:** Manter inventário de todas as APIs (nome, protocolo, ambiente, exposição pública/parceiro/interna, dono, classificação dos dados, versão, estado de ciclo de vida) e uma especificação versionada no repositório (OpenAPI, AsyncAPI ou `.proto`) para cada uma; a especificação é a fonte de verdade e o CI deve falhar quando a implementação divergir dela (rota ou método não declarados).
-- **Verificação:** ACT-1: comparar o inventário com a especificação, o roteamento do código e a configuração do *gateway*/*ingress*; executar *linter* de especificação (ex.: Spectral) e comparar rotas registradas no código com as declaradas. Inventário de ativos geral: T02.
+- **Requisito:** Manter inventário de todas as APIs (nome, protocolo, ambiente, exposição pública/parceiro/interna, dono, classificação dos dados, versão, estado de ciclo de vida) e uma especificação versionada no repositório (OpenAPI, AsyncAPI ou `.proto`) para cada uma; a especificação é a fonte de verdade; a partir de `P2`, o CI deve falhar quando a implementação divergir dela (rota ou método não declarados); em `P1`, reconciliar rota×especificação a cada *release* e registrar o resultado.
+- **Verificação:** ACT-1: comparar o inventário com a especificação, o roteamento do código e a configuração do *gateway*/*ingress*; comparar rotas registradas no código com as declaradas; ACT-2: executar *linter* de especificação (ex.: Spectral) pelo agente (ACT-1 se o relatório for fornecido); consulta somente leitura à configuração de *gateway* em execução, com credencial, também é ACT-2 com autorização escrita. Inventário de ativos geral: T02.
 - **Evidência:** Inventário (T02) e especificação no repositório (E1); relatório de *linter* e de divergência rota×especificação (E2).
-- **PASS:** Toda rota ativa em código e *gateway* consta na especificação e no inventário com dono e classificação; o CI bloqueia divergência.
-- **FAIL:** Existe rota ativa não declarada, API sem dono ou sem especificação. PARTIAL quando a especificação existe mas não é verificada no CI.
+- **PASS:** Toda rota ativa em código e *gateway* consta na especificação e no inventário com dono e classificação; em `P2`/`P3`, o CI bloqueia divergência; em `P1`, a reconciliação por *release* está registrada.
+- **FAIL:** Existe rota ativa não declarada, API sem dono ou sem especificação. PARTIAL quando a especificação existe mas não é verificada (no CI em `P2`/`P3`; por reconciliação registrada em `P1`).
 - **Gates:** G1, G2, G7
 - **Referências:** OWASP API Security Top 10 2023 (API9); OpenAPI Specification; OWASP ASVS 5.0 (API and Web Service)
 
@@ -144,10 +144,10 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Qualquer operação que receba identificador de objeto (caminho, corpo, *query*, cabeçalho ou argumento GraphQL/gRPC).
-- **Requisito:** Verificar, no servidor e em cada *handler* (inclusive leitura, listagem, exportação e operações em lote), que o sujeito autenticado tem direito sobre o objeto específico e que o `tenant_id` do objeto é igual ao do contexto autenticado, usando a verificação central definida em M03; negar com `404` (ou `403` por política) e registrar `authz.denied`; identificadores vêm do *token*/sessão sempre que possível e IDs imprevisíveis não substituem a verificação.
+- **Requisito:** Verificar, no servidor e em cada *handler* (inclusive leitura, listagem, exportação e operações em lote), que o sujeito autenticado tem direito sobre o objeto específico e que o `tenant_id` do objeto é igual ao do contexto autenticado, usando a verificação central definida em M03; o `tenant_id` do contexto vem da identidade autenticada conforme M03 IAM-014 (dono do requisito de tenant derivado da identidade; desenho do isolamento em M02 TMA-013; armazenamento em M08), e este requisito verifica a aplicação em cada *endpoint*, em todos os perfis; negar com `404` o acesso a objeto de outro *tenant*, para não revelar existência (DEC-037), e, dentro do próprio *tenant*, `403` quando faltar permissão (ou `404` por política), registrando `authz.denied` em ambos os casos; identificadores vêm do *token*/sessão sempre que possível e IDs imprevisíveis não substituem a verificação.
 - **Verificação:** ACT-1: revisar *handlers* e filtros de consulta por escopo de tenant/proprietário; ACT-3 (com T12, em homologação, com duas contas de teste de tenants distintos): acessar, alterar e excluir objetos do outro tenant em cada rota com identificador.
 - **Evidência:** Matriz rota×operação×teste cruzado com resultado (E3); trecho de código de verificação centralizada (E2).
-- **PASS:** Todas as tentativas cruzadas são negadas e registradas; toda rota com identificador consta na matriz.
+- **PASS:** Todas as tentativas cruzadas entre *tenants* retornam `404` e são registradas; toda rota com identificador consta na matriz.
 - **FAIL:** Qualquer acesso cruzado bem-sucedido (leitura, escrita ou exclusão). PARTIAL quando há verificação central mas rotas sem cobertura de teste.
 - **Gates:** G2, G5, G7
 - **Referências:** OWASP API Security Top 10 2023 (API1); OWASP ASVS 5.0 (Authorization); OWASP Cheat Sheet Series (Authorization, IDOR Prevention)
@@ -156,7 +156,7 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** APIs com mais de um papel, rotas administrativas ou métodos que alteram estado.
-- **Requisito:** Declarar na especificação o papel/escopo exigido por operação (método HTTP incluído) e aplicá-lo no servidor por política central, negando por padrão; rotas administrativas e de gestão ficam separadas (prefixo, *host* ou *gateway* distinto) e nunca dependem de ocultação de URL ou de controle no cliente; métodos não declarados retornam `405`.
+- **Requisito:** Declarar na especificação o papel/escopo exigido por operação (método HTTP incluído) e aplicá-lo no servidor por política central, negando por padrão; rotas administrativas e de gestão ficam separadas (prefixo, *host* ou *gateway* distinto) e nunca dependem de ocultação de URL ou de controle no cliente; métodos não declarados retornam `405` e cabeçalhos de *override* de método (`X-HTTP-Method-Override` e equivalentes) não declarados na especificação são rejeitados.
 - **Verificação:** ACT-1: comparar papéis exigidos na especificação com as políticas no código/*gateway*; ACT-3 (com T12, em homologação): com conta de menor privilégio, invocar cada operação privilegiada e variar o método HTTP.
 - **Evidência:** Matriz função×operação (E2); resultados de teste negativo por papel (E3).
 - **PASS:** Conta de menor privilégio é negada em todas as operações privilegiadas, em todos os métodos.
@@ -192,8 +192,8 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todas as APIs.
-- **Requisito:** Validar no servidor, antes da lógica de negócio, cada requisição contra o esquema da especificação (tipos, formatos, enumerações, comprimentos, intervalos, campos obrigatórios, `Content-Type` permitido), rejeitando com `400`/`415`/`422`; a validação independe do cliente e do *gateway* ser a única camada; a semântica de injeção e *encoding* é tratada em M05.
-- **Verificação:** ACT-1: confirmar o *middleware* de validação em todas as rotas; ACT-3 (com T12, em homologação): enviar tipos errados, campos ausentes, `Content-Type` inesperado e valores fora de faixa.
+- **Requisito:** Validar no servidor, antes da lógica de negócio, cada requisição contra o esquema da especificação (tipos, formatos, enumerações, comprimentos, intervalos, campos obrigatórios, `Content-Type` permitido), rejeitando com `400`/`415`/`422`, inclusive corpo JSON com chaves duplicadas (ambiguidade de *parser*); a validação independe do cliente e do *gateway* ser a única camada; a semântica de injeção e *encoding* é tratada em M05.
+- **Verificação:** ACT-1: confirmar o *middleware* de validação em todas as rotas; ACT-3 (com T12, em homologação): enviar tipos errados, campos ausentes, `Content-Type` inesperado, valores fora de faixa e JSON com chave duplicada.
 - **Evidência:** Configuração do validador ligada à especificação (E2); resultados de teste negativo (E3).
 - **PASS:** Entradas fora do esquema são recusadas com erro de cliente sem efeito colateral.
 - **FAIL:** Rota sem validação; entrada inválida processada ou causando erro `5xx`. PARTIAL quando só parte das rotas valida.
@@ -240,11 +240,11 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** APIs que sustentam fluxos com valor de negócio abusável (compra de estoque limitado, cadastro, cupons/promoções, reservas, transferências, envio de mensagens, recuperação de conta).
-- **Requisito:** Identificar no inventário (API-001) os fluxos sensíveis e aplicar a cada um ao menos dois controles compensatórios proporcionais ao abuso (limite por conta/dispositivo/fluxo, verificação adicional por risco, atrito para automação como desafio *anti-bot*, limites de valor/quantidade, detecção de sequência anômala, aprovação humana acima de limiar), sem prejudicar acessibilidade; a lógica de negócio em si é tratada em M05.
-- **Verificação:** ACT-1: revisar os casos de abuso (T03, `AB-`) e os controles por fluxo; ACT-3 (com T12, em homologação): repetir o fluxo em volume baixo acordado e confirmar que o limite/atrito de negócio é acionado.
+- **Requisito:** Os limites de negócio por fluxo sensível (por conta, organização e recurso, aprovação para alto valor) são do M05 APP-017 (dono); este requisito os referencia e acrescenta só o específico de API: identificar no inventário (API-001) os fluxos sensíveis expostos pela API, marcar cada um na especificação e aplicar quotas por cliente de API/consumidor, além dos controles de APP-017 e, quando o abuso for automatizado, atrito para automação (APP-C07) e detecção de sequência anômala por chave/*token*, sem prejudicar acessibilidade; a lógica de negócio em si é tratada em M05.
+- **Verificação:** ACT-1: revisar os casos de abuso (T03, `AB-`) e os controles por fluxo; ACT-3 (com T12, em homologação): repetir o fluxo em volume baixo acordado e confirmar que a quota por cliente e os limites de APP-017 são acionados.
 - **Evidência:** Lista de fluxos sensíveis e controles (E1/E2); registro do teste de limite de fluxo (E3).
-- **PASS:** Cada fluxo sensível listado tem controles ativos e o teste demonstra o bloqueio.
-- **FAIL:** Fluxo sensível sem controle de repetição/automação; limite apenas no cliente.
+- **PASS:** Cada fluxo sensível listado está marcado no inventário, tem quota por cliente de API e os limites de APP-017 ativos, e o teste demonstra o bloqueio (E3).
+- **FAIL:** Fluxo sensível fora do inventário, sem quota por cliente ou sem os limites de APP-017; limite apenas no cliente.
 - **Gates:** G1, G5, G7
 - **Referências:** OWASP API Security Top 10 2023 (API6); OWASP Automated Threats to Web Applications; OWASP ASVS 5.0 (Validation and Business Logic)
 
@@ -252,13 +252,13 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** APIs que aceitam URL, *host* ou identificador de recurso remoto fornecido pelo cliente (importação, pré-visualização de link, *callbacks*, *webhooks* de saída, imagens por URL).
-- **Requisito:** Resolver o destino no servidor e permitir apenas esquemas `https` (e portas esperadas) para *hosts* em allowlist ou, quando a allowlist for inviável, bloquear faixas privadas, *loopback*, *link-local* e endereços de metadados de nuvem, validando o IP após a resolução DNS e a cada redirecionamento (ou desativando redirecionamentos), com limites de tamanho e tempo e saída de rede restringida (*egress*, M10); o cliente HTTP não reutiliza a URL original após a validação. A análise de SSRF em código é de M05.
-- **Verificação:** ACT-1: revisar o código que faz a requisição e as regras de *egress*; ACT-3 (com T12, em homologação): fornecer destinos de teste internos fictícios e um *host* controlado de teste que redireciona para endereço interno, confirmando recusa.
+- **Requisito:** A política de SSRF em código (modos allowlist e URLs cadastradas por clientes, resolução e fixação do IP, redirecionamentos, limites) é do M05 APP-008 (dono, DEC-031); este requisito exige que cada função de API que aceite URL, *host* ou identificador remoto do cliente aplique o modo de APP-008 aplicável, com o específico de API: validar a URL no cadastro (campo `callback_url` ou equivalente) e de novo a cada entrega ou busca, rejeitar com erro de cliente padronizado (API-010) sem eco do destino, registrar `ssrf.blocked` (API-021) e restringir a saída de rede (*egress*, M10).
+- **Verificação:** ACT-1: confirmar que o código remete à validação de APP-008 no cadastro e a cada entrega, e revisar as regras de *egress*; ACT-3 (com T12, em homologação): cadastrar destinos de teste internos fictícios e um *host* controlado de teste que redireciona para endereço interno, confirmando recusa no cadastro e na entrega (testes de SSRF em código: APP-008).
 - **Evidência:** Código/configuração de validação e *egress* (E2); testes negativos de destino interno e redirecionamento (E3).
-- **PASS:** Destinos internos, esquemas não permitidos e redirecionamentos para endereços internos são recusados.
-- **FAIL:** A API busca URLs arbitrárias sem validação de IP resolvido; metadados de nuvem alcançáveis. PARTIAL quando valida só o texto da URL, sem checar IP resolvido.
+- **PASS:** O requisito APP-008 está `PASS` para o código da API e destinos internos, esquemas não permitidos e redirecionamentos para endereços internos são recusados no cadastro e na entrega.
+- **FAIL:** A API busca URLs arbitrárias sem validação de IP resolvido; metadados de nuvem alcançáveis; validação apenas no cadastro e não a cada entrega. PARTIAL quando valida só o texto da URL, sem checar IP resolvido.
 - **Gates:** G2, G5
-- **Referências:** OWASP API Security Top 10 2023 (API7); OWASP Cheat Sheet Series (Server-Side Request Forgery Prevention); CWE (Server-Side Request Forgery)
+- **Referências:** OWASP API Security Top 10 2023 (API7); OWASP Cheat Sheet Series (Server-Side Request Forgery Prevention); CWE (Server-Side Request Forgery); APP-008 (M05)
 
 #### API-015 — CORS restritivo e configuração segura do ponto de acesso
 - **Nível:** OBRIGATÓRIO
@@ -348,10 +348,10 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todas as APIs com alterações liberadas por pipeline.
-- **Requisito:** Executar a cada alteração de API: *lint* de segurança da especificação, teste de contrato que falha com rota/propriedade não declarada e testes automatizados de autorização (negativos entre tenants e papéis, API-005/006); em `P2`/`P3`, executar *fuzzing* baseado em esquema contra homologação antes de cada *release* e pelo menos semestralmente contra versões estáveis; testes ativos só com autorização (T12) e nunca contra produção, e achados entram no fluxo T05/T06. O programa geral de testes é de M20.
-- **Verificação:** ACT-1: inspecionar a configuração do pipeline e os resultados; ACT-3 (com T12, somente homologação): executar a ferramenta de *fuzzing* de esquema com limite de taxa e parada acordados.
+- **Requisito:** Executar a cada alteração de API: *lint* de segurança da especificação, teste de contrato que falha com rota/propriedade não declarada e testes automatizados de autorização (negativos entre tenants e papéis, API-005/006); em `P2`/`P3`, executar *fuzzing* baseado em esquema contra homologação antes de cada *release* e pelo menos semestralmente contra versões estáveis; testes ativos só com autorização (T12) e nunca contra produção, e achados entram no fluxo T05/T06. O bloqueio de *merge*/*release* e os limiares da integração dos testes no pipeline são do M12 DSO-016 (dono); o programa geral de testes é de M20.
+- **Verificação:** ACT-1: inspecionar a configuração do pipeline e os resultados (a verificação do bloqueio no pipeline é a de DSO-016); ACT-3 (com T12, somente homologação): executar a ferramenta de *fuzzing* de esquema com limite de taxa e parada acordados.
 - **Evidência:** Configuração do pipeline e relatórios de execução com data e versão (E2); relatório do *fuzzing* com escopo e parada (E3).
-- **PASS:** Os testes rodam e bloqueiam o *merge* ou o *release* em falha; achados abertos têm tratamento registrado.
+- **PASS:** Os testes rodam e, conforme DSO-016, bloqueiam o *merge* ou o *release* em falha; achados abertos têm tratamento registrado.
 - **FAIL:** Ausência de testes de autorização automatizados; *fuzzing* executado fora do escopo autorizado ou contra produção. PARTIAL quando há *lint* sem testes de autorização.
 - **Gates:** G2, G5, G7
 - **Referências:** OWASP API Security Top 10 2023; NIST SP 800-115; OWASP WSTG 4.2 (API Testing)
@@ -398,7 +398,7 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** CONDICIONAL
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** O sistema envia *webhooks* ou *callbacks* para URLs cadastradas por clientes.
-- **Requisito:** Validar a URL cadastrada e a cada envio conforme API-014 (esquema `https`, bloqueio de destinos internos, sem seguir redirecionamentos), assinar cada entrega com HMAC e *timestamp*, incluir ID de evento para idempotência, usar segredo por assinante com rotação e sobreposição, aplicar *timeouts*, *retries* limitados com *backoff* e desativar automaticamente assinaturas com falhas persistentes; não enviar dados além do necessário e permitir ao cliente verificar a entrega.
+- **Requisito:** Validar a URL cadastrada e a cada envio conforme API-014 e APP-008 modo 2 (esquema `https`, bloqueio de faixas internas após a resolução com IP fixado, *proxy* de saída, sem seguir redirecionamentos), assinar cada entrega com HMAC e *timestamp*, incluir ID de evento para idempotência, usar segredo por assinante com rotação e sobreposição, aplicar *timeouts*, *retries* limitados com *backoff* e desativar automaticamente assinaturas com falhas persistentes; não enviar dados além do necessário e permitir ao cliente verificar a entrega.
 - **Verificação:** ACT-1: revisar o emissor e o cadastro de assinaturas; ACT-3 (com T12, em homologação): cadastrar URL de destino interno fictício e verificar recusa; verificar cabeçalhos de assinatura de uma entrega de teste.
 - **Evidência:** Código/configuração do emissor (E2); testes de cadastro de destino interno e de assinatura (E3).
 - **PASS:** Destinos internos recusados; entregas assinadas com *timestamp* e ID; rotação documentada.
@@ -410,7 +410,7 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
 - **Aplicabilidade:** APIs públicas ou de parceiros com credenciais emitidas a consumidores externos.
-- **Requisito:** Emitir credenciais por consumidor e por aplicação com escopos mínimos, quotas e janelas contratadas, rotação e revogação imediata, expiração de chaves inativas e painel/relatório de uso por consumidor; registrar o aceite de termos de uso e o contato de segurança do consumidor; alertar uso fora do padrão contratado.
+- **Requisito:** Emitir credenciais por consumidor e por aplicação com escopos mínimos, quotas e janelas contratadas, rotação e revogação imediata, armazenamento no servidor apenas do *hash* da chave de API (com prefixo identificável, exibida ao consumidor uma única vez), expiração de chaves inativas e painel/relatório de uso por consumidor; registrar o aceite de termos de uso e o contato de segurança do consumidor; alertar uso fora do padrão contratado.
 - **Verificação:** ACT-1: revisar o processo de emissão/revogação, a lista de consumidores e o uso por consumidor; ACT-3 (com T12, em homologação): usar credencial revogada e confirmar recusa imediata.
 - **Evidência:** Lista de consumidores com escopo e quota (E2); teste de revogação (E3).
 - **PASS:** Credenciais têm dono, escopo e quota; revogada é recusada em até o prazo definido.
@@ -422,7 +422,7 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
 - **Aplicabilidade:** O sistema expõe ou consome canais de mensagens e eventos entre serviços ou com parceiros.
-- **Requisito:** Descrever canais e esquemas de mensagem em AsyncAPI (ou equivalente), autenticar produtores e consumidores com identidade própria e autorização por canal/tópico, validar mensagens contra o esquema ao consumir (mensagem é entrada não confiável), definir tamanho máximo, política de reentrega e fila de mensagens mortas, e não incluir dados sensíveis desnecessários. O *hardening* do *broker* é de M08.
+- **Requisito:** Descrever canais e esquemas de mensagem em AsyncAPI (ou equivalente), autenticar produtores e consumidores com identidade própria e autorização por canal/tópico, validar mensagens contra o esquema ao consumir (mensagem é entrada não confiável), definir tamanho máximo, política de reentrega e fila de mensagens mortas, e não incluir dados sensíveis desnecessários. O *hardening* do *broker*, mensagens envenenadas, DLQ e *replay* são de M08 DBS-012 (dono do tratamento no *broker*); este requisito cobre o contrato AsyncAPI, a autorização por canal e a validação de esquema no código consumidor, reaproveitando a mesma `EV-` quando a evidência for a mesma.
 - **Verificação:** ACT-1: revisar especificação AsyncAPI, ACLs de tópicos e validação no consumidor; ACT-3 (com T12, em homologação): publicar mensagem fora do esquema e produzir com credencial sem permissão.
 - **Evidência:** Especificação e ACLs (E2); resultados dos testes negativos (E3).
 - **PASS:** Mensagens inválidas vão para tratamento sem efeito e produtores sem permissão são recusados.
@@ -457,12 +457,12 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 
 | Categoria | Exemplos (sem endosso) | Classe de ação | Observações e limites |
 |---|---|---|---|
-| *Lint* de especificação | Spectral, 42Crunch (auditoria OpenAPI), Redocly CLI | `ACT-1` | Avalia o contrato, não o comportamento; regras de segurança precisam ser habilitadas explicitamente |
+| *Lint* de especificação | Spectral, 42Crunch (auditoria OpenAPI), Redocly CLI | `ACT-2` (`ACT-1` se o relatório for fornecido) | Avalia o contrato, não o comportamento; regras de segurança precisam ser habilitadas explicitamente |
 | *Fuzzing* baseado em esquema | Schemathesis, RESTler, Dredd | `ACT-3` com T12 | Pode criar/alterar dados e gerar carga; usar homologação, taxa limitada e dados de teste |
 | DAST/proxy de API | OWASP ZAP (importação OpenAPI), Burp Suite | `ACT-3` com T12 | Varredura ativa exige T12; não detecta bem BOLA/BFLA sem contas e papéis configurados |
 | Testes de autorização | Testes automatizados próprios (duas contas de tenants), plugins de proxy | `ACT-3` com T12 | Cobertura depende da matriz rota×operação; automação não substitui revisão do modelo |
-| Gateways e políticas | Kong, Apigee, AWS API Gateway, Azure API Management, Envoy/Istio | `ACT-1` (leitura de config); mudança `ACT-5`/`ACT-6` | Exportar configuração *read-only*; mudanças só com T07/T08 |
-| Descoberta de APIs | Análise de *logs* de acesso, inventário do *gateway*, DNS/CT de domínios próprios | `ACT-1`; `ACT-2` para ativos próprios | Só ativos do proprietário; tráfego criptografado pode ocultar rotas |
+| Gateways e políticas | Kong, Apigee, AWS API Gateway, Azure API Management, Envoy/Istio | `ACT-1` (export fornecido pelo responsável); `ACT-2` (consulta *read-only* pelo agente com credencial, autorização escrita); mudança `ACT-5`/`ACT-6` | Exportar configuração *read-only*; mudanças só com T07/T08 |
+| Descoberta de APIs | Análise de *logs* de acesso, inventário do *gateway*, DNS/CT de domínios próprios | `ACT-1` (logs exportados); `ACT-2` para consultas a ativos próprios; varredura ativa de portas/serviços é `ACT-3` com T12 | Só ativos do proprietário; tráfego criptografado pode ocultar rotas |
 | Validação de tokens | Bibliotecas JWT/JOSE mantidas, *jwt* de teste, testes de unidade | `ACT-1`/`ACT-3` | *Tokens* de teste e chaves fictícias; nunca usar *tokens* reais |
 | GraphQL/gRPC | Analisadores de custo/profundidade, `grpcurl` (somente homologação) | `ACT-3` com T12 | Introspecção e *reflection* são técnica de verificação; desligar em produção |
 | Teste de webhooks | Receptor de teste, *mock* de emissor, geradores de assinatura de teste | `ACT-3` com T12 | Segredos de teste distintos dos de produção |
@@ -484,7 +484,7 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação.** O domínio M06 é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` com a força de evidência exigida e as recomendações condicionais disparadas estão adotadas ou têm decisão registrada. `PARTIAL` ou `NOT_TESTED` em requisito obrigatório de `P1` impede `PASS` e trata-se como falha para fins de gate. Em `P2`/`P3`, requisitos de comportamento (API-003 a API-006, API-008, API-011, API-014, API-019, API-020) só alcançam `PASS` com `E3`. Em `G1`, bloqueiam: API-001 e API-004 em `FAIL`. Em `G2`/`G5`, bloqueiam: qualquer `FAIL` em API-003, API-005, API-006, API-007, API-008 e API-014.
+**Decisão de gate e agregação.** Algoritmo de [gates.md](../core/gates.md) §2 (`FAIL`/`PARTIAL` sem exceção levam a `REPROVADO`; qualquer obrigatório aplicável em `NOT_TESTED`/`BLOCKED` sem exceção leva a `BLOQUEADO`); este módulo não o redefine. O domínio M06 é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` com a força de evidência exigida e as recomendações condicionais disparadas estão adotadas ou têm decisão registrada. Em `P2`/`P3`, requisitos de comportamento (API-003 a API-006, API-008, API-011, API-014, API-019, API-020) só alcançam `PASS` com `E3`.
 
 **Falhas que tipicamente são Crítico/Alto (orientação, não substitui a pontuação de [risco-excecoes.md](../core/risco-excecoes.md)):**
 - Acesso cruzado entre tenants ou objetos (API-005) em dados sensíveis; operação privilegiada acessível por papel inferior (API-006).
@@ -500,7 +500,7 @@ Ausência de limites (API-011, API-012) e de inventário (API-001) costuma ser `
 
 - **Podem ser excepcionados (T10), com controles compensatórios e prazo:** limites de taxa mais altos para um parceiro específico (compensar com quota contratual e alerta); introspecção GraphQL em API pública documentada (compensar com limites de custo e autorização por campo); ausência temporária de mTLS interno (compensar com segmentação e *token* com `aud` restrito); *gateway* ausente em `P2` (compensar com validação e limites no próprio serviço).
 - **Não podem ser excepcionados:** validação de assinatura/`aud`/`iss` de *tokens* (API-003); autorização por objeto e tenant (API-005) em dados de terceiros ou sensíveis; rota não pública sem autenticação; testes ativos sem T12; atacar APIs de terceiros sem autorização do proprietário.
-- **Quem aprova:** responsável técnico da API para `P1`; responsável de segurança e dono do sistema para `P2`; comitê de risco/CISO para `P3` ou exceção em `Crítico`/`Alto`.
+- **Quem aprova:** autoridade mínima da tabela de [risco-excecoes.md](../core/risco-excecoes.md) §8 (por severidade residual e perfil); prazos e duração de exceções conforme as seções 6 e 9 do mesmo arquivo. Este módulo acrescenta: em `P2`/`P3`, parecer do responsável técnico da API, que não aprova a própria exceção.
 - **Escalar** imediatamente (ver M14 para o processo de incidente) quando houver indício de exploração em curso de BOLA, SSRF ou abuso de *webhook* em produção: ⛔ PARE a execução de testes e acionar o fluxo de incidente (T13).
 
 ## 11. Riscos de implementação e rollback
@@ -534,7 +534,8 @@ validar_jwt(token,
 **Faça — verificação de objeto e tenant em toda consulta (pseudocódigo):**
 ```
 obj = repo.buscar(id = id_da_rota, tenant_id = ctx.tenant_id)   # filtro no acesso a dados
-se obj é nulo ou não policy.permite(ctx.sujeito, "ler", obj): responder 404 + log authz.denied
+se obj é nulo (inclui objeto de outro tenant): responder 404 + log authz.denied
+se não policy.permite(ctx.sujeito, "ler", obj): responder 403 (mesmo tenant) + log authz.denied
 ```
 **Não faça:** `repo.buscar(id)` seguido de retorno direto, ou confiar em ID imprevisível (UUID) como controle.
 
@@ -559,13 +560,15 @@ UsuarioAtualizar:
 >
 > **Agente (`ACT-1`):** Vou começar pela análise passiva do repositório e da especificação, sem tocar a produção. Primeiro, confirme o escopo (G0): o repositório e os ambientes `dev` e `staging` são seus e posso analisá-los?
 >
-> **Usuário:** Sim, são nossos.
+> **Usuário:** Sim, são nossos. Sou Rafael Lima, responsável técnico pela API.
 >
-> **Agente:** Resultado parcial (`ACT-1`, `E2`): a especificação declara 42 rotas; o roteador do código registra 47. Cinco rotas não declaradas (`/internal/export`, `/v1/orders/debug` e três em `/v0/`) — **API-001: FAIL**, hipótese de API sombra/zumbi a confirmar com o tráfego. O validador de JWT usa `algorithms=["RS256","HS256"]` e não verifica `aud` — **API-003: FAIL** (`E2`); o teste comportamental ainda não foi feito, então a severidade segue como confiança `Média`. Em `GET /orders/{id}` o filtro de tenant está na consulta — indício positivo, mas **API-005: NOT_TESTED** (sem evidência `E3`; não infiro `PASS`). Não há limite de taxa na rota de exportação — **API-011: FAIL**; **API-012: PARTIAL** (paginação máxima existe, mas sem limite de corpo).
+> **Agente:** Registro a premissa de escopo (`ACT-1`, solicitante: Rafael Lima, responsável técnico; ativos: repositório, `dev` e `staging`), sem testes ativos nem acesso à produção.
+>
+> **Agente:** Resultado parcial (`ACT-1`, `E2`): a especificação declara 42 rotas; o roteador do código registra 47. Cinco rotas não declaradas (`/internal/export`, `/v1/orders/debug` e três em `/v0/`) — **API-001: FAIL**, hipótese de API sombra/zumbi a confirmar com o tráfego. O validador de JWT usa `algorithms=["RS256","HS256"]` e não verifica `aud` — **API-003: FAIL** (`E2`); o teste comportamental ainda não foi feito, então a severidade segue como confiança `Média`. Em `GET /orders/{id}` o filtro de tenant está na consulta — indício positivo, mas **API-005: NOT_TESTED** (sem evidência `E3`; não infiro `PASS`). Não há limite de taxa na rota de exportação — **API-011: FAIL**; **API-012: FAIL** (`E2`; paginação máxima existe, mas o corpo não tem limite, e "corpo sem limite" é `FAIL` pelo critério do requisito).
 >
 > Artefatos: rascunho de inventário (T02), achados `F-001` a `F-004` (T05) e plano de remediação (T06) com mudanças em modo observação primeiro.
 >
-> ⛔ **PARE.** Para validar BOLA/BFLA e `token` inválido preciso de testes ativos (`ACT-3`). Proponho executá-los somente em `staging`, com duas contas de teste de tenants distintos, taxa máxima de 5 req/s e sem *fuzzing* de carga. Isso exige um **T12 aprovado** (escopo, janela, contatos e critério de parada). Posso preparar o rascunho do T12 para sua aprovação? Não executarei nada ativo e não alterarei o *gateway* de produção sem T12/T07 aprovados.
+> ⛔ **PARE.** Para validar BOLA/BFLA e `token` inválido preciso de testes ativos (`ACT-3`). Proponho executá-los somente em `staging`, com duas contas de teste de tenants distintos, taxa máxima de 5 req/s e sem *fuzzing* de carga. Isso exige um **T12 aprovado** (escopo, janela, contatos e critério de parada). Posso preparar o rascunho do T12 para aprovação pelo responsável pelo ativo, que conferirei campo a campo (alvos e exclusões, ações, janela, taxa, contas, contatos, critério de parada)? Não executarei nada ativo e não alterarei o *gateway* de produção sem T12/T07 aprovados.
 
 ## 14. Referências oficiais
 
@@ -595,12 +598,12 @@ UsuarioAtualizar:
 |---|---|---|
 | M02 — Modelagem de ameaças e arquitetura | Fronteiras de confiança, fluxos de dados e casos de abuso que alimentam inventário e fluxos sensíveis | API-001, API-013, API-016 |
 | M03 — Identidade, autenticação e autorização | Emissão de *tokens*, OAuth/OIDC, modelo de autorização e identidades de máquina; M06 valida e aplica no servidor de recursos | API-003, API-004, API-005, API-006, API-017 |
-| M05 — Aplicações e lógica de negócio | Validação de entrada, injeções, SSRF em código, CSRF, cabeçalhos HTTP e tratamento de erros da aplicação | API-009, API-010, API-013, API-014 |
+| M05 — Aplicações e lógica de negócio | Validação de entrada, injeções, SSRF em código (APP-008, dono), limites de negócio (APP-017, dono), CSRF, cabeçalhos HTTP e tratamento de erros da aplicação | API-009, API-010, API-013, API-014 |
 | M07 — Dados, criptografia, chaves e segredos | Armazenamento e rotação de segredos de *webhook*, chaves de API e credenciais de terceiros | API-018, API-020, API-C04 |
 | M08 — Bancos, caches, filas e armazenamento | *Hardening* de *brokers* e filas para APIs assíncronas | API-C06 |
 | M10 — Redes, DNS, TLS e segmentação | TLS, WAF, DDoS, *egress* e segmentação que sustentam *gateway* e SSRF | API-014, API-015, API-016 |
 | M11 — Cloud, containers e Kubernetes | Identidade de *workload*, *ingress* e *service mesh* | API-016, API-017 |
-| M12 — DevSecOps, CI/CD | Integração dos testes de API e *linters* ao pipeline | API-001, API-022 |
+| M12 — DevSecOps, CI/CD | Dono do bloqueio de *merge*/*release* e da integração dos testes no pipeline (DSO-016) | API-001, API-022 |
 | M14 — *Logging*, detecção e resposta | Infraestrutura de *logs*, alertas e resposta a incidentes | API-021 |
 | M17 — Terceiros e fornecedores | Gestão contratual de fornecedores de APIs e aplicações conectadas | API-018, API-C05 |
 | M18 — IA/LLM e agentes | APIs consumidas por agentes e ferramentas (MCP) seguem os mesmos requisitos de autenticação e autorização | API-004, API-005, API-006 |
@@ -611,3 +614,4 @@ UsuarioAtualizar:
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente API & Identity Security — instância APIs (construção 2026-12-11) | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-B (RB-001, RB-004, RB-005, RB-006, RB-028, RB-055 a RB-059, RB-073) |

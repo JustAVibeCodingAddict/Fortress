@@ -137,7 +137,7 @@
 #### PRV-005 — Registro das operações de tratamento (RoPA)
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
-- **Aplicabilidade:** Todo controlador e operador que trate dado pessoal. Em `P1` e pequenos agentes, versão simplificada, sujeita à validação sobre dispensas legais.
+- **Aplicabilidade:** Todo controlador e operador que trate dado pessoal. Em `P1`, versão simplificada de profundidade. Dispensas legais para agentes de pequeno porte dependem da qualificação legal, validada pelo jurídico, e não do perfil `P1` (a confirmar com jurídico/encarregado).
 - **Requisito:** Manter registro das operações com no mínimo: finalidade, base legal, categorias de titulares e de dados (incluindo sensíveis e de menores), origem, sistemas e ativos (`A-` do T02), destinatários e operadores, transferências internacionais e mecanismo, prazo de retenção, medidas de segurança (referência a controles) e dono. Atualizar a cada mudança relevante e revisar no mínimo anualmente (semestralmente em `P3`). O registro das operações é exigido pela LGPD (art. 37) e pelo GDPR (art. 30, com hipóteses de dispensa que dependem do porte e do risco).
 - **Verificação:** ACT-1: ler o RoPA; amostrar três sistemas do inventário de ativos (M01) que tratam dados pessoais e verificar se constam; conferir campos obrigatórios e data de revisão.
 - **Evidência:** RoPA com versão, dono e data de revisão (E1); amostra de reconciliação com T02 (E1).
@@ -148,8 +148,8 @@
 
 #### PRV-006 — RIPD/DPIA: gatilhos e conteúdo mínimo
 - **Nível:** OBRIGATÓRIO
-- **Perfis:** P2, P3
-- **Aplicabilidade:** Operação com algum gatilho: dados sensíveis em escala, dados de crianças e adolescentes, decisão automatizada com efeito relevante, monitoramento sistemático, uso de tecnologia nova ou IA com dado pessoal, cruzamento de bases em larga escala, ou legítimo interesse de alto impacto. Em `P1`, aplicar se algum gatilho estiver presente.
+- **Perfis:** P1, P2, P3
+- **Aplicabilidade:** Operação com algum gatilho: dados sensíveis em escala, dados de crianças e adolescentes, decisão automatizada com efeito relevante, monitoramento sistemático, uso de tecnologia nova ou IA com dado pessoal, cruzamento de bases em larga escala, ou legítimo interesse de alto impacto. Em `P1`, aplicar se algum gatilho estiver presente (regra do maior rigor: gatilho presente leva a profundidade de `P3` neste requisito).
 - **Requisito:** Elaborar relatório de impacto (RIPD, LGPD art. 38; DPIA, GDPR art. 35) antes do início da operação com: descrição das operações e finalidades, necessidade e proporcionalidade, riscos aos titulares (impacto sobre direitos e liberdades, não só risco à organização), medidas e salvaguardas, parecer do encarregado/DPO e decisão registrada de prosseguir, mitigar ou abandonar. Reavaliar quando houver mudança relevante. A autoridade pode solicitar o RIPD (ANPD) e, no GDPR, certos casos exigem consulta prévia (art. 36). ⛔ PARE: a decisão de prosseguir com risco residual alto é humana (executivo, com parecer do encarregado/DPO).
 - **Verificação:** ACT-1: aplicar a lista de gatilhos ao RoPA; para cada operação com gatilho, localizar o RIPD/DPIA e conferir conteúdo mínimo, data anterior ao início da operação e parecer do encarregado.
 - **Evidência:** RIPD/DPIA aprovado com parecer (E1); mapeamento gatilhos-operações (E1).
@@ -258,7 +258,7 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo controlador de dados pessoais; operadores quanto à notificação ao controlador.
-- **Requisito:** Manter procedimento que, a partir da confirmação ou suspeita razoável de incidente que possa acarretar risco ou dano relevante a titulares, avalia a obrigação de comunicar e respeita os prazos legais aplicáveis: no Brasil, comunicação à ANPD e aos titulares conforme LGPD art. 48 e a Resolução CD/ANPD nº 15/2024 (3 dias úteis, conforme o registro desta construção, e complementação posterior prevista no regulamento); no GDPR, notificação à autoridade em até 72 horas após tomar conhecimento (art. 33) e comunicação aos titulares sem demora injustificada quando houver alto risco (art. 34). Definir critérios de avaliação de risco, modelo de comunicação, responsáveis, registro de todos os incidentes (inclusive os não comunicados) e a justificativa. Operadores devem avisar o controlador sem demora, conforme contrato. A resposta técnica é de M14. Prazos dependem de jurisdição: confirmar com o jurídico. ⛔ PARE: a decisão de comunicar ou não a autoridade e os titulares, e seu conteúdo, é humana (jurídico, encarregado, executivo).
+- **Requisito:** Manter procedimento que, a partir da confirmação ou suspeita razoável de incidente que possa acarretar risco ou dano relevante a titulares, avalia a obrigação de comunicar e respeita os prazos legais aplicáveis: no Brasil, comunicação à ANPD e aos titulares conforme LGPD art. 48 e a Resolução CD/ANPD nº 15/2024 (3 dias úteis, conforme o registro desta construção, e complementação posterior prevista no regulamento); no GDPR, notificação à autoridade em até 72 horas após tomar conhecimento (art. 33) e comunicação aos titulares sem demora injustificada quando houver alto risco (art. 34). Definir critérios de avaliação de risco, modelo de comunicação, responsáveis, registro de todos os incidentes (inclusive os não comunicados) e a justificativa, com guarda mínima conforme a Res. CD/ANPD 15/2024 (5 anos, a confirmar com jurídico/encarregado; eventual contagem em dobro para agentes de pequeno porte conforme Res. 2/2022, ponto pendente no registro REF-075). Operadores devem avisar o controlador sem demora, conforme contrato. A resposta técnica é de M14. Prazos dependem de jurisdição: confirmar com o jurídico. ⛔ PARE: a decisão de comunicar ou não a autoridade e os titulares, e seu conteúdo, é humana (jurídico, encarregado, executivo).
 - **Verificação:** ACT-1: ler o procedimento, o modelo e o registro de incidentes; conferir prazos citados contra a legislação aplicada, papéis e critérios; ACT-0: conduzir exercício de mesa com um cenário fictício e medir o tempo até a decisão de comunicação.
 - **Evidência:** Procedimento aprovado com prazos e responsáveis (E1); registro de exercício de mesa e de incidentes anteriores (E1).
 - **PASS:** Procedimento com prazos legais corretos para as jurisdições aplicáveis, critérios e responsáveis; exercício de mesa realizado no último ano.
@@ -282,21 +282,21 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas dirigidos a menores de 18 anos ou cujo público inclua crianças e adolescentes de forma previsível.
-- **Requisito:** Tratar dados de crianças e adolescentes no seu melhor interesse (LGPD art. 14), com consentimento específico e em destaque de ao menos um dos pais ou responsável legal quando exigido para crianças, esforços razoáveis de verificação, linguagem adequada à idade, coleta limitada ao necessário para a atividade, proibição de condicionar a participação em jogos ou aplicações ao fornecimento de dados além do necessário e **sem perfilamento comportamental publicitário** nesses públicos, salvo validação jurídica. Em operações UE, observar a idade para consentimento do art. 8 do GDPR (que varia por Estado-membro). RIPD obrigatório (PRV-006).
+- **Requisito:** Tratar dados de crianças e adolescentes no seu melhor interesse (LGPD art. 14), com consentimento específico e em destaque de ao menos um dos pais ou responsável legal quando exigido para crianças, esforços razoáveis de verificação, linguagem adequada à idade, coleta limitada ao necessário para a atividade, proibição de condicionar a participação em jogos ou aplicações ao fornecimento de dados além do necessário e **sem perfilamento comportamental publicitário** nesses públicos: prática tratada como vedada e de altíssimo risco (por exemplo, DSA art. 28(2) para plataformas online na UE; ECA Digital, Lei 15.211/2025, no Brasil — a confirmar com jurídico/encarregado). Somente parecer jurídico documentado, que demonstre a inaplicabilidade da vedação ao caso, altera esse estado; o agente não libera a prática. Em operações UE, observar a idade para consentimento do art. 8 do GDPR (que varia por Estado-membro). RIPD obrigatório (PRV-006).
 - **Verificação:** ACT-1: ler o RIPD, o fluxo de cadastro e o aviso dedicado; ACT-3 (com T12, em homologação): criar conta de teste de criança e confirmar que o fluxo exige consentimento do responsável e que rastreadores publicitários não carregam.
 - **Evidência:** RIPD e aviso dedicado (E1); resultado do teste do fluxo de consentimento parental e de rastreadores (E3).
 - **PASS:** Consentimento parental e minimização comprovados; ausência de rastreamento publicitário para menores.
-- **FAIL:** Coleta de menores sem consentimento do responsável quando exigido, ou rastreadores publicitários ativos. PARTIAL quando o consentimento existe, mas a verificação do responsável é frágil.
+- **FAIL:** Coleta de menores sem consentimento do responsável quando exigido, rastreadores publicitários ativos ou perfilamento publicitário de menores sem parecer jurídico documentado de inaplicabilidade. PARTIAL quando o consentimento existe, mas a verificação do responsável é frágil.
 - **Gates:** G1, G5, G7
-- **Referências:** LGPD art. 14; GDPR art. 8; ECA Digital e regulamentos aplicáveis (verificar legislação vigente com o jurídico)
+- **Referências:** LGPD art. 14; DSA (Regulamento (UE) 2022/2065) art. 28; GDPR art. 8; ECA Digital e regulamentos aplicáveis (verificar legislação vigente com o jurídico)
 
 #### PRV-018 — Dados pessoais sensíveis e categorias especiais
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Tratamento de dados de origem racial ou étnica, convicção religiosa, opinião política, filiação sindical, saúde, vida sexual, genéticos ou biométricos (LGPD art. 5, II; GDPR art. 9) ou equivalentes locais.
 - **Requisito:** Identificar e marcar dados sensíveis no RoPA e no inventário de dados, aplicar apenas as bases do art. 11 da LGPD ou do art. 9 do GDPR com justificativa aprovada, restringir acesso por necessidade, exigir criptografia e registro de acesso conforme M07 e M14, e realizar RIPD/DPIA (PRV-006). Impedir inferência de dados sensíveis em *analytics* e em IA sem base e avaliação. Para dados de saúde, biometria e financeiros, validar regimes setoriais (por exemplo, normas do setor de saúde ou financeiro) com o jurídico.
-- **Verificação:** ACT-1: filtrar o RoPA por sensíveis e verificar base do art. 11/9, RIPD e a lista de acessos por papel; ACT-2 (em ambiente autorizado, somente leitura): confirmar que o campo sensível não aparece em *logs* de aplicação de exemplo.
-- **Evidência:** RoPA com marcação de sensíveis (E1); RIPD (E1); lista de acessos (E2).
+- **Verificação:** ACT-1: filtrar o RoPA por sensíveis e verificar base do art. 11/9, RIPD e a lista de acessos por papel; ACT-2 (em ambiente autorizado, somente leitura): confirmar que o campo sensível não aparece em *logs* de aplicação de exemplo (conteúdo de *logs*: DET-003); em `P2`/`P3`, ACT-3 (com T12, conta de teste sem papel autorizado): teste negativo de que a leitura do dado sensível é negada e teste positivo com papel autorizado.
+- **Evidência:** RoPA com marcação de sensíveis (E1); RIPD (E1); lista de acessos (E2); em `P2`/`P3`, teste positivo e negativo de acesso (E3).
 - **PASS:** Sensíveis identificados, com base adequada, RIPD e acesso restrito comprovado.
 - **FAIL:** Dado sensível tratado com base inadequada ou sem restrição de acesso. PARTIAL quando o acesso é restrito mas o RIPD está pendente.
 - **Gates:** G1, G5, G7
@@ -306,11 +306,11 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas que geram *logs* de aplicação e infraestrutura, telemetria, *crash reports* ou *analytics* de produto.
-- **Requisito:** Proibir em *logs*, traços e telemetria o registro de dados pessoais além do necessário para segurança e operação (sem senhas, *tokens*, documentos completos, conteúdo de mensagens, dados de saúde ou financeiros); mascarar ou pseudonimizar identificadores; definir retenção própria para *logs* e *analytics* (PRV-011); aplicar controle de acesso aos *logs*; revisar integrações de *analytics* de terceiros (finalidade, contrato, transferência) e configurar anonimização de IP e consentimento quando a jurisdição exigir. A coleta de *logs* para segurança, quando fundamentada em base legal, é compatível com este requisito; os requisitos de conteúdo e proteção de *logs* estão em M14.
-- **Verificação:** ACT-1: ler a política de *logging* e as configurações de *analytics*; ACT-2 (em ambiente autorizado, somente leitura): amostrar 100 linhas de *log* e buscar padrões de dados pessoais proibidos (e-mail, CPF fictício de teste, *token*), registrando apenas contagens.
-- **Evidência:** Política de conteúdo de *logs* (E1); resultado da amostragem com contagens sem valores (E2).
-- **PASS:** Nenhum dado proibido na amostra; retenção definida; integrações de *analytics* registradas no RoPA.
-- **FAIL:** Dados pessoais proibidos presentes em *logs* ou telemetria; *analytics* de terceiros não registrado. PARTIAL quando há mascaramento parcial.
+- **Requisito:** Proibir em *logs*, traços e telemetria o registro de dados pessoais além do necessário para segurança e operação (sem senhas, *tokens*, documentos completos, conteúdo de mensagens, dados de saúde ou financeiros); mascarar ou pseudonimizar identificadores; definir retenção própria para *logs* e *analytics* (PRV-011); aplicar controle de acesso aos *logs*; revisar integrações de *analytics* de terceiros (finalidade, contrato, transferência) e configurar anonimização de IP e consentimento quando a jurisdição exigir. A coleta de *logs* para segurança, quando fundamentada em base legal, é compatível com este requisito. O dono do conteúdo proibido em *logs* e da varredura de *logs* exportados é DET-003 (M14); este requisito trata apenas dos aspectos de privacidade: finalidade e base de *analytics*, anonimização de IP, consentimento, retenção e integrações de terceiros.
+- **Verificação:** ACT-1: ler a política de *logging* e as configurações de *analytics*; ACT-1: usar o resultado da varredura de DET-003 (*logs* exportados, janela de 7 dias) para o conteúdo; ACT-1: conferir finalidade, base legal, anonimização de IP, consentimento e retenção de *analytics*.
+- **Evidência:** Política de conteúdo de *logs* (E1); resultado de DET-003 citado por referência, com contagens sem valores (E2).
+- **PASS:** DET-003 em `PASS` para conteúdo; retenção definida; integrações de *analytics* registradas no RoPA.
+- **FAIL:** DET-003 em `FAIL` por dados pessoais em *logs* ou telemetria; *analytics* de terceiros não registrado. PARTIAL quando há mascaramento parcial.
 - **Gates:** G1, G5, G7
 - **Referências:** LGPD arts. 6 e 46; GDPR arts. 5 e 25; OWASP Cheat Sheet Series (Logging)
 
@@ -319,8 +319,8 @@
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Ambientes não produtivos que recebam dados de produção ou usem dados de pessoas reais.
 - **Requisito:** Proibir cópia de dados pessoais reais de produção para desenvolvimento, teste ou treinamento; usar dados sintéticos ou anonimizados (avaliação de PRV-012); quando a cópia for indispensável e aprovada, aplicar mascaramento irreversível dos identificadores, mesmos controles de acesso de produção, prazo curto de retenção e eliminação ao término. Registrar a aprovação como exceção quando necessário ([T10](../templates/T10-registro-excecoes.md)). Técnicas de mascaramento em M07; estratégia de dados de teste em M20.
-- **Verificação:** ACT-1: ler o procedimento de provisionamento de dados de teste e as aprovações; ACT-2 (somente leitura, em ambiente de homologação autorizado): amostrar dez registros e buscar padrões de dados reais (e-mail em domínio de produção, documentos válidos).
-- **Evidência:** Procedimento aprovado (E1); resultado da amostragem sem valores reais (E2).
+- **Verificação:** ACT-1: ler o procedimento de provisionamento de dados de teste e as aprovações; ACT-2 (consulta a sistema vivo com credencial; somente leitura, em homologação autorizado): varredura automatizada do conjunto, quando viável, buscando padrões de dados reais (e-mail em domínio de produção, documentos válidos), com relato de contagens; se por amostra, registrar "PASS (amostra n/N)" com justificativa e uniformidade da população.
+- **Evidência:** Procedimento aprovado (E1); resultado da varredura ou amostra n/N sem valores reais (E2).
 - **PASS:** Ambientes não produtivos usam dados sintéticos ou mascarados; cópias aprovadas têm controles e prazo.
 - **FAIL:** Dados reais de titulares em ambiente de teste sem aprovação ou mascaramento.
 - **Gates:** G1, G5
@@ -328,8 +328,8 @@
 
 #### PRV-021 — Privacidade em IA: base legal, minimização e uso de dados para treinamento
 - **Nível:** OBRIGATÓRIO
-- **Perfis:** P2, P3
-- **Aplicabilidade:** Sistemas que enviem dados pessoais a modelos de IA (internos ou de terceiros), usem dados pessoais para ajuste fino, RAG ou avaliação, ou tomem decisões automatizadas sobre pessoas.
+- **Perfis:** P1, P2, P3
+- **Aplicabilidade:** Em `P1`, profundidade proporcional (RoPA, base legal e contrato do fornecedor; ver PRV-002 e PRV-013), pois a obrigação legal subjacente alcança todos os perfis. Sistemas que enviem dados pessoais a modelos de IA (internos ou de terceiros), usem dados pessoais para ajuste fino, RAG ou avaliação, ou tomem decisões automatizadas sobre pessoas.
 - **Requisito:** Registrar no RoPA cada uso de dado pessoal por IA com finalidade e base legal; minimizar e mascarar dados pessoais em *prompts* e contextos; exigir do fornecedor de IA contrato que proíba uso dos dados para treinamento sem base, defina retenção, localização e subprocessadores (M17); realizar RIPD/DPIA quando houver gatilho (PRV-006); respeitar o direito de revisão de decisões automatizadas (LGPD art. 20; GDPR art. 22) e informar o titular sobre critérios gerais; exigir controles técnicos de M18 para isolamento e autorização de dados no contexto. Controles técnicos da aplicação de IA não são repetidos aqui.
 - **Verificação:** ACT-1: ler o RoPA, o contrato do fornecedor de IA, o RIPD e a descrição do fluxo de *prompts*; ACT-3 (com T12, em homologação): enviar *prompt* com dado pessoal fictício e verificar se é mascarado antes de sair do ambiente, se aplicável.
 - **Evidência:** Registro de uso de IA no RoPA (E1); cláusulas contratuais (E1); teste de mascaramento (E3).
@@ -467,11 +467,11 @@
 | Política de retenção e execução da eliminação | E1; E2 (execução) | Documento e *log* da rotina | Contagens, sem valores |
 | Mapa de transferências, contratos e cláusulas | E1 | Documentos do jurídico | Redigir condições comerciais |
 | Procedimento de incidentes, exercício e registros | E1 | Documento e ata do exercício | Sem detalhes exploráveis |
-| Amostragem de *logs* e ambientes de teste | E2 | Consulta somente leitura | Contagens, sem valores reais |
+| Varredura de ambientes de teste (conteúdo de *logs*: DET-003) | E2 | Consulta somente leitura | Contagens, sem valores reais |
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação.** O domínio PRV é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão em `PASS` ou `NOT_APPLICABLE` justificado. É `FAIL` quando qualquer um entre PRV-002, PRV-004, PRV-007, PRV-009, PRV-013, PRV-015 e PRV-017 (se aplicável) está em `FAIL`, ou quando há mais de três requisitos em `FAIL`. Requisitos de comportamento (PRV-007 a PRV-010, PRV-017) exigem `E3` em `P2`/`P3`. Requisitos documentais aceitam `E1`. Nenhuma avaliação equivale a parecer jurídico nem a declaração de conformidade com LGPD, GDPR ou outra norma.
+**Agregação.** O domínio PRV é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão em `PASS` ou `NOT_APPLICABLE` justificado. O estado do domínio e a reprovação de gate seguem o algoritmo de `core/gates.md` §2 (qualquer requisito OBRIGATÓRIO em `FAIL`/`PARTIAL` reprova o gate, sem exceção de perfil ou severidade); a lista PRV-002, PRV-004, PRV-007, PRV-009, PRV-013, PRV-015 e PRV-017 é apenas destaque de maior impacto. Requisitos de comportamento (PRV-007 a PRV-010, PRV-017, PRV-018) exigem `E3` em `P2`/`P3`. Requisitos documentais aceitam `E1`. Nenhuma avaliação equivale a parecer jurídico nem a declaração de conformidade com LGPD, GDPR ou outra norma.
 
 **Falhas que tipicamente são `Alto` ou `Crítico` (orientação, não substituto da pontuação do core):**
 - Dados sensíveis, financeiros ou de crianças expostos ou tratados sem base legal (Crítico/Alto).
@@ -489,7 +489,7 @@
 
 **Não pode ser excepcionado:** obrigações legais (prazos de comunicação de incidentes, direitos dos titulares, base legal inexistente); tratamento de dados de crianças sem as salvaguardas legais; transferência internacional sem mecanismo legal; falsificação de registros de consentimento; qualquer proibição absoluta de [autorizacao-mudancas.md](../core/autorizacao-mudancas.md).
 
-**Quem aprova (papel):** conforme [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco), com parecer obrigatório do encarregado/DPO e do jurídico para qualquer exceção que afete direitos de titulares.
+**Quem aprova (papel):** conforme [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco) (autoridade, prazo e duração pelo core; pode ser mais restritivo), com parecer obrigatório do encarregado/DPO e do jurídico para qualquer exceção que afete direitos de titulares.
 
 **Escalonar quando:** suspeita de incidente com dados pessoais (acionar M14 e o procedimento de PRV-015 imediatamente, informando o executivo responsável e o encarregado); pedido de autoridade; reclamação de titular; novo fluxo internacional; operação com gatilho de RIPD sem relatório; conflito entre prazo legal e processo interno. Em `P3`, envolver o comitê de risco (M01).
 
@@ -543,7 +543,7 @@ Transferência: sim (UE), mecanismo conforme análise jurídica | Dono: produto 
 | Requisito | Estado | Evidência | Observação |
 |---|---|---|---|
 | PRV-017 Crianças e adolescentes | `FAIL` | E1 | Fluxo de cadastro não prevê consentimento de responsável |
-| PRV-010 Cookies e rastreadores | `NOT_TESTED` | E0 | O *analytics* de terceiros é possível rastreador publicitário; preciso de autorização `ACT-2` em site próprio |
+| PRV-010 Cookies e rastreadores | `NOT_TESTED` | E0 | O *analytics* de terceiros é possível rastreador publicitário; preciso de autorização `ACT-2` (consulta a sistema vivo) em site próprio, com escopo e credencial conferidos |
 | PRV-013 Transferências | `FAIL` | E1 | Envio ao provedor de IA nos EUA sem mecanismo registrado |
 | PRV-021 IA | `PARTIAL` | E1 | Contrato não prova ausência de treinamento com dados dos alunos |
 | PRV-006 RIPD | `FAIL` | E1 | Há três gatilhos (crianças, IA, transferência) e nenhum relatório |
@@ -560,7 +560,7 @@ IDs REF-NNN do registro central ([REFERENCIAS.md](../references/REFERENCIAS.md))
 - LGPD, Lei 13.709/2018 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Base legal de todo o módulo (arts. 6, 7, 11, 14, 18, 33, 37, 38, 41, 48); validar texto compilado.
 - Resolução CD/ANPD nº 15/2024, Regulamento de Comunicação de Incidente de Segurança — ANPD — https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis — registro: REF-073. Prazo e conteúdo da comunicação (PRV-015, PRV-016).
 - Resolução CD/ANPD nº 19/2024, Transferência Internacional de Dados — ANPD — https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-19-de-23-de-agosto-de-2024 — registro: REF-074. Cláusulas-padrão e mecanismos (PRV-013).
-- Resolução CD/ANPD nº 2/2022, agentes de tratamento de pequeno porte — ANPD — https://www.gov.br/anpd/ — registro: REF-075. Regras diferenciadas aplicáveis a `P1` (PRV-005, PRV-014); validar texto.
+- Resolução CD/ANPD nº 2/2022, agentes de tratamento de pequeno porte — ANPD — https://www.gov.br/anpd/ — registro: REF-075. Regras diferenciadas dependem da qualificação legal do agente (validada pelo jurídico), e não do perfil `P1`; agente de pequeno porte com tratamento de alto risco pode não usufruir do regime (art. 3 — confirmar) (PRV-005, PRV-014); validar texto.
 - Marco Civil da Internet, Lei 12.965/2014 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm — registro: REF-076. Guarda de registros e privacidade na internet (PRV-011).
 - GDPR, Regulamento (UE) 2016/679 — União Europeia — https://eur-lex.europa.eu/eli/reg/2016/679/oj — registro: REF-078. Arts. 5, 6, 7, 9, 12 a 22, 25, 28, 30, 33 a 35, 37 a 39 e 44 a 49.
 - NIST Privacy Framework 1.0 — NIST — https://www.nist.gov/privacy-framework — registro: REF-027. Estrutura de gestão de riscos de privacidade; a versão 1.1 está em rascunho.
@@ -592,3 +592,4 @@ IDs REF-NNN do registro central ([REFERENCIAS.md](../references/REFERENCIAS.md))
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Privacy & Compliance | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-C (RC-007, RC-008, RC-049 a RC-054, RC-079, RC-083) |

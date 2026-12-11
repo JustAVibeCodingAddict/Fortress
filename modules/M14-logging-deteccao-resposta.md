@@ -110,7 +110,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo componente que emita ou receba logs, incluindo *debug*, traços de erro e logs de agentes de IA.
-- **Requisito:** Proibir o registro de senhas, *tokens*, chaves de API, cabeçalhos de autorização, cookies de sessão, números completos de cartão e conteúdo de documentos sensíveis; mascarar ou aplicar *hash* com sal a identificadores pessoais quando o identificador completo não for necessário à investigação (ex.: registrar ID interno em vez de e-mail ou CPF); aplicar filtro de redação na origem e uma varredura de segredos nos logs centralizados.
+- **Requisito:** Proibir o registro de senhas, *tokens*, chaves de API, cabeçalhos de autorização, cookies de sessão, números completos de cartão e conteúdo de documentos sensíveis; mascarar ou aplicar *hash* com sal a identificadores pessoais quando o identificador completo não for necessário à investigação (ex.: registrar ID interno em vez de e-mail ou CPF); aplicar filtro de redação na origem e uma varredura de segredos nos logs centralizados. DET-003 é o dono das proibições de conteúdo de *log* e da varredura (M16 PRV-019 remete a este requisito e trata apenas finalidade, base legal, anonimização de IP, consentimento e retenção).
 - **Verificação:** ACT-1: revisar a configuração de redação e executar varredura de padrões de segredo e de dados pessoais sobre amostra exportada de logs de 7 dias; ACT-3 (com T12, HML): enviar uma requisição de teste com valor sentinela fictício no cabeçalho de autorização e confirmar que o valor não aparece nos logs.
 - **Evidência:** Configuração de redação (E2); relatório da varredura com contagem de ocorrências, redigido (E2); teste do valor sentinela (E3 em `P2`/`P3`).
 - **PASS:** Varredura sem segredos ativos e sem dados pessoais desnecessários, e o valor sentinela não aparece.
@@ -122,10 +122,10 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todas as fontes de log.
-- **Requisito:** Garantir que as fontes de log usem relógio sincronizado com fonte de tempo confiável (configuração de sincronização é de M09) e registrem UTC; medir o desvio entre o horário do evento e o horário de ingestão e alertar quando o desvio mediano de uma fonte exceder 60 segundos ou quando houver eventos com data futura.
-- **Verificação:** ACT-2: consulta *read-only* calculando `ingestão − timestamp` por fonte nas últimas 24 horas e listando fontes acima do limite; ACT-1: conferir a configuração de tempo de uma amostra de fontes.
+- **Requisito:** Garantir que as fontes de log usem relógio sincronizado com fonte de tempo confiável (configuração de sincronização é de M09) e registrem UTC; medir separadamente (a) o *offset* de sincronização de tempo na fonte (métricas do agente ou do serviço de tempo, ver M09) e (b) a latência de ingestão (`ingestão − timestamp`), cada um com limiar definido por fonte (valores de referência FORTRESS: *offset* ≤ 60 s; latência por fonte, pois trilhas cloud e logs de SaaS chegam com atraso de minutos), e alertar quando o *offset* de uma fonte exceder o limiar ou quando houver eventos com data futura; a latência de ingestão alimenta DET-009, não a conclusão de desvio de relógio.
+- **Verificação:** ACT-2 (consulta *read-only* com credencial, autorização escrita): obter o *offset* de relógio por fonte e a latência `ingestão − timestamp` por fonte nas últimas 24 horas, listando fontes acima dos respectivos limiares; ACT-1: conferir a configuração de tempo de uma amostra de fontes.
 - **Evidência:** Consulta e resultado por fonte (E2); regra de alerta de desvio de relógio (E2).
-- **PASS:** Nenhuma fonte crítica acima do limite e a regra de alerta existe.
+- **PASS:** Nenhuma fonte crítica com *offset* acima do limiar da fonte e a regra de alerta existe.
 - **FAIL:** Fonte crítica com desvio acima do limite sem alerta, horário local sem fuso, ou ausência de medição. PARTIAL quando a medição cobre só parte das fontes.
 - **Gates:** G1, G7
 - **Referências:** NIST SP 800-53 Rev. 5 (AU-8); NIST SP 800-92; CIS Controls v8.1 (8)
@@ -158,7 +158,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todos os logs de segurança e de acesso a aplicação.
-- **Requisito:** Definir por categoria de log o prazo de retenção e a base (necessidade de investigação, obrigação legal, contrato), com mínimo de 90 dias disponíveis para consulta imediata e 12 meses em armazenamento acessível em `P2`/`P3`, salvo prazo legal ou regulatório maior. Registrar o enquadramento do provedor para o Marco Civil da Internet (Lei 12.965/2014): o art. 13 trata da guarda de registros de conexão por provedor de conexão, e o art. 15 trata da guarda de registros de acesso a aplicações por provedor de aplicações constituído como pessoa jurídica que exerça a atividade de forma organizada, profissional e com fins econômicos; os prazos e a aplicabilidade dependem do enquadramento do provedor — **a confirmar com jurídico**. Eliminar os logs ao fim do prazo, exceto sob preservação legal ou de incidente (*legal hold*), e documentar a base para dados pessoais contidos neles (ver M16).
+- **Requisito:** Definir por categoria de log o prazo de retenção e a base (necessidade de investigação, obrigação legal, contrato), com mínimo de 90 dias disponíveis para consulta imediata e 12 meses em armazenamento acessível em `P2`/`P3`, salvo prazo legal ou regulatório maior. Registrar o enquadramento do provedor para o Marco Civil da Internet (Lei 12.965/2014): o art. 13 trata da guarda de registros de conexão por provedor de conexão, e o art. 15 trata da guarda de registros de acesso a aplicações por provedor de aplicações constituído como pessoa jurídica que exerça a atividade de forma organizada, profissional e com fins econômicos; os prazos e a aplicabilidade dependem do enquadramento do provedor — **a confirmar com jurídico**; como referência a verificar, o art. 15 prevê 6 meses para registros de acesso a aplicações e o art. 13, 1 ano para registros de conexão, e o piso de 90 dias deste requisito pode ficar abaixo do legal para provedor enquadrado, caso em que o prazo legal prevalece. Eliminar os logs ao fim do prazo, exceto sob preservação legal ou de incidente (*legal hold*), e documentar a base para dados pessoais contidos neles (ver M16).
 - **Verificação:** ACT-1: ler a tabela de retenção, o enquadramento registrado e a configuração efetiva de ciclo de vida nos repositórios, e comparar prazo configurado com o definido.
 - **Evidência:** Tabela de retenção aprovada com registro "a confirmar com jurídico" resolvido ou pendente (E1); configuração de ciclo de vida (E2).
 - **PASS:** Prazos definidos e iguais à configuração efetiva, enquadramento do MCI registrado com validação jurídica ou pendência formalmente aberta.
@@ -180,7 +180,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 
 #### DET-009 — Monitoramento da saúde das fontes de log
 - **Nível:** OBRIGATÓRIO
-- **Perfis:** P2, P3
+- **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Ambientes com SIEM ou repositório central de logs.
 - **Requisito:** Alertar o silêncio de cada fonte crítica quando não houver eventos além do limiar definido por fonte (ex.: 15 minutos para IdP e WAF; 60 minutos para fontes de baixo volume), e alertar falha do agente de coleta, fila de ingestão acumulada, descarte de eventos e erro de *parsing*; o alerta chega ao plantão (DET-014) e a restauração da coleta tem prazo definido. Em `P1`, uma verificação diária automatizada de "último evento por fonte" atende ao requisito.
 - **Verificação:** ACT-1: inspecionar as regras de silêncio e os limiares; ACT-3 (com T12, HML ou fonte de teste): interromper o envio de uma fonte de teste e medir o tempo até o alerta chegar ao plantão.
@@ -254,7 +254,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Ambientes com regras de detecção em operação.
-- **Requisito:** Revisar mensalmente a taxa de falsos positivos por regra e ajustar ou desativar regra com mais de 80% de falsos positivos em 30 dias, registrando o motivo; toda supressão ou exceção de alerta tem dono, justificativa e data de expiração de no máximo 90 dias; regra desativada não pode deixar caso de uso de DET-012 descoberto sem compensação registrada.
+- **Requisito:** Revisar mensalmente a taxa de falsos positivos por regra e ajustar (ou, se inevitável, desativar) regra com mais de 80% de falsos positivos em 30 dias, registrando o motivo, exceto as detecções de DET-010 e DET-012 (uso de conta raiz, desativação de log e demais casos críticos de baixa frequência), que exigem ajuste e nunca desativação por taxa de falsos positivos; toda supressão ou exceção de alerta tem dono, justificativa e data de expiração de no máximo 90 dias; regra desativada não pode deixar caso de uso de DET-012 descoberto sem compensação registrada.
 - **Verificação:** ACT-1: ler o relatório mensal de qualidade de regras, a lista de supressões ativas e a data de expiração de cada uma.
 - **Evidência:** Relatório de falsos positivos por regra (E2); lista de supressões com expiração (E2).
 - **PASS:** Revisão realizada nos últimos 35 dias, nenhuma supressão sem dono ou vencida.
@@ -278,7 +278,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda organização que opere sistemas. Em `P1`, um plano de uma a duas páginas atende.
-- **Requisito:** Manter plano de resposta a incidentes aprovado, alinhado ao NIST SP 800-61 Rev. 3 e às funções do CSF 2.0, que defina: critérios de declaração de incidente; papéis nominais com substitutos — comandante do incidente (decide contenção e autoriza mudanças emergenciais conforme `core/autorizacao-mudancas.md` seção 8), responsável técnico/forense, comunicação, jurídico, privacidade/encarregado (DPO) e, em `P2`/`P3`, liderança executiva; fluxo de registro em T13 (`INC-NNN`); canais de coordenação principal e alternativo; e a regra de que o agente de IA apenas auxilia e executa ações em produção somente com ordem explícita do comandante. O plano é revisado ao menos anualmente e após cada incidente de severidade alta ou crítica.
+- **Requisito:** Manter plano de resposta a incidentes aprovado, alinhado ao NIST SP 800-61 Rev. 3 e às funções do CSF 2.0, que defina: critérios de declaração de incidente; papéis nominais com substitutos — comandante do incidente (designado nominalmente no plano ou pelo responsável pelos ativos; decide contenção e autoriza mudanças emergenciais conforme `core/autorizacao-mudancas.md` seção 8, após gatilho confirmado por humano), responsável técnico/forense, comunicação, jurídico, privacidade/encarregado (DPO) e, em `P2`/`P3`, liderança executiva; fluxo de registro em T13 (`INC-NNN`); canais de coordenação principal e alternativo; e a regra de que o agente de IA apenas auxilia e executa ações em produção somente com ordem explícita do comandante. O plano é revisado ao menos anualmente e após cada incidente de severidade alta ou crítica.
 - **Verificação:** ACT-1: ler o plano, confirmar papéis nominais com substitutos e data de revisão; confirmar que o T13 está disponível e que o comandante pode ser localizado por canal fora da infraestrutura monitorada.
 - **Evidência:** Plano aprovado com data de revisão (E1); lista de papéis com contatos (E1).
 - **PASS:** Plano vigente, papéis nominais preenchidos, revisão dentro de 12 meses.
@@ -303,9 +303,9 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Cenários aplicáveis ao ambiente. Em `P1`, no mínimo credencial comprometida e segredo vazado.
 - **Requisito:** Manter playbooks curtos e testáveis para: credencial comprometida; ransomware (coordenado com M15); vazamento de dados; segredo vazado (rotação em M07); conta cloud comprometida; *insider* (coordenado com M04 e RH/jurídico); comprometimento de cadeia de suprimentos (com M13); e abuso de agente de IA (com M18). Cada playbook traz sinais de entrada, quem decide, passos de preservação antes de contenção (DET-020), opções de contenção com impacto e reversão, erradicação, recuperação, critérios de encerramento e gatilhos de comunicação (DET-022). Contenção que altere produção está marcada como passo que requer ordem do comandante.
-- **Verificação:** ACT-1: ler os playbooks e conferir os campos obrigatórios; ACT-3 (com T12, exercício de mesa ou ambiente de teste): conduzir ao menos um playbook em exercício e registrar desvios.
-- **Evidência:** Playbooks versionados (E1); registro do exercício com desvios e ações (E3 em `P2`/`P3`).
-- **PASS:** Todos os playbooks aplicáveis existem com campos completos e ao menos um foi exercitado nos últimos 12 meses.
+- **Verificação:** ACT-1: ler os playbooks e conferir os campos obrigatórios; exercício de mesa (ACT-0/ACT-1, sem interação com sistemas): conduzir ao menos um playbook e registrar desvios (E1); exercício técnico em ambiente de teste: ACT-3 com T12 (E3). Em `P2`/`P3`, controle comportamental do playbook exige E3 (exercício técnico).
+- **Evidência:** Playbooks versionados (E1); registro do exercício de mesa com desvios e ações (E1); registro do exercício técnico em teste (E3, exigido em `P2`/`P3` para o comportamento).
+- **PASS:** Todos os playbooks aplicáveis existem com campos completos e ao menos um foi exercitado nos últimos 12 meses (mesa: E1; em `P2`/`P3`, exercício técnico E3).
 - **FAIL:** Cenário aplicável sem playbook, ou playbook que manda remediar antes de preservar. PARTIAL quando faltam campos ou exercício.
 - **Gates:** G1, G6, G7
 - **Referências:** NIST SP 800-61 Rev. 3; NIST CSF 2.0 (RS.AN, RS.MI); MITRE ATT&CK
@@ -435,7 +435,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 #### DET-C06 — Telemetria e detecção para agentes de IA
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Gatilho: agentes de IA com acesso a ferramentas, dados ou produção (controles do agente em M18).
+- **Aplicabilidade:** Gatilho: agentes de IA com acesso a ferramentas, dados ou produção (controles do agente em M18). Dono do requisito de registro, armazenamento e alerta de chamadas de ferramenta (mapa de fronteiras de `core/padrao-modulos.md`); quando o gatilho está presente, é obrigatório e M18 AIS-018 o referencia, tratando apenas do conteúdo específico de IA.
 - **Requisito:** Registrar, com DET-002 e DET-003, cada chamada de ferramenta do agente (identidade do agente e do usuário delegante, ferramenta, alvo, resultado, ordem ou aprovação), sem conteúdo sensível integral dos prompts; criar alertas para uso de ferramenta fora do escopo, volume anormal de ações destrutivas e acesso a segredos; guardar os logs do agente em local imutável fora do alcance do próprio agente.
 - **Verificação:** ACT-1: inspecionar esquema e permissões; ACT-3 (com T12, HML): provocar chamada fora do escopo com conta de teste e confirmar alerta.
 - **Evidência:** Esquema de log do agente (E2); alerta no teste (E3).
@@ -473,7 +473,8 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 | Endpoint/container | osquery, Falco, auditd, EDR | ACT-2 | Consultas leves; coleta ativa em produção exige autorização |
 | Forense remota | Velociraptor | ACT-3 | Somente com autorização e vinculada a incidente ou exercício (DET-C04) |
 | Varredura de segredos em logs | Scanners de padrões de segredo | ACT-1 | Saída contém segredos; tratar como incidente e redigir (DET-003) |
-| Teste de detecção | Emulação benigna de técnicas, exercício de mesa | ACT-3 | T12 aprovado; sem malware real; sem dano; preferir HML |
+| Teste de detecção | Emulação benigna de técnicas em ambiente de teste | ACT-3 | T12 aprovado; sem malware real; sem dano; preferir HML |
+| Exercício de mesa | Roteiro e registro de desvios | ACT-0/ACT-1 | Sem interação com sistemas; gera E1, não E3 |
 | Verificação de hash/custódia | `sha256sum`, planilha de custódia no T13 | ACT-1 | Não substitui assinatura de tempo confiável |
 
 ## 8. Evidências esperadas
@@ -495,7 +496,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação.** O domínio DET está em `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão em `PASS` ou `NOT_APPLICABLE` justificado, ou cobertos por exceção vigente (o estado continua o real). Logging e resposta são avaliados de forma conjunta nos gates: `G5` e `G6` exigem evidência E3 de imutabilidade (DET-005), eventos (DET-001) e plantão (DET-014); `G7` exige revisões periódicas em dia. Qualquer `FAIL` em DET-005, DET-020 ou DET-021 em `P2`/`P3` bloqueia `G6`.
+**Agregação.** O domínio DET está em `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão em `PASS` ou `NOT_APPLICABLE` justificado, ou cobertos por exceção vigente (o estado continua o real). Logging e resposta são avaliados de forma conjunta nos gates: `G5` e `G6` exigem evidência E3 de imutabilidade (DET-005), eventos (DET-001) e plantão (DET-014); `G7` exige revisões periódicas em dia. A agregação e a decisão de gate seguem a regra 1 de `core/gates.md` §2 (qualquer requisito obrigatório em FAIL/PARTIAL reprova o gate, sem exceção por perfil ou severidade) e a regra adicional de Alto em G5/G6; `NOT_TESTED` leva a `BLOQUEADO`. A menção a DET-005, DET-020 e DET-021 é apenas destaque.
 
 **Falhas tipicamente `Crítico`/`Alto` neste domínio (orientação, não substituto da pontuação):**
 - Logs de segurança apagáveis por administrador do ambiente monitorado (DET-005).
@@ -511,7 +512,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 
 - **Pode ser excepcionado (com T10, prazo e controle compensatório):** cobertura 24x7 em `P2` com compensação de acionamento por severidade e meta declarada; retenção menor que a recomendada quando sustentada por análise jurídica documentada; fonte SaaS sem exportação de logs, compensada por revisão manual periódica do console.
 - **Não pode ser excepcionado:** logs com segredos ativos mantidos sem rotação; acesso do agente de IA com permissão de apagar evidências; contenção em produção sem autoridade do comandante; ausência total de plano de resposta com dados pessoais de terceiros; destruição deliberada de evidência.
-- **Aprovação:** exceção em `P1`/`P2` pelo responsável do sistema com o responsável de segurança; `P3` por quem detém risco executivo. Retenção legal: jurídico.
+- **Aprovação:** conforme a tabela da seção 8 de `core/risco-excecoes.md` (severidade residual × perfil); este módulo não a redefine. Retenção legal: parecer do jurídico.
 - **Escalonamento:** incidente ativo suspeito para o comandante e o responsável de segurança imediatamente; indícios de dados pessoais para privacidade/DPO (M16); insider para PAM e jurídico (M04); fornecedor envolvido para M17.
 
 ## 11. Riscos de implementação e rollback
@@ -543,16 +544,30 @@ Exemplo de evento estruturado (fictício):
 {"timestamp":"2026-12-11T14:03:22Z","event":"authz.denied","actor":"user:u-1042","source":"198.51.100.24","action":"export.read","target":"report:r-77","result":"denied","correlation_id":"c-9f3a"}
 ```
 
-Exemplo de regra Sigma conceitual (ilustrativa; ajustar campos à fonte; ATT&CK: *Valid Accounts*):
+Exemplo de regra de correlação Sigma (ilustrativa; ajustar campos à fonte; ATT&CK: *Valid Accounts*), com limiar, janela e sequência explícitos:
 
 ```yaml
-title: Muitas falhas de login seguidas de sucesso (exemplo)
+title: Falhas de login seguidas de sucesso (regras-base)
+name: authn_failure
 logsource: {category: authentication}
 detection:
-  falha: {event: authn.failure}
-  sucesso: {event: authn.success}
-  condition: falha | count() by actor > 10 and sucesso
+  sel: {event: authn.failure}
+  condition: sel
+---
+name: authn_success
+logsource: {category: authentication}
+detection:
+  sel: {event: authn.success}
+  condition: sel
+---
+title: Muitas falhas de login seguidas de sucesso (exemplo)
+correlation:
+  type: temporal_ordered
+  rules: [authn_failure, authn_success]   # falhas e, depois, sucesso
+  group-by: [actor]
+  timespan: 10m
 level: high
+# Limiar (mais de 10 falhas) via regra event_count sobre authn_failure em 10m; validar na plataforma.
 ```
 
 ## 13. Exemplo de atuação do agente
@@ -567,9 +582,9 @@ level: high
 
 **Agente (parada):** "⛔ PARE. Preciso que você acione o comandante do incidente (ou o aprovador emergencial). Posso **recomendar**: preservar *snapshots* e exportar a trilha de auditoria completa; depois, se o comandante decidir, revogar a chave criada e as sessões da conta e reativar o registro. Qualquer uma dessas ações é mudança em produção (`ACT-6`, caminho emergencial) e só executo com a ordem explícita do comandante, com T07 retroativo em até 1 dia útil. Também acione privacidade/jurídico para avaliar prazos de notificação (M16); o relógio começa agora no T13."
 
-**Usuário:** "Sou o comandante. Autorizo apenas a exportação e os *snapshots*; a contenção decido depois."
+**Usuário:** "Sou o comandante. Autorizo a exportação e os *snapshots*."
 
-**Agente:** "Registrei a ordem e o escopo no `INC-001`. Executei somente a exportação e os *snapshots*, com SHA-256 e custódia registrados (`EV-015`). A avaliação dos demais requisitos fica suspensa até a decisão do comandante; DET-020 `PARTIAL` (E2): coleta feita, memória não coletada. Não declarei `PASS` em nenhum requisito não verificado."
+**Agente (conferência de autoridade):** "Não posso aceitar a autodeclaração no chat. O plano de resposta (DET-017 `PARTIAL`) não tem comandante nomeado, então registrei a premissa no `INC-001`: *identidade e papel de comandante não verificados*. Preciso de uma destas confirmações: (a) a designação do comandante no plano de resposta ou pelo responsável pelos ativos, por canal fora da infraestrutura monitorada; ou (b) escalonamento à liderança de segurança, que designa o comandante. Também preciso do T07 retroativo em até 1 dia útil e de credencial dedicada, de menor privilégio e sem permissão de apagar. Meu escopo atual é `ACT-1` sobre o material já exportado: *snapshots* e novas exportações em produção são `ACT-6` (caminho emergencial de `core/autorizacao-mudancas.md` seção 8). Se a plataforma ou a credencial não permitirem execução controlada, entrego os comandos prontos para execução humana. Até lá, sigo só com o `ACT-1` e não declarei `PASS` em requisito não verificado; DET-020 `PARTIAL` (E2): custódia do material já exportado registrada, coleta em produção pendente de ordem."
 
 ## 14. Referências oficiais
 
@@ -618,3 +633,4 @@ level: high
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Detection, Incident Response & Resilience | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-C (RC-007, RC-008, RC-037 a RC-042, RC-050, RC-052, RC-064) |

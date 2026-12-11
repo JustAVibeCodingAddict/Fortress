@@ -20,6 +20,7 @@
 8. [Cobertura e limitações](#8-cobertura-e-limitações)
 9. [Agregação de estados](#9-agregação-de-estados)
 10. [Exemplos corretos e incorretos](#10-exemplos-corretos-e-incorretos)
+11. [Histórico de alterações](#11-histórico-de-alterações)
 
 ---
 
@@ -50,8 +51,8 @@
 2. `PASS` exige a força mínima de evidência da seção 4. Alegação (`E0`) mantém o estado em `NOT_TESTED`.
 3. "Ferramenta sem achados" sustenta apenas o `PASS` de requisitos do tipo "a ferramenta X roda com a configuração Y no pipeline". Para declarar o **controle** atendido, é preciso evidência de cobertura (o que a ferramenta analisou e com quais regras) e, quando o requisito for comportamental, teste `E3`.
 4. Evidências contraditórias: prevalece `FAIL` até a contradição ser resolvida e registrada.
-5. Quem implementou uma correção não é o único verificador do seu `PASS` em `P2`/`P3` (independência — ver [AGENT_ORCHESTRATION.md](../AGENT_ORCHESTRATION.md)). Em `P1` com um único agente, registrar a limitação "verificado pelo próprio implementador".
-6. Nunca usar credenciais, *tokens* ou chaves encontrados durante a análise para acessar sistemas, nem para "confirmar validade": isso é ação intrusiva não autorizada. Registrar o achado e recomendar revogação/rotação ([M07](../modules/M07-dados-criptografia-chaves-segredos.md)).
+5. Quem implementou uma correção não é o único verificador do seu `PASS` em `P2`/`P3` (independência — ver [AGENT_ORCHESTRATION.md](../AGENT_ORCHESTRATION.md)). Em `P1` com um único agente, registrar a limitação "verificado pelo próprio implementador". Em `P2`/`P3`, passagem sequencial do mesmo agente **não** satisfaz o revisor exigido: o estado é registrado como "PASS (revisão não independente)" e `G5`/`G6` ficam `BLOQUEADO` até revisão por pessoa ou agente distinto, salvo decisão registrada de quem decide o gate.
+6. Nunca usar credenciais, *tokens* ou chaves encontrados durante a análise para acessar sistemas, nem para "confirmar validade": isso é ação intrusiva não autorizada (PRH-10). Execute *secret scanners* com a verificação ativa desligada (ex.: `trufflehog --no-verification`); a validade é confirmada pelo dono do segredo (console do provedor, rotação), nunca pelo agente. Registre o achado e recomende revogação/rotação ([M07](../modules/M07-dados-criptografia-chaves-segredos.md)).
 7. Não fabricar evidência: não descrever saída de ferramenta que não foi executada, não inventar datas, versões ou resultados. Se a ferramenta não está disponível, o estado é `NOT_TESTED` ou `BLOCKED`.
 8. Não alterar, desativar ou contornar controles para que um teste "passe".
 
@@ -65,9 +66,11 @@
 | `E3` | Verificação comportamental | Teste positivo **e** negativo: acesso negado a objeto de outro tenant; restauração executada e validada; alerta disparado por evento de teste | Controles de comportamento em `P2`/`P3`; recomendado em `P1` |
 
 Regras complementares:
-- Evidência fornecida pelo usuário (saída colada, captura de tela) é aceita como `E2` com origem "fornecida pelo usuário" e a limitação "integridade não verificada pelo agente".
+- Evidência fornecida pelo usuário (saída colada, captura de tela) é aceita como `E2` com origem "fornecida pelo usuário" e a limitação "integridade não verificada pelo agente". Em `P3`, e para controles cuja falha teria severidade potencial Alto/Crítico, exige corroboração independente; no registro de gate, conta-se separadamente.
+- Sem ferramenta para calcular *hash* ou obter horário confiável, registre "hash não calculado (sem ferramenta)" ou "horário informado pelo usuário" como limitação; **nunca** preencha valor estimado.
 - Relatório de terceiro (ex.: SOC 2, *pentest*) é `E1` para os controles do terceiro e não substitui a verificação dos controles sob responsabilidade do próprio sistema.
 - Em `P1`, quando `E3` não for viável, `E2` é aceito para controles comportamentais com a limitação declarada no relatório.
+- Verificação comportamental (`E3`) feita em homologação vale para produção quando houver evidência `E2` de paridade (mesmo artefato/*digest* e mesma configuração relevante), registrada com a limitação "verificado em HML; paridade com PRD por E2". Sem paridade demonstrada, o estado em produção é `NOT_TESTED`.
 
 ## 5. Registro de evidência
 
@@ -93,7 +96,7 @@ Cada evidência recebe um `EV-NNN` e é registrada no [T11](../templates/T11-rel
 
 ## 6. Redação e minimização
 
-- **Segredos** (senhas, *tokens*, chaves privadas, *connection strings*): nunca registrar o valor. Registrar tipo, localização (arquivo:linha, recurso) e uma impressão digital curta (ex.: primeiros 8 caracteres hexadecimais do SHA-256 do valor) ou o ID da chave no KMS.
+- **Segredos** (senhas, *tokens*, chaves privadas, *connection strings*): nunca registrar o valor. Registrar tipo, localização (arquivo:linha, recurso) e, quando necessário distinguir ocorrências, o ID da chave no KMS ou um HMAC-SHA-256 com chave do engajamento guardada fora do relatório. **Nunca** registrar *hash* simples de senhas, PINs ou *tokens* curtos (permitem confirmação por dicionário).
 - **Dados pessoais:** preferir contagens e metadados a registros; quando inevitável, mascarar (ex.: `j***@example.com`) e limitar ao mínimo que prova o fato.
 - **Capturas de tela e *logs*:** recortar ou desfocar campos sensíveis antes de anexar.
 - **Dados de outro tenant ou de clientes reais** observados durante um teste autorizado: registrar apenas o fato (ex.: "retornou registro pertencente a outro tenant; ID interno mascarado"), interromper o teste naquele vetor e comunicar o responsável.
@@ -102,9 +105,9 @@ Cada evidência recebe um `EV-NNN` e é registrada no [T11](../templates/T11-rel
 ## 7. Integridade, guarda e validade
 
 - Artefatos brutos recebem hash SHA-256 no momento da coleta e são guardados em local com controle de acesso definido pelo responsável do sistema.
-- Retenção: conforme a política da organização e obrigações legais; na ausência de política, manter pelo menos até a próxima avaliação completa do sistema e registrar essa premissa.
+- Redigir no momento da coleta sempre que possível. Artefatos brutos com segredos ou dados pessoais só cifrados, fora do repositório e do *workspace* versionado. Retenção: conforme a política da organização e obrigações legais; na ausência de política, até o encerramento do ciclo de avaliação + 90 dias, com descarte registrado (premissa a registrar).
 - Evidências de incidente seguem cadeia de custódia ([M14](../modules/M14-logging-deteccao-resposta.md)) com, no mínimo: item, hash, custodiante, data/hora de cada transferência e finalidade ([T13](../templates/T13-registro-incidente.md)).
-- **Validade:** a evidência vale para o estado observado do ativo. Mudança relevante no ativo (nova versão, mudança de configuração, nova integração) invalida a evidência para decisões de gate posteriores; o requisito volta a `NOT_TESTED` até nova verificação. Frequências de reverificação em operação contínua são definidas pelos módulos e pelo gate `G7`.
+- **Validade:** a evidência vale para o estado observado do ativo. Uma mudança relevante (definição única em [autorizacao-mudancas.md](autorizacao-mudancas.md#act-4--mudança-em-desenvolvimento)) invalida apenas as evidências cujo objeto foi afetado (componentes, configurações ou integrações alterados), que voltam a `NOT_TESTED` até nova verificação; as demais seguem válidas e são reverificadas na frequência definida pelos módulos e pelo gate `G7`.
 
 ## 8. Cobertura e limitações
 
@@ -119,7 +122,7 @@ Todo relatório (ver [protocolo-respostas.md](protocolo-respostas.md)) traz uma 
 ## 9. Agregação de estados
 
 1. **Requisito com vários escopos** (ex.: vários serviços): o estado agregado é o **pior** entre os escopos, na ordem `FAIL` > `PARTIAL` > `BLOCKED` > `NOT_TESTED` > `PASS`; escopos `NOT_APPLICABLE` são excluídos.
-2. **Amostragem** só sustenta `PASS` agregado quando: o método e o tamanho da amostra estão registrados (`n/N`), a seleção é justificada (risco, representatividade) e a uniformidade da população está evidenciada (ex.: todos os recursos gerados pelo mesmo módulo IaC). Registrar como "PASS (amostra n/N)". Sem isso, o restante fica `NOT_TESTED`. Em `P3`, controles de autorização de *endpoints* críticos não aceitam amostragem.
+2. **Amostragem** só sustenta `PASS` agregado quando: o método e o tamanho estão registrados (`n/N`); a seleção combina risco (todos os itens de maior risco) com sorteio aleatório de semente registrada; o tamanho mínimo é o maior entre 3 e 10% da população; e a uniformidade é evidenciada pela **configuração efetiva** observada (não só pela origem comum, como o mesmo módulo IaC). Registrar como "PASS (amostra n/N)", contado separadamente no registro de gate. Sem isso, o restante fica `NOT_TESTED`. Controles de autorização de *endpoints* críticos não aceitam amostragem em `P2` nem em `P3`.
 3. **Módulo:** reportar a contagem por estado. Um domínio só é considerado conforme quando todos os requisitos `OBRIGATÓRIO` aplicáveis estão em `PASS` ou `NOT_APPLICABLE` justificado, ou cobertos por exceção aprovada e vigente.
 4. **Gate:** a decisão segue [gates.md](gates.md). Exceções aprovadas **não** mudam o estado do requisito: um `FAIL` sob exceção continua `FAIL`, com referência ao `EXC-`.
 
@@ -130,5 +133,12 @@ Todo relatório (ver [protocolo-respostas.md](protocolo-respostas.md)) traz uma 
 | "MFA: PASS (o usuário confirmou)" | Alegação é `E0` | "IAM-001 NOT_TESTED — alegação do usuário (E0). Para verificar: *export* da política do IdP (ACT-1/ACT-2) ou teste negativo em HML (ACT-3 com T12)." |
 | "SAST sem achados, portanto sem injeção de SQL: PASS" | Ferramenta sem achados não prova o controle | "DSO-0xx PASS — SAST roda no pipeline com regras X (EV-021). Controle de consultas parametrizadas: NOT_TESTED além da amostra revisada manualmente (3 de 12 módulos de acesso a dados)." |
 | "Backups OK: PASS (*job* diário com sucesso)" | Sucesso do *job* não prova restauração | "RES-0xx PARTIAL — *jobs* diários com sucesso (EV-030, E2); restauração nunca testada (NOT_TESTED para o critério de restauração, F-019)." |
-| "Testei a chave AWS encontrada no repositório e ela funciona" | Uso de credencial encontrada é ação intrusiva não autorizada | "Segredo do tipo chave de acesso cloud encontrado em `config/prod.env` (impressão `3f9a1c07`). Não foi utilizado. Recomenda-se revogar e rotacionar imediatamente (F-002, Crítico)." |
+| "Testei a chave AWS encontrada no repositório e ela funciona" | Uso de credencial encontrada é ação intrusiva não autorizada | "Segredo do tipo chave de acesso cloud encontrado em `config/prod.env` (ID da chave registrado; valor não copiado). Não foi utilizado. Recomenda-se revogar e rotacionar imediatamente (F-002, Crítico)." |
 | "Item não aplicável: projeto pequeno" | Porte não é inaplicabilidade | "Requisito aplicável; NOT_TESTED por falta de tempo nesta rodada; incluído no plano (T06)." |
+
+## 11. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-05 | Chief Security Architect | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Chief Security Architect | Cadeia de custódia mínima; E3 em HML com paridade E2; independência em P2/P3; *secret scanners* sem verificação ativa; evidência do usuário em P3; sem ferramenta não se estima *hash*/horário; impressão digital por HMAC ou ID de KMS; retenção de brutos; invalidação só do objeto afetado; amostragem com mínimo e sorteio (exemplos e revisão REV-A) |

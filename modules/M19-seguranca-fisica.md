@@ -104,7 +104,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Instalações com ativos de TI próprios (salas técnicas, data centers, armários de rede).
-- **Requisito:** Restringir acesso físico às áreas técnicas por controle individual: fechadura com chave controlada e registro de portadores (P1), ou crachás nominais com lista de acesso por área e registro de eventos (P2/P3). Proibir cartões ou chaves compartilhados, manter lista de portadores com dono, remover acesso de quem muda de função ou sai em até 1 dia útil, e retomar chaves e crachás no desligamento. Rever a lista de acesso a cada 6 meses (P1) ou 3 meses (P2/P3).
+- **Requisito:** Restringir acesso físico às áreas técnicas por controle individual: fechadura com chave controlada e registro de portadores (P1), ou crachás nominais com lista de acesso por área e registro de eventos (P2/P3). Proibir cartões ou chaves compartilhados, manter lista de portadores com dono, remover o acesso físico de quem se desliga no encerramento do vínculo, junto com o acesso lógico (dono do tópico: IAM-015, M03), e de quem muda de função em até 1 dia útil, retomando chaves e crachás no desligamento. Rever a lista de acesso a cada 6 meses (P1) ou 3 meses (P2/P3).
 - **Verificação:** ACT-1: ler lista de acesso e registros do controle de acesso; comparar à lista de colaboradores ativos do RH; ACT-2: inspeção (observação) in loco da porta e da fechadura, se autorizado e acompanhado.
 - **Evidência:** Lista de acesso por área com data da revisão (E1); exportação dos eventos de acesso, redigida (E2); relatório de observação in loco (E2).
 - **PASS:** Acesso individual, lista revisada no prazo, sem portadores desligados, e portas das áreas técnicas trancadas na inspeção.
@@ -152,8 +152,8 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Instalações com servidores, armazenamento ou rede cuja indisponibilidade ou dano afete o escopo.
-- **Requisito:** Alimentar os equipamentos críticos por UPS dimensionada para tempo suficiente de desligamento ordenado ou de transferência para gerador (mínimo de 10 minutos em P1; autonomia definida em função do RTO em P2/P3); em P2/P3 prover gerador ou alimentação alternativa, refrigeração dimensionada com margem e alerta de temperatura, e testes periódicos (UPS e baterias a cada 12 meses; gerador sob carga a cada 6 meses em P3). Registrar capacidade, autonomia e resultados dos testes e vincular as metas ao RTO do M15.
-- **Verificação:** ACT-1: ler a documentação de capacidade, os registros de manutenção e testes; ACT-2: consultar o painel de monitoramento de energia e temperatura da instalação (somente leitura). Testes sob carga (ACT-3, T12) só com aprovação da administração predial, janela e plano de reversão.
+- **Requisito:** Alimentar os equipamentos críticos por UPS dimensionada para tempo suficiente de desligamento ordenado ou de transferência para gerador (mínimo de 10 minutos em P1; autonomia definida em função do RTO em P2/P3); em P2/P3 prover gerador ou alimentação alternativa, refrigeração dimensionada com margem e alerta de temperatura, e testes periódicos com cadência definida pelo fabricante ou pela norma local (referência: NFPA 110 prevê exercício mensal do gerador e teste anual sob carga; UPS e baterias conforme o fabricante), registrando a fonte adotada. Registrar capacidade, autonomia e resultados dos testes e vincular as metas ao RTO do M15.
+- **Verificação:** ACT-1: ler a documentação de capacidade, os registros de manutenção e testes; ACT-2: consultar o painel de monitoramento de energia e temperatura da instalação (somente leitura). Testes sob carga (ACT-3, T12) são conduzidos pela equipe predial ou de infraestrutura, não pelo agente (que planeja e acompanha), e só com aprovação da administração predial, janela e plano de reversão. ⛔ PARE: teste com risco à carga de produção exige T07/T08 aprovado antes.
 - **Evidência:** Registros de manutenção e teste (E1); captura do painel (E2); laudo de teste sob carga (E3), quando houver.
 - **PASS:** UPS e refrigeração dimensionadas e testadas no prazo, autonomia compatível com RTO, alertas ativos.
 - **FAIL:** Equipamento crítico sem UPS ou refrigeração, UPS sem teste há mais de 12 meses, ou autonomia incompatível com RTO. PARTIAL quando o dimensionamento existe sem teste recente.
@@ -236,7 +236,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Escritórios, salas de operações e áreas onde se lida com dados do escopo em papel ou em tela, incluindo áreas compartilhadas e de atendimento.
-- **Requisito:** Definir e comunicar política de mesa limpa (documentos e mídias classificadas guardados em armário trancado quando fora de uso; *whiteboards* apagados) e de bloqueio de tela (bloqueio automático após no máximo 5 minutos de inatividade e bloqueio manual ao afastar-se, aplicado por política de dispositivo, ver M09). Inspecionar por amostra a cada trimestre (P3) ou semestre (P2) e registrar resultados e ações. Em áreas públicas, posicionar telas fora da visão externa ou usar filtros de privacidade.
+- **Requisito:** Definir e comunicar política de mesa limpa (documentos e mídias classificadas guardados em armário trancado quando fora de uso; *whiteboards* apagados) e de bloqueio de tela (bloqueio automático após o intervalo de inatividade fixado em M09 SYS-008 (valor de referência comum: até 15 minutos, menor conforme o risco; ex.: CIS Benchmarks, PCI DSS 8.2.8) e bloqueio manual ao afastar-se, aplicado por política de dispositivo, ver M09). Inspecionar por amostra a cada trimestre (P3) ou semestre (P2) e registrar resultados e ações. Em áreas públicas, posicionar telas fora da visão externa ou usar filtros de privacidade.
 - **Verificação:** ACT-1: ler a política e relatórios de inspeção; ACT-2: observar a configuração de bloqueio de tela na política de dispositivos (M09) e fazer inspeção por amostra autorizada.
 - **Evidência:** Política (E1); relatório de inspeção com percentual de conformidade (E2); configuração de bloqueio (E2).
 - **PASS:** Política publicada, bloqueio automático por configuração e inspeções no prazo com tratamento de desvios.
@@ -287,9 +287,9 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Instalação com RTO inferior a 4 horas para o escopo ou dependência de gerador.
 - **Requisito:** Executar testes de transferência para gerador e de autonomia da UPS em janela aprovada pela administração predial, com plano de reversão e acompanhamento dos sistemas críticos; registrar resultados e corrigir falhas em prazo definido.
-- **Verificação:** ACT-1: ler laudos de teste; ACT-3 (com T12, janela aprovada): acompanhar o teste e conferir os alertas gerados.
+- **Verificação:** ACT-1: ler laudos de teste; ACT-3 (com T12, janela aprovada): acompanhar o teste conduzido pela equipe predial e conferir os alertas gerados. ⛔ PARE: risco à carga de produção exige T07/T08.
 - **Evidência:** Laudo do teste (E1); alertas e eventos gerados (E2).
-- **PASS:** Teste dentro do prazo (12 meses) com falhas corrigidas.
+- **PASS:** Teste dentro da cadência adotada em PHY-006 (fabricante ou norma local, com fonte) e falhas corrigidas.
 - **FAIL:** Falha no teste sem correção, ou teste nunca executado.
 - **Gates:** G7
 - **Referências:** NIST SP 800-53 Rev. 5 (PE-11, CP-8); ISO/IEC 27002:2022 (7.11)
@@ -370,11 +370,11 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 
 ## 10. Exceções e escalonamento
 
-**Pode ser excepcionado (T10, prazo máximo de 6 meses, com controles compensatórios):** ausência de gerador quando o RTO tolera a perda (compensar com procedimento de desligamento ordenado e carga reduzida); CFTV ausente em sala pequena de `P1` (compensar com lacres, registro de chaves e revisão semanal); controle de acesso por chave em vez de crachá (compensar com registro nominal e troca de fechadura em saída de portador); refrigeração sem redundância (compensar com monitoramento de temperatura e plano de desligamento).
+**Pode ser excepcionado (T10, com controles compensatórios; duração máxima conforme a severidade residual, risco-excecoes §9):** ausência de gerador quando o RTO tolera a perda (compensar com procedimento de desligamento ordenado e carga reduzida); CFTV ausente em sala pequena de `P1` (compensar com lacres, registro de chaves e revisão semanal); controle de acesso por chave em vez de crachá (compensar com registro nominal e troca de fechadura em saída de portador); refrigeração sem redundância (compensar com monitoramento de temperatura e plano de desligamento).
 
 **Não pode ser excepcionado:** descarte sem sanitização comprovada; equipamento com dados em instalação sem controle algum de acesso; teste físico sem T12 e autorizações; acesso desacompanhado de visitantes em sala crítica sem aprovação.
 
-**Aprovação:** responsável de infraestrutura e responsável de segurança para exceções médias; autoridade de risco (executivo) para exceção em data center ou em sala com dados críticos. **Escalar:** evento físico com suspeita de comprometimento aciona PHY-012, M14 e jurídico; riscos à segurança de pessoas têm prioridade absoluta e vão aos responsáveis de segurança patrimonial e às autoridades.
+**Aprovação:** conforme a tabela da seção 8 de core/risco-excecoes.md (severidade residual × perfil), sem reescrevê-la; pode ser mais restritivo (p. ex., autoridade de risco para data center ou sala com dados críticos). **Escalar:** evento físico com suspeita de comprometimento aciona PHY-012, M14 e jurídico; riscos à segurança de pessoas têm prioridade absoluta e vão aos responsáveis de segurança patrimonial e às autoridades.
 
 ## 11. Riscos de implementação e rollback
 
@@ -415,9 +415,9 @@ recebimento: 2026-12-02 14:30Z lacre conferido: sim | serie conferida: sim
 **Agente (FORTRESS, modo `AH`, assumindo `P2`; premissa registrada):** "Não posso afirmar que está tudo seguro; posso dizer o que verifiquei e o que não. Estados:
 - PHY-001: `PARTIAL`: o armário de rede está listado, mas a residência do diretor não consta no inventário de instalações.
 - PHY-002 e PHY-008: `NOT_TESTED`: preciso ver a fechadura e a lista de chaves em inspeção autorizada.
-- PHY-004 e PHY-C04: `FAIL`: backup em fita fora do local, sem cifra confirmada nem cofre ou controle de acesso, é `E0` (alegação); tratamento prioritário.
+- PHY-001, PHY-009 e PHY-C04: `NOT_TESTED`: fitas de backup na residência do diretor são só alegação (`E0`); não declaro `FAIL` sem confirmação documentada do dono (E1/E2). PHY-004 não se aplica (acesso a data center e salas críticas).
 - PHY-010: `NOT_TESTED`: sem registros de sanitização.
-Artefatos: T02 atualizado, achado F-001 (mídias de backup sem controle, severidade Alto, confiança Média) e T06 com ações: cifrar as fitas (M07), definir cofre ou instalação adequada, registrar custódia. ⛔ PARE: mover as fitas ou alterar o armazenamento exige aprovação (T07) do responsável pelo backup; uma inspeção in loco depende da sua autorização e do acompanhamento do responsável pelo escritório. Não executarei testes físicos; se quiser testar a entrada, precisaremos de T12, parecer jurídico e autorização da administração predial."
+Artefatos: T02 atualizado, hipótese F-001 (mídias de backup possivelmente sem controle; confiança Baixa, severidade potencial Alto, a verificar) e T06 com ações: cifrar as fitas (M07), definir cofre ou instalação adequada, registrar custódia. ⛔ PARE: mover as fitas ou alterar o armazenamento exige aprovação (T07) do responsável pelo backup; uma inspeção in loco depende da sua autorização e do acompanhamento do responsável pelo escritório. Não executarei testes físicos; se quiser testar a entrada, precisaremos de T12, parecer jurídico e autorização da administração predial."
 
 ## 14. Referências oficiais
 
@@ -454,3 +454,4 @@ Artefatos: T02 atualizado, achado F-001 (mídias de backup sem controle, severid
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Enterprise & Insider Risk — Terceiros e Física | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-C (RC-007, RC-056, RC-068, RC-069, RC-070, RC-071) |

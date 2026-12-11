@@ -38,7 +38,7 @@
 
 | Nível | Templates |
 |---|---|
-| Pontual | Nenhum, salvo `ACT-3` (T12) ou `ACT-6` (T07, T08) |
+| Pontual | Conforme a classe de ação: T12 para `ACT-3` e para `ACT-2` em `P3`; T09 e *rollback* para `ACT-5`; T07/T08 para `ACT-6` |
 | Projeto | T01, T02, T03, T04, T09, T11; em `AH`, também T05 e T06 |
 | Programa | Todos os aplicáveis, mais T14 |
 

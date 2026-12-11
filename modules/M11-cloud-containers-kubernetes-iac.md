@@ -103,7 +103,7 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo uso de provedor de nuvem (pública, privada ou híbrida).
-- **Requisito:** Manter inventário de contas/assinaturas/projetos vinculado a uma organização única do provedor (AWS Organizations, Azure Management Groups, GCP Organization), com ambientes `prod` e não-`prod` em contas/assinaturas/projetos distintos (em `P1` com apenas uma conta, registrar a premissa e aplicar separação lógica por rede e IAM), documentar a matriz de responsabilidade compartilhada por tipo de serviço (IaaS, PaaS, SaaS, serverless) e exigir tags/labels de propriedade (`owner`, `env`, `data-class`) em todo recurso provisionado por IaC, com a política de tags aplicada por mecanismo do provedor (Tag Policy, Azure Policy, Org Policy/labels).
+- **Requisito:** Manter inventário de contas/assinaturas/projetos vinculado a uma organização única do provedor (AWS Organizations, Azure Management Groups, GCP Organization), com ambientes `prod` e não-`prod` em contas/assinaturas/projetos distintos (em `P1` com apenas uma conta, registrar a premissa e aplicar separação lógica por rede e IAM), documentar a matriz de responsabilidade compartilhada por tipo de serviço (IaaS, PaaS, SaaS, serverless) e exigir tags/labels de propriedade (`owner`, `env`, `data-class`) em todo recurso provisionado por IaC, com a política de tags aplicada por mecanismo que impeça criar recurso sem tag (AWS SCP com condição `aws:RequestTag`/`aws:TagKeys` ou regra AWS Config `required-tags`; Azure Policy; Org Policy/labels); AWS Tag Policy só padroniza valores e não é *enforcement*.
 - **Verificação:** ACT-1: inspecionar o export da hierarquia da organização, a matriz de responsabilidade e a política de tags; ACT-2 (com autorização, credencial read-only): listar recursos sem as tags obrigatórias e contas fora da organização.
 - **Evidência:** Export da hierarquia e do inventário T02 (E2); relatório de recursos sem tag com contagem (E2); matriz de responsabilidade (E1).
 - **PASS:** Todas as contas estão na organização, `prod` está separado de não-`prod`, a matriz existe e recursos sem tag obrigatória são 0 ou têm EXC aprovada.
@@ -115,7 +115,7 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda conta raiz (AWS), administrador global (Azure/Entra) ou super administrador (GCP/Workspace/Cloud Identity) e equivalentes em nuvem privada.
-- **Requisito:** Exigir MFA resistente a phishing (FIDO2/WebAuthn) na conta raiz/global, sem chaves de acesso de longa duração associadas, com e-mail e telefone de recuperação em caixa de grupo controlada, uso restrito a tarefas que exigem a conta raiz e cada uso alertado e registrado; contas de emergência seguem o procedimento de *break-glass* de M04, e o dia a dia usa identidades federadas com privilégio mínimo (ver M03 e M04).
+- **Requisito:** Exigir MFA resistente a phishing (FIDO2/WebAuthn) na conta raiz/global, sem chaves de acesso de longa duração associadas, com e-mail e telefone de recuperação em caixa de grupo controlada, uso restrito a tarefas que exigem a conta raiz e cada uso alertado e registrado; contas de emergência seguem o procedimento de *break-glass* de M04, preferindo, em contas-membro AWS, o gerenciamento centralizado de acesso raiz do AWS Organizations (remoção das credenciais raiz das contas-membro), e o dia a dia usa identidades federadas com privilégio mínimo (ver M03 e M04).
 - **Verificação:** ACT-1: inspecionar relatório de credenciais da conta raiz (existência de chaves, MFA, último uso) e a regra de alerta de uso da raiz; ACT-3 (com T12, em conta de teste/sandbox): confirmar que o login raiz sem o segundo fator resistente a phishing é recusado.
 - **Evidência:** Relatório de credenciais/export de métodos de autenticação redigido (E2); regra de alerta e teste de disparo (E3 em `P2`/`P3`).
 - **PASS:** MFA resistente a phishing ativo, zero chaves na conta raiz, alerta de uso configurado e testado.
@@ -151,7 +151,7 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Ambientes em que equipes ou pipelines podem criar papéis, políticas ou atribuições de IAM.
-- **Requisito:** Impor *permission boundaries* (AWS), *deny assignments*/PIM (Azure) ou IAM Deny/condições (GCP) a quem cria identidades de workload e a papéis de pipeline; restringir `iam:PassRole`, `Microsoft.Authorization/roleAssignments/write`, `iam.serviceAccounts.actAs`, `setIamPolicy` e equivalentes a recursos e papéis nominados; habilitar analisador de acesso externo (IAM Access Analyzer, Entra permissions management/Defender CIEM, Policy Analyzer) e tratar achados de acesso entre contas/público em até o SLA de [risco-excecoes.md](../core/risco-excecoes.md).
+- **Requisito:** Impor *permission boundaries* (AWS), *deny assignments*/PIM (Azure) ou IAM Deny/condições (GCP) a quem cria identidades de workload e a papéis de pipeline; restringir `iam:PassRole`, `Microsoft.Authorization/roleAssignments/write`, `iam.serviceAccounts.actAs`, `setIamPolicy` e equivalentes a recursos e papéis nominados; habilitar analisador de acesso externo (IAM Access Analyzer, CIEM do Microsoft Defender for Cloud — o Entra permissions management foi retirado em 2025 —, Policy Analyzer); exigir `ExternalId` ou condição equivalente (`sts:ExternalId`, `aws:SourceAccount`/`aws:SourceArn`) em papéis assumíveis por terceiros (SaaS de monitoramento, MSP), contra *confused deputy* e tratar achados de acesso entre contas/público em até o SLA de [risco-excecoes.md](../core/risco-excecoes.md).
 - **Verificação:** ACT-1: inspecionar *boundaries*, restrições nas permissões de escalada e configuração do analisador; ACT-3 (com T12, em conta de teste): com uma identidade de pipeline de teste, tentar criar um papel mais permissivo que o próprio e confirmar a negação.
 - **Evidência:** Export de *boundaries*/condições e do analisador com achados abertos (E2); registro do teste negativo (E3).
 - **PASS:** Escalada por criação/atribuição de papel negada em teste e achados externos/públicos abertos dentro do SLA.
@@ -163,10 +163,10 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Pipelines de CI/CD, aplicações em VMs, containers, funções e clusters que acessam APIs do provedor.
-- **Requisito:** Autenticar o CI no provedor por federação OIDC (GitHub Actions/GitLab CI com *workload identity federation*, IAM Roles Anywhere ou equivalente) com papel de privilégio mínimo por repositório/ambiente e condição restrita às claims `sub`, `aud` e ao *branch*/ambiente de produção; usar identidade gerenciada do provedor (papel de instância, Managed Identity, Workload Identity, IRSA/EKS Pod Identity) nos workloads; proibir chaves estáticas e *service account keys* exportadas, com credenciais temporárias de duração máxima de 1 hora, e registrar EXC com prazo para qualquer exceção legada. Rotacionar credenciais de workload em produção é ⛔ PARE (ACT-6, T07 e T08). A gestão de segredos em si é de M07 e o uso no CI é de M12.
+- **Requisito:** Autenticar o CI no provedor por federação OIDC (GitHub Actions/GitLab CI com *workload identity federation*; IAM Roles Anywhere é alternativa por certificado X.509, não OIDC) com papel de privilégio mínimo por repositório/ambiente e condição restrita às claims `sub`, `aud` e ao *branch*/ambiente de produção; usar identidade gerenciada do provedor (papel de instância, Managed Identity, Workload Identity, IRSA/EKS Pod Identity) nos workloads; proibir chaves estáticas e *service account keys* exportadas, com credenciais temporárias de curta duração (valor de referência FORTRESS: até 1 hora, ajustável por política documentada para *builds* longos e encadeamento de papéis), e registrar EXC com prazo para qualquer exceção legada. Rotacionar credenciais de workload em produção é ⛔ PARE (ACT-6, T07 e T08). A gestão de segredos em si é de M07 e o uso no CI é de M12.
 - **Verificação:** ACT-1: inspecionar *trust policies*/federações (condições `sub`/`aud`) e listar chaves estáticas e *service account keys* ativas; ACT-2 (com autorização): relatório de credenciais por idade e último uso.
 - **Evidência:** Export das *trust policies* redigido (E2); relatório de chaves estáticas ativas com 0 ou EXC (E2); execução de CI com `AssumeRole`/token federado sem segredo no repositório (E2).
-- **PASS:** CI e workloads usam credenciais temporárias via federação/identidade gerenciada, a condição `sub` restringe repositório e ambiente, e não há chave estática ativa sem EXC.
+- **PASS:** CI e workloads usam credenciais temporárias via federação/identidade gerenciada, a condição `sub` restringe repositório e ambiente, e não há chave estática ativa sem EXC; duração das credenciais dentro do valor de referência ou da política documentada.
 - **FAIL:** Chave de acesso estática no CI ou em workload sem EXC, ou *trust policy* aceitando qualquer repositório/`sub: *`. PARTIAL quando há federação mas a condição `sub` é ampla.
 - **Gates:** G3, G4, G6, G7
 - **Referências:** OWASP Non-Human Identities Top 10 (2025); NIST SP 800-53 Rev. 5 (IA-5, AC-6); GitHub Actions OpenID Connect hardening guide; AWS IAM roles for OIDC; GCP Workload Identity Federation; Azure workload identity federation
@@ -175,10 +175,10 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** VMs e nós de cluster em nuvem com serviço de metadados (EC2 IMDS, Azure IMDS, GCE metadata server) e equivalentes em nuvem privada.
-- **Requisito:** Exigir IMDSv2 (sessão por token, `HttpTokens=required`) e limite de saltos `HttpPutResponseHopLimit=1` em novas VMs e nós AWS, com mesma proteção equivalente (cabeçalho obrigatório `Metadata: true`, metadata server com identidade de workload, desabilitar metadados legados v1) em Azure e GCP; bloquear o acesso de pods ao endereço de metadados por NetworkPolicy/egress e usar identidade de workload por pod em vez do papel do nó (ver CLD-018); aplicar por guardrail (CLD-003) ou política que negue instâncias sem IMDSv2.
+- **Requisito:** Exigir IMDSv2 (sessão por token, `HttpTokens=required`) e limite de saltos `HttpPutResponseHopLimit=1` em novas VMs e nós AWS, com proteção equivalente por provedor: Azure (o cabeçalho `Metadata: true` é obrigatório por projeto, não é controle configurável; restringir o acesso de pods e usar Managed Identity/Workload Identity) e GCP (`v1` é o endpoint atual; desabilitar apenas os endpoints legados `v0.1`/`v1beta1` via `disable-legacy-endpoints` e usar Workload Identity); critério objetivo: o pod não obtém credenciais do nó, liberando explicitamente o servidor de metadados do GKE Workload Identity (169.254.169.254) e, sob *default deny* de egresso (CLD-018), o agente do EKS Pod Identity (169.254.170.23); usar identidade de workload por pod em vez do papel do nó (ver CLD-018); aplicar por guardrail (CLD-003) ou política que negue instâncias sem IMDSv2.
 - **Verificação:** ACT-1: inspecionar templates de IaC e configuração de instâncias/launch templates/grupos de nós; ACT-2 (com autorização): listar instâncias com IMDSv1 habilitado; ACT-3 (com T12, em ambiente de teste): de um pod de teste, tentar alcançar o endereço de metadados e confirmar o bloqueio.
 - **Evidência:** Saída da listagem de instâncias com `HttpTokens` (E2); registro do teste negativo de pod (E3 em `P2`/`P3`).
-- **PASS:** Nenhuma instância com IMDSv1 sem EXC e pods sem acesso ao metadados do nó.
+- **PASS:** Nenhuma instância com IMDSv1 sem EXC e pods que não obtêm credenciais do nó (mantido o acesso legítimo do Workload Identity/Pod Identity).
 - **FAIL:** Instância de produção com IMDSv1 ativo, ou pod que alcança credenciais do nó. PARTIAL quando o padrão de novas instâncias é seguro mas há instâncias legadas listadas com plano.
 - **Gates:** G4, G6, G7
 - **Referências:** AWS EC2 IMDSv2 documentation; Azure Instance Metadata Service documentation; GCP metadata server documentation; MITRE ATT&CK (Cloud Instance Metadata API); CWE-918
@@ -190,7 +190,7 @@ Premissa de partida sem informação: `P2`.
 - **Requisito:** Habilitar a trilha de eventos de gerenciamento em todas as contas e regiões (AWS CloudTrail em trilha organizacional multirregião, Azure Activity Log e logs de diagnóstico, GCP Cloud Audit Logs Admin Activity e Data Access para serviços sensíveis) e eventos de dados para storage e segredos sensíveis em `P2`/`P3`; entregar a destino de conta separada com versão/imutabilidade e validação de integridade, restringir a quem pode alterar, apagar ou desabilitar a trilha (guardrail de CLD-003) e alertar sobre qualquer alteração na configuração de auditoria. Centralização, retenção, SIEM e detecção são de M14.
 - **Verificação:** ACT-1: inspecionar a configuração da trilha, o destino e as políticas de acesso; ACT-2 (com autorização): listar contas/regiões sem trilha ativa e confirmar validação de integridade; ACT-3 (com T12, em conta de teste): tentar desabilitar a trilha com identidade não privilegiada e confirmar a negação e o alerta.
 - **Evidência:** Export da configuração das trilhas e do destino (E2); lista de cobertura por conta/região (E2); registro do teste negativo (E3 em `P2`/`P3`).
-- **PASS:** Cobertura de 100% das contas e regiões ativas, destino protegido e alteração de auditoria alertada.
+- **PASS:** Cobertura de 100% das contas e das regiões habilitadas (ou regiões não usadas bloqueadas por guardrail, CLD-003), destino protegido e alteração de auditoria alertada.
 - **FAIL:** Conta ou região sem auditoria, destino gravável pela própria conta de workload, ou ausência de alerta de desativação. PARTIAL quando há trilha mas sem proteção de integridade ou sem eventos de dados em recursos sensíveis (`P2`/`P3`).
 - **Gates:** G1, G4, G7
 - **Referências:** CIS Benchmarks (cloud Foundations, Logging); NIST SP 800-53 Rev. 5 (AU-2, AU-9, AU-12); NIST SP 800-92; CSA CCM v4 (LOG); MITRE ATT&CK (Impair Defenses)
@@ -259,11 +259,11 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda imagem de container promovida a homologação ou produção.
-- **Requisito:** Varrer cada imagem por vulnerabilidades conhecidas e por segredos embutidos no *build* (Trivy, Grype, Clair ou equivalente) e bloquear a promoção quando houver vulnerabilidade `Crítica` com correção disponível ou explorada em CISA KEV, salvo EXC com prazo; varrer de novo imagens em execução com a base de vulnerabilidades atualizada (varredura contínua no registry) em intervalo máximo de 7 dias em `P2`/`P3` (30 dias em `P1`) e reconstruir imagens afetadas; manter *tags* imutáveis em produção.
+- **Requisito:** Varrer cada imagem por vulnerabilidades conhecidas e por segredos embutidos no *build* (Trivy, Grype, Clair ou equivalente) e aplicar o limiar de bloqueio de promoção e a cadência de revarredura contínua definidos em SCM-003 e SCM-017 (M13, donos do limiar e da cadência) e em G3-3 de [gates.md](../core/gates.md), sem valores próprios aqui; reconstruir imagens afetadas; manter *tags* imutáveis em produção.
 - **Verificação:** ACT-1: inspecionar a etapa de varredura no pipeline, o limiar de bloqueio e a configuração do registry; ACT-2: executar varredura local de uma imagem de produção e comparar com o relatório do pipeline.
 - **Evidência:** Relatório da varredura por imagem com data e versão da base (E2); registro de bloqueio de promoção ou de EXC (E2).
-- **PASS:** Etapa de varredura obrigatória, limiar aplicado, varredura contínua dentro do intervalo e nenhuma imagem de produção com `Crítica` explorável sem EXC.
-- **FAIL:** Imagem em produção sem varredura recente, ou com vulnerabilidade `Crítica` com correção e sem EXC. PARTIAL quando a varredura existe mas é apenas informativa (sem bloqueio).
+- **PASS:** Etapa de varredura obrigatória, limiar de SCM-003 aplicado, varredura contínua dentro da cadência de SCM-017 e nenhuma imagem de produção acima do limiar sem EXC.
+- **FAIL:** Imagem em produção sem varredura recente, ou acima do limiar de SCM-003 sem EXC. PARTIAL quando a varredura existe mas é apenas informativa (sem bloqueio).
 - **Gates:** G3, G6, G7
 - **Referências:** NIST SP 800-190; CISA Known Exploited Vulnerabilities Catalog; OWASP Docker Security Cheat Sheet; CIS Controls v8.1 (7); NIST SP 800-53 Rev. 5 (RA-5)
 
@@ -271,11 +271,11 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Clusters Kubernetes gerenciados (EKS, AKS, GKE) ou autogerenciados.
-- **Requisito:** Desabilitar autenticação anônima (`--anonymous-auth=false` ou equivalente gerenciado, sem *bindings* para `system:anonymous`/`system:unauthenticated`), exigir autenticação por IdP corporativo (OIDC) ou identidade do provedor com MFA para humanos, restringir o endpoint do API server a rede privada ou a faixas autorizadas (endpoint público somente com lista de CIDRs de origem, aprovada por EXC em `P3`), usar TLS e `authorization-mode=Node,RBAC`, proibir `AlwaysAllow`, e impedir acesso de contas compartilhadas e de *tokens* estáticos de longa duração.
-- **Verificação:** ACT-1: inspecionar configuração do cluster (IaC, console, `kube-apiserver` flags quando autogerenciado) e *bindings* anônimos; ACT-2 (com autorização): verificar o acesso ao endpoint sem credenciais com no máximo 3 requisições a partir de rede externa de teste e confirmar `401`/`403` ou inacessibilidade.
+- **Requisito:** Restringir a autenticação anônima (`--anonymous-auth=false` quando o controle da flag é do operador; em K8s ≥ 1.31 preferir `AuthenticationConfiguration` com anônimo limitado a `/healthz`, `/livez`, `/readyz`; em gerenciado, o que o provedor expõe), aceitando apenas os *bindings* padrão de descoberta/saúde (`system:public-info-viewer`, `system:discovery`) e proibindo qualquer outro *binding* para `system:anonymous`/`system:unauthenticated`, exigir autenticação por IdP corporativo (OIDC) ou identidade do provedor com MFA para humanos, restringir o endpoint do API server a rede privada ou a faixas autorizadas (endpoint público somente com lista de CIDRs de origem, aprovada por EXC em `P3`), usar TLS e `authorization-mode=Node,RBAC`, proibir `AlwaysAllow`, e impedir acesso de contas compartilhadas e de *tokens* estáticos de longa duração.
+- **Verificação:** ACT-1: inspecionar configuração do cluster (IaC, console, `kube-apiserver` flags quando autogerenciado) e *bindings* anônimos; ACT-2 (com autorização escrita e credencial de leitura): `kubectl auth can-i --list --as=system:anonymous` e verificar o acesso ao endpoint sem credenciais com no máximo 3 requisições a partir de rede externa de teste e confirmar `401`/`403` ou inacessibilidade.
 - **Evidência:** Export da configuração do endpoint e dos métodos de autenticação (E2); resultado do teste sem credenciais (E3 em `P2`/`P3`).
-- **PASS:** Endpoint privado ou restrito por CIDR, sem acesso anônimo, autenticação por IdP e RBAC ativo.
-- **FAIL:** API server acessível da internet sem restrição de origem, acesso anônimo permitido ou `AlwaysAllow`. PARTIAL quando o endpoint é público restrito por CIDR amplo (ex.: `/8`).
+- **PASS:** Endpoint privado ou restrito por CIDR, anônimo limitado aos *bindings* padrão de saúde/descoberta, autenticação por IdP e RBAC ativo.
+- **FAIL:** API server acessível da internet sem restrição de origem, acesso anônimo além dos *bindings* padrão de saúde/descoberta, ou `AlwaysAllow`. PARTIAL quando o endpoint é público restrito por CIDR amplo (ex.: `/8`).
 - **Gates:** G1, G4, G6, G7
 - **Referências:** CIS Kubernetes Benchmark (Control Plane Configuration); OWASP Kubernetes Top 10; NIST SP 800-190; Kubernetes documentation (Controlling Access to the Kubernetes API); NIST SP 800-53 Rev. 5 (AC-3, IA-2)
 
@@ -284,7 +284,7 @@ Premissa de partida sem informação: `P2`.
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo cluster Kubernetes.
 - **Requisito:** Conceder papéis por *namespace* com `Role`/`RoleBinding`, restringir `ClusterRoleBinding` a administradores nominados via grupo do IdP, proibir `cluster-admin` para aplicações e *service accounts* de workload, proibir curingas (`*`) em `verbs`, `resources` e `apiGroups`, bloquear os verbos `escalate`, `bind`, `impersonate` e o acesso a `secrets` e `pods/exec` salvo justificativa, criar *service account* dedicada por aplicação e definir `automountServiceAccountToken: false` em pods e SAs que não chamam a API do cluster; usar tokens projetados de curta duração (*bound service account tokens*).
-- **Verificação:** ACT-1: exportar `ClusterRoleBinding`/`RoleBinding` e analisar com `kubectl auth can-i --list`, `rbac-tool`, KubiScan ou kubescape; ACT-3 (com T12, em homologação): com a *service account* de uma aplicação de teste, tentar listar `secrets` do cluster e confirmar a negação.
+- **Verificação:** ACT-1: analisar *exports* de `ClusterRoleBinding`/`RoleBinding` fornecidos pelo usuário com `rbac-tool`, KubiScan ou kubescape; ACT-2 (com autorização escrita, `AUT-`, e credencial de leitura): consulta direta ao cluster, inclusive `kubectl auth can-i --list`; ACT-3 (com T12, em homologação): com a *service account* de uma aplicação de teste, tentar listar `secrets` do cluster e confirmar a negação.
 - **Evidência:** Lista de *bindings* privilegiados com dono e justificativa (E2); relatório de curingas e de pods com `automountServiceAccountToken` ativo desnecessário (E2); teste negativo (E3 em `P2`/`P3`).
 - **PASS:** Nenhuma aplicação com `cluster-admin` ou curingas, *automount* desligado onde não necessário e administradores nominados.
 - **FAIL:** Aplicação ou *service account* padrão com `cluster-admin`, ou papéis com curingas sem EXC. PARTIAL quando há papéis amplos apenas em *namespaces* de plataforma, documentados.
@@ -295,7 +295,7 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo cluster Kubernetes.
-- **Requisito:** Aplicar Pod Security Admission com perfil `restricted` (`enforce`) nos *namespaces* de aplicação, `baseline` no mínimo em *namespaces* de plataforma com EXC para o que exigir `privileged`; em `P2`/`P3`, instalar controlador de admissão por política (OPA Gatekeeper ou Kyverno) com regras que exijam: imagens de registries autorizados (ver M12), *digest* ou *tag* não `latest`, `resources.limits`, não-root, rootfs somente leitura, ausência de `hostPath`/`hostNetwork`/`privileged` e rótulos de propriedade; implantar as políticas primeiro em modo `audit`/`warn` e só então `enforce`. Passar para `enforce` em cluster de produção é ⛔ PARE (ACT-6, T07 e T08).
+- **Requisito:** Aplicar Pod Security Admission com perfil `restricted` (`enforce`) nos *namespaces* de aplicação, `baseline` no mínimo em *namespaces* de plataforma com EXC para o que exigir `privileged`; em `P2`/`P3`, instalar controlador de admissão por política (OPA Gatekeeper ou Kyverno) com regras que exijam: imagens de registries autorizados (ver M12), *digest* nos *namespaces* de produção (*tag* não `latest` apenas em não produção), `resources.limits`, não-root, rootfs somente leitura, ausência de `hostPath`/`hostNetwork`/`privileged` e rótulos de propriedade; implantar as políticas primeiro em modo `audit`/`warn` e só então `enforce`. Passar para `enforce` em cluster de produção é ⛔ PARE (ACT-6, T07 e T08).
 - **Verificação:** ACT-1: inspecionar rótulos `pod-security.kubernetes.io/*` dos *namespaces* e as políticas de admissão; ACT-3 (com T12, em homologação): tentar criar pod `privileged` e pod com `hostPath` e confirmar a rejeição pelo admission control.
 - **Evidência:** Export dos rótulos de *namespace* e das políticas (E2); registro das criações negadas com mensagem de rejeição (E3).
 - **PASS:** `restricted` em `enforce` nos *namespaces* de aplicação (ou EXC) e rejeição comprovada de pods inseguros; em `P2`/`P3`, políticas de admissão em `enforce`.
@@ -331,11 +331,11 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo cluster; em clusters gerenciados, verificar o que o provedor expõe e registrar o que é de responsabilidade do provedor.
-- **Requisito:** Em clusters autogerenciados, exigir mTLS (`--client-cert-auth`, `--peer-client-cert-auth`), acesso ao etcd restrito ao API server por rede e firewall, permissões de arquivos de dados e certificados restritas (700/600) e *backups* do etcd criptografados (ver M15); em todos, habilitar o *audit logging* da API com política que registre ao menos `Metadata` para todas as requisições e `RequestResponse` para `secrets`, RBAC, `pods/exec` e `serviceaccounts/token` (sem corpo de `secrets`), com envio a destino central protegido (M14). Em clusters gerenciados, habilitar os logs de plano de controle (`audit`, `authenticator`) do provedor.
-- **Verificação:** ACT-1: inspecionar flags e configuração do etcd e a política de auditoria; ACT-2 (com autorização): executar kube-bench para o plano de controle e confirmar entrega de logs ao destino central.
-- **Evidência:** Saída do kube-bench (itens etcd e audit) (E2); política de auditoria e prova de entrega de eventos (E2).
+- **Requisito:** Em clusters autogerenciados, exigir mTLS (`--client-cert-auth`, `--peer-client-cert-auth`), acesso ao etcd restrito ao API server por rede e firewall, permissões de arquivos de dados e certificados restritas (700/600) e *backups* do etcd criptografados (ver M15); em todos, habilitar o *audit logging* da API com política que registre ao menos `Metadata` para todas as requisições, exigindo nível `Metadata` para `secrets`, `configmaps`, `serviceaccounts/token` e `tokenreviews` (os níveis `Request`/`RequestResponse` gravariam valores de segredos e *tokens* emitidos) e reservando `Request`/`RequestResponse` apenas a objetos RBAC (`pods/exec` em `Metadata` ou `Request`), com envio a destino central protegido (M14). Em clusters gerenciados, habilitar os logs de plano de controle (`audit`, `authenticator`) do provedor.
+- **Verificação:** ACT-1: inspecionar flags e configuração do etcd e a política de auditoria; ACT-1: confirmar que nenhuma regra `Request`/`RequestResponse` da política casa `secrets`, `configmaps`, `serviceaccounts/token` ou `tokenreviews`; ACT-2 (com autorização escrita): em cluster gerenciado, usar o relatório CIS do provedor ou kubescape/Polaris pela API com RBAC de leitura e confirmar a entrega de logs ao destino central; kube-bench em nós vivos cria Job/pod privilegiado (`hostPID`, `hostPath`) e exige T12/T07 (e T08 em produção, ⛔ PARE) ou execução fora de produção.
+- **Evidência:** Relatório CIS do provedor, kubescape/Polaris ou saída do kube-bench em ambiente não produtivo (itens etcd e audit) (E2); política de auditoria e prova de entrega de eventos (E2).
 - **PASS:** etcd com mTLS e acesso restrito, auditoria ativa com política mínima e eventos chegando ao destino central.
-- **FAIL:** etcd acessível sem mTLS ou por rede ampla, ou auditoria desabilitada. PARTIAL quando a auditoria está ativa sem política para `secrets`/RBAC.
+- **FAIL:** etcd acessível sem mTLS ou por rede ampla, ou auditoria desabilitada. PARTIAL quando a auditoria está ativa sem política para `secrets`/RBAC. FAIL quando a política grava corpo de `secrets` ou de `serviceaccounts/token` (`Request`/`RequestResponse`).
 - **Gates:** G4, G6, G7
 - **Referências:** CIS Kubernetes Benchmark (etcd, Control Plane Configuration, Logging); Kubernetes documentation (Auditing; Operating etcd clusters); NIST SP 800-53 Rev. 5 (AU-2, SC-8); OWASP Kubernetes Top 10
 
@@ -343,11 +343,11 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo cluster e todo nó (gerenciado ou autogerenciado); *hardening* de SO do nó segue M09.
-- **Requisito:** Manter o cluster e os nós em versão menor do Kubernetes dentro da janela de suporte do projeto ou do provedor (as 3 versões menores mais recentes; confirmar a política vigente) e atualizar a versão com plano em até 90 dias após o fim do suporte anunciado, com correções de segurança aplicadas por atualização de imagem de nó (nós imutáveis ou *node image upgrade*) no SLA de [risco-excecoes.md](../core/risco-excecoes.md); configurar o `kubelet` com `--anonymous-auth=false`, `--authorization-mode=Webhook`, `--read-only-port=0`, `protect-kernel-defaults` e certificados rotativos; avaliar nós contra o CIS Kubernetes Benchmark (ou perfil do provedor) e tratar achados `FAIL`. Atualizar versão em produção é ⛔ PARE (ACT-6, T07 e T08).
-- **Verificação:** ACT-1: inspecionar a versão do cluster, dos nós e o plano de atualização; ACT-2 (com autorização): executar kube-bench nos nós e comparar a versão com a matriz de suporte do provedor.
-- **Evidência:** Saída do kube-bench de nós (E2); versão do cluster e data de fim de suporte (E2).
+- **Requisito:** Manter o cluster e os nós em versão menor do Kubernetes dentro da janela de suporte do projeto ou do provedor (as 3 versões menores mais recentes; confirmar a política vigente) e planejar a atualização antes do fim do suporte anunciado (fora de suporte é FAIL, com EXC no prazo máximo por severidade de [risco-excecoes.md](../core/risco-excecoes.md)), com correções de segurança aplicadas por atualização de imagem de nó (nós imutáveis ou *node image upgrade*) no SLA de [risco-excecoes.md](../core/risco-excecoes.md); configurar o `kubelet` com `--anonymous-auth=false`, `--authorization-mode=Webhook`, `--read-only-port=0`, `protect-kernel-defaults` e certificados rotativos; avaliar nós contra o CIS Kubernetes Benchmark (ou perfil do provedor) e tratar achados `FAIL`. Atualizar versão em produção é ⛔ PARE (ACT-6, T07 e T08).
+- **Verificação:** ACT-1: inspecionar a versão do cluster, dos nós e o plano de atualização; ACT-2 (com autorização escrita): usar o relatório CIS do provedor ou kubescape/Polaris pela API (kube-bench em nós vivos implanta Job privilegiado: exige T12/T07, e T08 em produção, ou execução fora de produção) e comparar a versão com a matriz de suporte do provedor.
+- **Evidência:** Relatório CIS do provedor, kubescape/Polaris ou kube-bench fora de produção (E2); versão do cluster e data de fim de suporte (E2).
 - **PASS:** Versão em suporte, kubelet sem acesso anônimo e achados `FAIL` do benchmark tratados ou com EXC.
-- **FAIL:** Cluster em versão fora de suporte sem plano datado, ou kubelet com acesso anônimo/porta somente leitura aberta. PARTIAL quando fora de suporte há menos de 90 dias com plano aprovado.
+- **FAIL:** Cluster em versão fora de suporte sem plano datado, ou kubelet com acesso anônimo/porta somente leitura aberta. PARTIAL quando a versão está em suporte mas o fim do suporte ocorre sem plano de atualização datado e aprovado.
 - **Gates:** G6, G7
 - **Referências:** CIS Kubernetes Benchmark (Worker Node Security Configuration); Kubernetes documentation (Release and Version Skew policy); NIST SP 800-190; NIST SP 800-40 Rev. 4; NIST SP 800-53 Rev. 5 (SI-2, CM-6)
 
@@ -355,11 +355,11 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo repositório com IaC (Terraform/OpenTofu, CloudFormation, Bicep, Pulumi, Helm, Kustomize, manifestos Kubernetes, Dockerfiles).
-- **Requisito:** Executar varredura estática de IaC no PR e no pipeline (Checkov, KICS, Trivy config, tfsec/terrascan ou equivalente) com limiar de bloqueio para `Crítico`/`Alto`, avaliar o `plan` renderizado contra *policy as code* (OPA/Conftest, Sentinel, Kyverno CLI, Azure Policy, regras do Checkov) que codifique ao menos CLD-003, CLD-009, CLD-011 e CLD-013, versionar as políticas e exigir EXC rastreável (`#checkov:skip` com ID de EXC) para supressões, e rodar a mesma política no admission control quando houver cluster (CLD-017).
+- **Requisito:** Executar varredura estática de IaC no PR e no pipeline (Checkov, KICS, Trivy config — que incorporou o tfsec — ou equivalente; terrascan e kube-hunter sem manutenção ativa são legados: confirmar o estado antes de recomendar) com limiar de bloqueio para `Crítico`/`Alto`, avaliar o `plan` renderizado contra *policy as code* (OPA/Conftest, Sentinel, Kyverno CLI, Azure Policy, regras do Checkov) que codifique ao menos CLD-003, CLD-009, CLD-011 e CLD-013, versionar as políticas e tratar supressões conforme TST-011 (M20, dono do mecanismo): falso positivo = justificativa versionada, revisor e expiração no repositório (estado `FALSO_POSITIVO`, [risco-excecoes.md](../core/risco-excecoes.md) §7); não conformidade real não corrigida = EXC (T10) com autoridade e prazos de [risco-excecoes.md](../core/risco-excecoes.md), referenciada na supressão (`#checkov:skip` com ID), e rodar a mesma política no admission control quando houver cluster (CLD-017).
 - **Verificação:** ACT-1: inspecionar a configuração do pipeline, as políticas e o histórico de bloqueios; ACT-2: executar a varredura localmente sobre o repositório e comparar com o resultado do pipeline; ACT-3 (com T12, em ramo de teste): introduzir recurso inseguro de teste (bucket público) e confirmar que o PR é bloqueado.
 - **Evidência:** Relatório da varredura com versão das regras (E2); PR de teste bloqueado (E3 em `P2`/`P3`).
-- **PASS:** Varredura obrigatória no pipeline, limiar aplicado, políticas versionadas e supressões com EXC.
-- **FAIL:** IaC mesclada sem varredura, limiar apenas informativo ou supressões sem EXC. PARTIAL quando a varredura roda mas não bloqueia, ou cobre só parte dos repositórios.
+- **PASS:** Varredura obrigatória no pipeline, limiar aplicado, políticas versionadas e supressões com justificativa/expiração (falso positivo) ou EXC (não conformidade real).
+- **FAIL:** IaC mesclada sem varredura, limiar apenas informativo ou supressões sem justificativa nem EXC. PARTIAL quando a varredura roda mas não bloqueia, ou cobre só parte dos repositórios.
 - **Gates:** G3, G4
 - **Referências:** NIST SP 800-204D; OWASP Top 10 CI/CD Security Risks (2022); CIS Controls v8.1 (4); NIST SP 800-53 Rev. 5 (CM-3, CM-6); Terraform/OpenTofu documentation; Open Policy Agent documentation
 
@@ -367,10 +367,10 @@ Premissa de partida sem informação: `P2`.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Terraform/OpenTofu, Pulumi e ferramentas com *state* (o *state* contém atributos sensíveis e segredos em texto claro).
-- **Requisito:** Armazenar o *state* em *backend* remoto com criptografia em repouso (chave gerenciada em KMS em `P2`/`P3`), bloqueio de *state* (`lock`), versionamento e *backup*, acesso de leitura e escrita restrito ao papel do pipeline e a administradores nominados, sem acesso público e sem *state* em repositório Git ou em estações de trabalho, e acesso ao *state* registrado em auditoria; marcar atributos sensíveis (`sensitive = true`) e preferir *write-only*/efêmeros ou cofre para evitar segredos no *state*.
-- **Verificação:** ACT-1: inspecionar a configuração do *backend*, a política do bucket/contêiner e as permissões; ACT-2 (com autorização): confirmar ausência de acesso público e de arquivos `*.tfstate` no repositório (varredura de Git).
-- **Evidência:** Export da configuração do *backend* e da política de acesso (E2); resultado da busca de `*.tfstate` em Git (E2).
-- **PASS:** *Backend* remoto criptografado com *lock*, versionado, acesso restrito e nenhum *state* em Git.
+- **Requisito:** Armazenar o *state* em *backend* remoto com criptografia em repouso (chave gerenciada em KMS em `P2`/`P3`), bloqueio de *state* (`lock`; no S3 aceitar `use_lockfile = true`, Terraform ≥ 1.10, pois o *lock* por DynamoDB foi depreciado na 1.11), versionamento e *backup*, acesso de leitura e escrita restrito ao papel do pipeline e a administradores nominados, sem acesso público e sem *state* em repositório Git ou em estações de trabalho, e acesso ao *state* registrado em auditoria; marcar atributos sensíveis (`sensitive = true`) e preferir *write-only*/efêmeros ou cofre para evitar segredos no *state*.
+- **Verificação:** ACT-1: inspecionar a configuração do *backend*, a política do bucket/contêiner e as permissões; ACT-2 (com autorização): confirmar ausência de acesso público e de arquivos `*.tfstate` no repositório (varredura de Git); ACT-3 (com T12, em `P2`/`P3`, ambiente de teste): leitura do *bucket*/contêiner de *state* por identidade não autorizada deve ser negada.
+- **Evidência:** Export da configuração do *backend* e da política de acesso (E2); resultado da busca de `*.tfstate` em Git (E2); teste negativo de leitura por identidade não autorizada (E3 em `P2`/`P3`).
+- **PASS:** *Backend* remoto criptografado com *lock* (`dynamodb_table` ou `use_lockfile`), versionado, acesso restrito (negação testada em `P2`/`P3`) e nenhum *state* em Git.
 - **FAIL:** *State* local ou em Git, bucket público/amplo, ou sem criptografia. PARTIAL quando falta o *lock* ou o versionamento.
 - **Gates:** G3, G4, G6
 - **Referências:** Terraform/OpenTofu documentation (State, Backends, Sensitive Data in State); NIST SP 800-53 Rev. 5 (SC-28, AC-3); OWASP Top 10 CI/CD Security Risks (2022); CIS Controls v8.1 (3)
@@ -380,10 +380,10 @@ Premissa de partida sem informação: `P2`.
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda mudança de infraestrutura via IaC em ambientes além do desenvolvimento.
 - **Requisito:** Gerar o `plan` no PR, revisar o resultado (criações, destruições, substituições e alterações de IAM/rede) e exigir aprovação por pessoa diferente do autor em `P2`/`P3` antes de qualquer `apply` em homologação/produção (G4 e G6, [T07](../templates/T07-aprovacao-mudanca.md) para produção); aplicar `terraform apply` em produção somente pelo pipeline com o `plan` aprovado e identidade de privilégio mínimo (CLD-006), nunca por estação local; fixar versões de provedores e módulos (`.terraform.lock.hcl`, versão exata ou *digest*), aceitar módulos apenas de origem confiável (registry interno ou publicador verificado) e revisar mudanças de versão; proibir `-auto-approve` fora de desenvolvimento. `terraform apply` em produção é ⛔ PARE (ACT-6, T07 e T08).
-- **Verificação:** ACT-1: inspecionar a proteção de ramo, o pipeline de `plan`/`apply`, os registros de aprovação e os arquivos de bloqueio de versão; ACT-3 (com T12, em homologação): tentar `apply` direto com credencial de desenvolvedor e confirmar a negação.
+- **Verificação:** ACT-1: inspecionar a proteção de ramo, o pipeline de `plan`/`apply`, os registros de aprovação e os arquivos de bloqueio de versão; ACT-3 (com T12, em homologação): confirmar a negação por simulação de permissão (*policy simulator*/`--dry-run`) ou por mudança inócua previamente revisada e aprovada, com critério de parada explícito (qualquer `apply` efetivo sem plano interrompe o teste e é tratado como achado e mudança não planejada).
 - **Evidência:** `plan` anexado à aprovação do PR (E2); lista de módulos com origem e versão (E2); registro do `apply` negado (E3 em `P2`/`P3`).
 - **PASS:** `apply` em produção só via pipeline com `plan` aprovado, módulos e provedores fixados e origem confiável.
-- **FAIL:** `apply` manual em produção, ausência de aprovação do `plan`, ou módulos sem versão fixada. PARTIAL quando falta aprovação por segunda pessoa em `P1` com decisão registrada (aceitável) ou em `P2`/`P3` (FAIL).
+- **FAIL:** `apply` manual em produção, ausência de aprovação do `plan`, ou módulos sem versão fixada. Em `P1` sem segundo aprovador e com decisão registrada: PASS com limitação declarada; em `P2`/`P3` sem segundo aprovador: FAIL. PARTIAL quando a aprovação existe mas o `plan` aprovado não é o aplicado.
 - **Gates:** G4, G6
 - **Referências:** NIST SP 800-53 Rev. 5 (CM-3, CM-5); NIST SP 800-204D; OWASP Top 10 CI/CD Security Risks (2022); Terraform/OpenTofu documentation (Dependency Lock File, Modules); CIS Controls v8.1 (4)
 
@@ -428,7 +428,7 @@ Premissa de partida sem informação: `P2`.
 #### CLD-C03 — Verificação de assinatura de imagens na admissão
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Existência de pipeline que assina imagens (ver M13) e clusters de produção.
+- **Aplicabilidade:** Existência de pipeline que assina imagens (ver M13) e clusters de produção. Este requisito é a implementação em *clusters* de SCM-015 (M13): quando SCM-015 se aplica (P2/P3), é obrigatório e não pode ser dispensado por decisão registrada.
 - **Requisito:** Configurar admission control (Kyverno `verifyImages`, Gatekeeper com *external data*, Sigstore policy-controller ou Binary Authorization/Azure Policy/ECR signing) para aceitar em produção apenas imagens assinadas pela identidade do pipeline autorizado, em modo `audit` antes de `enforce`. Geração e política de assinatura são de M13.
 - **Verificação:** ACT-1: inspecionar a política de verificação; ACT-3 (com T12, em homologação): implantar imagem não assinada de teste e confirmar a rejeição.
 - **Evidência:** Política de verificação (E2); rejeição de imagem não assinada (E3).
@@ -491,7 +491,7 @@ Premissa de partida sem informação: `P2`.
 
 1. **Autorizar o escopo** (ACT-0). Registrar proprietário e contas/clusters/repositórios no escopo ([T12](../templates/T12-autorizacao-regras-engajamento.md) para qualquer consulta a alvos em execução). ⛔ PARE: nenhuma listagem com credencial, mesmo *read-only* (ACT-2), antes da autorização registrada; considerar também as políticas de teste do provedor.
 2. **Descobrir por análise passiva** (ACT-1). Ler IaC, manifestos, diagramas, exports de política e relatórios de CSPM fornecidos; preencher [T02](../templates/T02-inventario-ativos.md). Estados iniciais: `NOT_TESTED` para tudo não observado (E0 não conta como `PASS`).
-3. **Coletar configuração *read-only*** (ACT-2, com autorização). Executar Prowler/ScoutSuite/Steampipe/CSPM do provedor, kube-bench e kubescape/Polaris com credencial de leitura e taxa baixa; registrar data, versão da ferramenta, escopo e exclusões; **não** executar ações de escrita, *exploit* ou varredura ativa de rede.
+3. **Coletar configuração *read-only*** (ACT-2, com autorização). Executar Prowler/ScoutSuite/Steampipe/CSPM do provedor e kubescape/Polaris pela API com RBAC de leitura e taxa baixa (kube-bench em nós vivos cria Job privilegiado e exige T12/T07, e T08 em produção, ou execução fora de produção; em produção usar o relatório CIS do provedor); registrar data, versão da ferramenta, escopo e exclusões; **não** executar ações de escrita, *exploit* ou varredura ativa de rede.
 4. **Avaliar requisitos** (ACT-1/ACT-2). Marcar `PASS`/`FAIL`/`PARTIAL`/`NOT_TESTED`/`BLOCKED`/`NOT_APPLICABLE` por CLD-nnn com a força de evidência; criar achados `F-` em [T05](../templates/T05-relatorio-auditoria.md) com severidade por [risco-excecoes.md](../core/risco-excecoes.md). Exposição pública de dados reais ou credencial vazada = escalonar de imediato para M14 (incidente suspeito).
 5. **Priorizar e planejar** (ACT-0). Ordenar por risco (raiz sem MFA, chaves estáticas, exposição pública, `cluster-admin` de aplicação, IMDSv1, auditoria desligada primeiro); montar [T06](../templates/T06-plano-remediacao.md) com dono, janela, *rollback* e dependências. ⛔ PARE: aguardar aprovação do plano.
 6. **Testar controles de comportamento** (ACT-3, somente com T12, preferir conta/cluster de teste). Executar os testes negativos descritos nos requisitos; interromper por qualquer critério de parada do T12.
@@ -504,10 +504,10 @@ Premissa de partida sem informação: `P2`.
 |---|---|---|---|
 | CSPM e auditoria de postura cloud | Prowler, ScoutSuite, Steampipe, AWS Security Hub/Config, Microsoft Defender for Cloud/Azure Policy, GCP Security Command Center | ACT-2 | Exigem credencial de leitura: somente com autorização registrada; geram dados sensíveis (redigir); cobertura depende de contas e regiões habilitadas. |
 | Análise estática de políticas IAM | Parliament, Cloudsplaining, IAM Access Analyzer, IAM Recommender, PMapper | ACT-1/ACT-2 | Estática: não prova ausência de escalada em runtime; falsos positivos em políticas com condições. |
-| Benchmark de Kubernetes | kube-bench (CIS), kubescape, Polaris, kube-hunter em modo passivo | ACT-2 | kube-bench roda em nós (acesso ao nó necessário em autogerenciado); kube-hunter ativo é ACT-3. |
-| Auditoria de RBAC | `kubectl auth can-i`, rbac-tool, KubiScan | ACT-1/ACT-2 | Leitura de bindings; verificar permissões necessárias do auditor. |
+| Benchmark de Kubernetes | kubescape, Polaris (API, RBAC de leitura), relatório CIS do provedor; kube-bench (CIS) | ACT-2 (kube-bench em nós vivos: ACT-6 com T07/T08, ou fora de produção) | kube-bench implanta Job/pod privilegiado (`hostPID`, `hostPath`) e é mudança no cluster; kube-hunter está sem manutenção ativa (confirmar) e o modo ativo é ACT-3. |
+| Auditoria de RBAC | `kubectl auth can-i`, rbac-tool, KubiScan | ACT-1 (*exports* do usuário) / ACT-2 (consulta direta, com `AUT-`) | Leitura de bindings; verificar permissões necessárias do auditor. |
 | Varredura de imagens e configuração | Trivy, Grype, Dockle, Clair, scanners do registry | ACT-1/ACT-2 | Dependem da base de vulnerabilidades atualizada; não detectam falhas de lógica. |
-| Varredura de IaC | Checkov, KICS, Trivy config, tfsec, terrascan | ACT-1 | Análise estática; valores resolvidos só no `plan`; regras variam por versão. |
+| Varredura de IaC | Checkov, KICS, Trivy config (incorpora o tfsec); terrascan legado | ACT-1 | Análise estática; valores resolvidos só no `plan`; regras variam por versão. |
 | Policy as code | OPA/Conftest, Sentinel, Kyverno CLI, Gatekeeper, Azure Policy | ACT-1/ACT-4 | Testar políticas com casos positivos e negativos antes do `enforce`. |
 | Segredos em repositórios | gitleaks, trufflehog | ACT-1 | Cobrir histórico; tratar achados como vazamento (M07). |
 | Drift | `terraform plan`/`tofu plan`, AWS Config, driftctl-like, GitOps (Argo CD/Flux) | ACT-2 | `plan` exige credencial de leitura e acesso ao *state*. |
@@ -538,8 +538,8 @@ O agente deve confirmar a disponibilidade e a autorização antes de usar qualqu
 
 **Agregação do domínio:**
 - `PASS` do módulo quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` (ou `NOT_APPLICABLE` justificado) com a força de evidência exigida.
-- `PARTIAL` em qualquer requisito conta como falha para gate, conforme [gates.md](../core/gates.md). `NOT_TESTED` e `BLOCKED` nunca viram `PASS`; mantêm o gate em `BLOQUEADO` ou `APROVADO COM EXCEÇÕES` conforme [gates.md](../core/gates.md).
-- Não há média: CLD-002, CLD-004, CLD-006, CLD-008, CLD-009, CLD-015, CLD-016 e CLD-023 em `FAIL` reprovam o gate G1/G4/G6 aplicável, a menos que exista EXC aprovada.
+- `PARTIAL` em qualquer requisito OBRIGATÓRIO reprova o gate, conforme [gates.md](../core/gates.md) §2. `NOT_TESTED` e `BLOCKED` nunca viram `PASS`; mantêm o gate em `BLOQUEADO` ou `APROVADO COM EXCEÇÕES` conforme [gates.md](../core/gates.md).
+- Não há média: pela regra 1 de [gates.md](../core/gates.md) §2, qualquer requisito OBRIGATÓRIO em `FAIL`/`PARTIAL` reprova o gate aplicável, em qualquer perfil e severidade, salvo exceção vigente; a lista CLD-002, CLD-004, CLD-006, CLD-008, CLD-009, CLD-015, CLD-016 e CLD-023 é apenas destaque.
 - Gates de referência: G1 (descoberta e arquitetura), G3 (build, imagens e IaC), G4 (IaC), G6 (deploy/mudança em produção), G7 (operação).
 
 **Falhas que tipicamente são `Crítico`/`Alto` (orientação, não substituto da pontuação):**
@@ -560,7 +560,7 @@ O agente deve confirmar a disponibilidade e a autorização antes de usar qualqu
 - Exposição pública intencional (site estático, repositório de pacotes público) com dados não sensíveis: compensar com inventário, bloqueio de escrita pública, WAF/CDN e monitoramento de acesso.
 - Container que exige `root` ou *capability* específica (ferramenta legada, CNI, agentes de nó): compensar com *namespace* isolado, NetworkPolicy, `seccomp`, `readOnlyRootFilesystem` quando possível e monitoramento por *runtime*.
 - Chave estática legada que não suporta federação: compensar com escopo mínimo por condição de IP/recurso, rotação ≤ 90 dias, alerta de uso e prazo de migração.
-- Cluster temporariamente fora de suporte: compensar com isolamento de rede, sem dados sensíveis e plano de atualização datado (máximo 90 dias).
+- Cluster temporariamente fora de suporte: compensar com isolamento de rede, sem dados sensíveis e plano de atualização datado, dentro do prazo máximo da EXC por severidade em [risco-excecoes.md](../core/risco-excecoes.md).
 - Endpoint público do API server por limitação de acesso privado: compensar com lista de CIDRs, MFA no IdP, auditoria e alerta de uso anônimo.
 
 **Não podem ser excepcionados:**
@@ -570,7 +570,7 @@ O agente deve confirmar a disponibilidade e a autorização antes de usar qualqu
 - Segredos de produção em repositório sem rotação imediata.
 - Qualquer ação da lista "sempre proibido" de [autorizacao-mudancas.md](../core/autorizacao-mudancas.md).
 
-**Quem aprova:** `P1` responsável técnico + dono do sistema; `P2` responsável técnico + responsável de segurança; `P3` responsável de segurança + dono do risco (conforme [risco-excecoes.md](../core/risco-excecoes.md)).
+**Quem aprova:** conforme a tabela da seção 8 de [risco-excecoes.md](../core/risco-excecoes.md) (severidade residual × perfil), sem redefinição local; prazos e duração conforme as seções 4 a 9 do mesmo arquivo.
 
 **Quando escalar:** exposição pública de dados reais, credencial de produção vazada, desabilitação inesperada de auditoria, criação de recursos desconhecidos (possível *cryptomining*) ou *drift* não autorizado: escalar imediatamente para M14 e abrir [T13](../templates/T13-registro-incidente.md); não corrigir sem preservar evidências.
 
@@ -587,7 +587,7 @@ O agente deve confirmar a disponibilidade e a autorização antes de usar qualqu
 | Atualização de versão de cluster/nós | Incompatibilidade de APIs removidas, indisponibilidade | Verificar *deprecations*, usar PodDisruptionBudgets, atualizar homologação primeiro | Reverter pool de nós ao anterior; restaurar a partir de backup (M15) |
 | Rotacionar credenciais de workload | Falha de autenticação em cascata | Rotação dupla (novo e antigo válidos por janela), ⛔ PARE com T07 e T08 | Restaurar a credencial antiga durante a janela e investigar |
 | `terraform apply` em produção | Destruição ou substituição de recursos com dados | Revisar `plan`, `prevent_destroy`, backup antes, janela aprovada, ⛔ PARE | Reaplicar a versão anterior do código; restaurar dados do backup (M15) |
-| Varredura de IaC bloqueante | Bloqueia entregas por falsos positivos | Iniciar em modo informativo por 1–2 sprints, depois bloquear `Crítico`/`Alto`, supressão com EXC | Voltar para modo informativo temporariamente com EXC |
+| Varredura de IaC bloqueante | Bloqueia entregas por falsos positivos | Iniciar em modo informativo por 1–2 sprints, depois bloquear `Crítico`/`Alto`, supressão conforme CLD-022 (justificativa para falso positivo; EXC para não conformidade real) | Voltar para modo informativo temporariamente com EXC (T10) |
 | Bloquear exposição pública em organização | Quebra sites estáticos e integrações públicas legítimas | Inventariar exposições, aprovar a lista de exceções antes | Remover o bloqueio para a conta específica com EXC |
 
 ## 12. Exemplos seguros e anti-padrões
@@ -664,14 +664,16 @@ spec:
 >
 > **Usuário:** Envio o repositório Terraform e os manifestos do cluster. Autorizo consulta somente leitura nas contas 111122223333 (prod) e 444455556666 (dev) com o papel `ReadOnlyAudit`.
 >
+> **Agente (conferência de autoridade):** Uma frase no chat não basta como T12. Preciso do [T12](../templates/T12-autorizacao-regras-engajamento.md) preenchido e assinado pelo responsável das contas (nome e cargo, escopo, janela, contatos, critérios de parada), com `AUT-` registrado no canal designado. Confirmo que o autorizante é o responsável pelas contas e não a autodeclaração de quem pede a análise; sem isso, sigo só em ACT-1.
+>
 > **Agente (ACT-1):** Li o repositório. Resultado preliminar, sem tocar nos ambientes:
 > - CLD-022 `PARTIAL`: Checkov existe no pipeline, mas em modo informativo (E2).
-> - CLD-023 `FAIL`: backend S3 sem `dynamodb_table`/lock e `encrypt = false` (E2). Confiança Alta.
-> - CLD-006 `FAIL`: `AWS_ACCESS_KEY_ID` em variável do CI referenciada no workflow (E2). Rotação e migração para OIDC são ⛔ PARE.
-> - CLD-016 `NOT_TESTED`: vejo `ClusterRoleBinding` de `cluster-admin` para a *service account* `ci-deployer`, mas falta confirmar em execução (E0 sobre o estado real).
+> - CLD-023 `FAIL`: backend S3 sem `dynamodb_table` nem `use_lockfile` (sem *lock*) e com `encrypt = false` (E2, configuração lida sem reprodução). Confiança Média.
+> - CLD-006 `FAIL`: `AWS_ACCESS_KEY_ID` em variável do CI referenciada no workflow (E2, confiança Média até confirmar em execução). Rotação e migração para OIDC são ⛔ PARE.
+> - CLD-016 `FAIL`: o IaC lido contém `ClusterRoleBinding` de `cluster-admin` para a *service account* `ci-deployer` (E2, confiança Média; confirmar em execução).
 > - CLD-002, CLD-008, CLD-009, CLD-010, CLD-013, CLD-015, CLD-017 a CLD-021: `NOT_TESTED` (falta ACT-2).
 >
-> **Agente:** Para continuar preciso do ACT-2 com `ReadOnlyAudit`. Plano: Prowler (CIS AWS) nas duas contas com taxa baixa, listagem de chaves da conta raiz, trilhas do CloudTrail, buckets públicos, IMDSv1, kube-bench/kubescape somente leitura no cluster. Nada de escrita nem de teste ativo. Registro isso em [T12](../templates/T12-autorizacao-regras-engajamento.md) com janela e critérios de parada.
+> **Agente:** Para continuar preciso do ACT-2 com `ReadOnlyAudit`. Plano: Prowler (CIS AWS) nas duas contas com taxa baixa, listagem de chaves da conta raiz, trilhas do CloudTrail, buckets públicos, IMDSv1, kubescape/Polaris pela API com RBAC de leitura (sem kube-bench em nós de produção, que implanta Job privilegiado e exigiria T07/T08). Nada de escrita nem de teste ativo. Registro isso em [T12](../templates/T12-autorizacao-regras-engajamento.md) com janela e critérios de parada.
 >
 > ⛔ **PARE.** Confirme o T12 (janela, contatos e exclusões). Após a coleta, produzo [T05](../templates/T05-relatorio-auditoria.md), [T06](../templates/T06-plano-remediacao.md) e [T11](../templates/T11-relatorio-evidencias.md). Qualquer correção (ativar o *lock*, mudar o `ClusterRoleBinding`, trocar a chave do CI) só inicia após aprovação do plano T06 e, em produção, de T07/T08.
 
@@ -730,3 +732,4 @@ Mapeamentos a normas são indicativos e não declaram conformidade nem certifica
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Cloud & Infrastructure Security — instância Cloud/Kubernetes/IaC (construção 2026-12-11) | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-C (RC-001 a RC-019, RC-079, RC-081, RC-082, RC-084) |

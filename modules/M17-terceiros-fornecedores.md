@@ -107,7 +107,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo fornecedor do inventário.
-- **Requisito:** Classificar cada fornecedor em Crítico, Alto, Médio ou Baixo com critérios escritos que combinem três eixos: (a) sensibilidade e volume dos dados acessados, (b) nível de acesso a sistemas e identidades do escopo, (c) dependência operacional (tempo máximo tolerável de indisponibilidade e existência de substituto). A classe é a do eixo mais alto (regra do máximo). Registrar a classificação com data e responsável, e reclassificar quando o escopo do serviço mudar.
+- **Requisito:** Classificar cada fornecedor em Crítico, Alto, Médio ou Baixo com critérios escritos que combinem três eixos: (a) sensibilidade e volume dos dados acessados, (b) nível de acesso a sistemas e identidades do escopo, (c) dependência operacional (tempo máximo tolerável de indisponibilidade e existência de substituto). A classe é a do eixo mais alto (regra do máximo). Os rótulos Crítico/Alto/Médio/Baixo designam a **classe do fornecedor** e não se confundem com a **severidade** de achados e exceções, que segue sempre o core (`core/risco-excecoes.md`); nas seções 9 e 10, "classe" refere-se ao fornecedor e "severidade" ao risco residual. Registrar a classificação com data e responsável, e reclassificar quando o escopo do serviço mudar.
 - **Verificação:** ACT-1: ler os critérios e aplicar a regra do máximo a uma amostra de 5 fornecedores (ou todos, se houver menos); comparar com a classe registrada.
 - **Evidência:** Documento de critérios (E1); tabela de classificação com data e responsável (E1).
 - **PASS:** Critérios escritos, todos os fornecedores classificados e a amostra reproduz a classe registrada.
@@ -131,10 +131,10 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Fornecedores Alto e Crítico que apresentem SOC 2 Tipo II, ISO/IEC 27001, CSA STAR ou relatório equivalente como parte da *due diligence*.
-- **Requisito:** Ao receber atestação, verificar e registrar: (a) emissor e acreditação do certificador ou firma de auditoria; (b) se o escopo cobre o produto, a região e o ambiente efetivamente contratados (certificado ISO: ler a Declaração de Aplicabilidade ou o escopo do certificado); (c) período de observação do SOC 2 Tipo II e data de emissão: rejeitar como vigente relatório com período de observação terminado há mais de 12 meses, exigindo carta de ponte (*bridge letter*) ou relatório novo; (d) exceções e opiniões qualificadas; (e) critérios de serviço confiáveis cobertos; (f) controles complementares do usuário (CUEC) e o dono interno de cada um. Tratar a atestação como `E1` sobre o fornecedor; nunca como evidência dos controles do escopo próprio.
-- **Verificação:** ACT-1: ler o relatório ou certificado (sob acordo de confidencialidade) e preencher a lista de verificação (a)–(f); comparar o escopo ao serviço do inventário.
+- **Requisito:** Ao receber atestação, verificar e registrar: (a) emissor e acreditação do certificador ou firma de auditoria; (b) se o escopo cobre o produto, a região e o ambiente efetivamente contratados (certificado ISO: ler a Declaração de Aplicabilidade ou o escopo do certificado); (c) período de observação do SOC 2 Tipo II e data de emissão: rejeitar como vigente relatório com período de observação terminado há mais de 12 meses, exigindo relatório novo; carta de ponte (*bridge letter*) só cobre lacuna curta definida em política (sugestão: até 3 meses) entre o fim do período e a data atual; (d) exceções e opiniões qualificadas; (e) critérios de serviço confiáveis cobertos; (f) controles complementares do usuário (CUEC) e o dono interno de cada um; (g) organizações subcontratadas excluídas do relatório (método *carve-out*) e os controles complementares delas, relevantes para quartas partes. Tratar a atestação como `E1` sobre o fornecedor; nunca como evidência dos controles do escopo próprio.
+- **Verificação:** ACT-1: ler o relatório ou certificado (sob acordo de confidencialidade) e preencher a lista de verificação (a)–(g); comparar o escopo ao serviço do inventário.
 - **Evidência:** Lista de verificação preenchida com data e revisor (E1); registro dos CUEC com dono (E1). Sem sinal de acesso ao relatório: `E0` e estado `NOT_TESTED`.
-- **PASS:** Itens (a)–(f) registrados, escopo cobre o serviço contratado, período dentro de 12 meses (ou carta de ponte válida) e exceções tratadas por decisão.
+- **PASS:** Itens (a)–(g) registrados, escopo cobre o serviço contratado, período dentro de 12 meses (ou carta de ponte válida) e exceções tratadas por decisão.
 - **FAIL:** Escopo não cobre o serviço, relatório vencido sem ponte, exceções relevantes sem tratamento, ou CUEC sem dono. PARTIAL quando alguns itens da lista não foram verificados. BLOCKED quando o fornecedor recusa mostrar o relatório (registrar e acionar TPR-003).
 - **Gates:** G1, G7
 - **Referências:** AICPA SOC 2 (critérios de serviço confiáveis); ISO/IEC 27001:2022 (escopo e Declaração de Aplicabilidade); CSA STAR; NIST SP 800-161 Rev. 1
@@ -191,7 +191,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo fornecedor com conta, túnel, chave de API, acesso remoto ou integração com sistemas do escopo, incluindo MSP, MSSP, suporte e consultores.
-- **Requisito:** Conceder acesso de fornecedor apenas com: (a) conta nominal por pessoa do fornecedor, nunca credencial compartilhada; (b) MFA (resistente a *phishing* para acesso privilegiado em `P2`/`P3`, ver M03); (c) privilégio mínimo e prazo máximo de validade (90 dias para contas contínuas com revisão trimestral; sessões de suporte *just-in-time* com fim definido, ver M04); (d) origem restrita (VPN/ZTNA com política por fornecedor, ver M10) e registro de atividade enviado ao M14; (e) dono interno que aprova e revisa. Registrar chaves de API e contas de serviço entregues a fornecedor como identidades não humanas com dono e rotação. Rever todos os acessos de fornecedor com a periodicidade do perfil (semestral em P1, trimestral em P2/P3).
+- **Requisito:** Conceder acesso de fornecedor apenas com: (a) conta nominal por pessoa do fornecedor, nunca credencial compartilhada; (b) MFA (resistente a *phishing* para acesso privilegiado em `P2`/`P3`, ver M03); (c) privilégio mínimo e prazo máximo de validade (90 dias para contas contínuas com revisão trimestral; sessões de suporte *just-in-time* com fim definido, ver M04); (d) origem restrita (VPN/ZTNA com política por fornecedor, ver M10) e registro de atividade enviado ao M14; (e) dono interno que aprova e revisa; (f) em papéis assumidos entre contas ou tenants por fornecedor (SaaS de monitoramento, MSP), condição de confiança que impeça o *confused deputy* (ex.: `ExternalId` único por cliente na nuvem; ver M11 CLD-005). Registrar chaves de API e contas de serviço entregues a fornecedor como identidades não humanas com dono e rotação. Rever todos os acessos de fornecedor com a periodicidade do perfil (semestral em P1, trimestral em P2/P3).
 - **Verificação:** ACT-1: exportar contas de fornecedor do IdP, VPN, nuvem e sistemas; verificar nominalidade, MFA, prazo e dono. ACT-3 (com T12, em homologação): tentar autenticar uma conta de teste de fornecedor sem MFA e confirmar a recusa.
 - **Evidência:** Exportação redigida das contas e das políticas (E2); registro do teste negativo de MFA (E3) em `P2`/`P3`.
 - **PASS:** Nenhuma conta compartilhada ou sem dono; todas com MFA, prazo e privilégio justificado; última revisão dentro do prazo; teste negativo recusado.
@@ -204,9 +204,9 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Escopos com IdP, suíte de escritório, plataforma de código ou outro SaaS que permita a usuários autorizarem aplicações de terceiros.
 - **Requisito:** Configurar o IdP e as plataformas principais para que o consentimento de usuário comum seja restrito a aplicações verificadas e a permissões de baixo risco, com fluxo de aprovação administrativa para as demais (consentimento de administrador apenas após revisão). Manter inventário de aplicações conectadas (nome, publicador, permissões/*scopes*, usuários, dono, data de aprovação) e revisar a cada 6 meses (P1) ou 3 meses (P2/P3), revogando as sem uso por 90 dias, sem dono ou com *scopes* amplos sem justificativa (leitura total de e-mail, arquivos ou repositórios; acesso offline persistente). Em caso de aplicação suspeita, revogar o consentimento e os *tokens* e acionar M14.
-- **Verificação:** ACT-2: consultas *read-only* às configurações de consentimento do IdP e à lista de aplicações com *scopes* (autorizado pelo proprietário do tenant); ACT-1: comparar com o inventário.
-- **Evidência:** Exportação das configurações de consentimento e da lista de aplicações, redigida (E2); registro da última revisão com revogações (E1).
-- **PASS:** Consentimento de usuário restrito, inventário reconciliado com a lista técnica, revisão dentro do prazo e aplicações sem dono ou excessivas revogadas ou justificadas.
+- **Verificação:** ACT-2: consultas *read-only* às configurações de consentimento do IdP e à lista de aplicações com *scopes* (autorizado pelo proprietário do tenant); ACT-1: comparar com o inventário. ACT-3 (T12, em `P2`/`P3`, tenant de homologação ou conta de teste): com usuário comum de teste, tentar consentir a aplicativo de escopo amplo e confirmar a recusa.
+- **Evidência:** Exportação das configurações de consentimento e da lista de aplicações, redigida (E2); registro da última revisão com revogações (E1); registro do teste negativo de consentimento (E3) em `P2`/`P3`.
+- **PASS:** Consentimento de usuário restrito, inventário reconciliado com a lista técnica, revisão dentro do prazo, aplicações sem dono ou excessivas revogadas ou justificadas e, em `P2`/`P3`, consentimento de usuário comum a aplicativo de escopo amplo recusado (E3).
 - **FAIL:** Consentimento aberto a qualquer aplicação com *scopes* amplos, ou aplicação com permissões críticas sem dono. PARTIAL quando a restrição existe mas o inventário não foi revisado no prazo.
 - **Gates:** G1, G7
 - **Referências:** OWASP Non-Human Identities Top 10 2025; IETF RFC 9700 (OAuth 2.0 Security BCP); NIST SP 800-53 Rev. 5 (CM-7, AC-6)
@@ -216,9 +216,9 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo SaaS classificado Médio, Alto ou Crítico que armazene dados do escopo ou autentique usuários da organização.
 - **Requisito:** Para cada SaaS elegível, registrar e verificar: (a) autenticação de usuários por SSO (OIDC/SAML) quando suportado, com contas locais desabilitadas ou restritas a *break-glass* com MFA; (b) MFA obrigatório para administradores do SaaS; (c) o plano contratado oferece e o escopo habilita registro de auditoria exportável (administração e acesso a dados), enviado ao M14 em `P2`/`P3`; (d) papéis administrativos limitados e nomeados; (e) retenção de dados e opções de exportação documentadas. Quando o SaaS não oferecer SSO, MFA ou *logs*, registrar como risco (T04) e avaliar substituição na renovação.
-- **Verificação:** ACT-2: consultas *read-only* às configurações do tenant SaaS (autorizado pelo proprietário), ou ACT-1 sobre exportação de configuração fornecida; comparar à lista (a)–(e).
-- **Evidência:** Exportação ou captura redigida das configurações de SSO, MFA e *logs* (E2).
-- **PASS:** Itens (a)–(e) atendidos ou lacuna registrada como risco aceito pelo dono em fornecedor Médio; Alto e Crítico atendem aos itens (a)–(c).
+- **Verificação:** ACT-2: consultas *read-only* às configurações do tenant SaaS (autorizado pelo proprietário), ou ACT-1 sobre exportação de configuração fornecida; comparar à lista (a)–(e). ACT-3 (T12, em `P2`/`P3`, tenant de teste): tentar login de conta de teste administradora sem MFA e acesso por conta local fora do SSO, confirmando a recusa.
+- **Evidência:** Exportação ou captura redigida das configurações de SSO, MFA e *logs* (E2); registro do teste negativo de MFA/SSO (E3) em `P2`/`P3`.
+- **PASS:** Itens (a)–(e) atendidos ou lacuna registrada como risco aceito pelo dono em fornecedor Médio; Alto e Crítico atendem aos itens (a)–(c); em `P2`/`P3`, o teste negativo recusou o login sem MFA (E3).
 - **FAIL:** SaaS Alto ou Crítico sem MFA para administradores, com senhas locais amplamente usadas, ou sem trilha de auditoria. PARTIAL quando um dos itens (d)–(e) está pendente.
 - **Gates:** G1, G7
 - **Referências:** NIST CSF 2.0 (PR.AA); CIS Controls v8.1 (6, 8); CSA CCM v4 (IAM, LOG)
@@ -251,8 +251,8 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Término, não renovação ou substituição de qualquer fornecedor com acesso a dados ou sistemas, e saída de pessoa do fornecedor da conta.
-- **Requisito:** Executar checklist de saída em até 5 dias úteis após o fim do contrato (mesmo dia para fornecedor Crítico por violação): revogar contas, chaves de API, certificados, túneis, consentimentos OAuth e *webhooks*; rotacionar segredos que o fornecedor conheceu (ver M07); recuperar os dados em formato utilizável; exigir certificado de exclusão e de devolução, indicando mídias e sistemas cobertos e, quando aplicável, sanitização compatível com NIST SP 800-88; remover o fornecedor do inventário ativo preservando o registro. Revogar o acesso de pessoa do fornecedor que deixou a conta em até 1 dia útil após o aviso. Rescindir ou suspender acesso de fornecedor Crítico com impacto operacional é ponto `⛔ PARE`.
-- **Verificação:** ACT-1: ler o checklist de saída e os certificados; ACT-2: consulta *read-only* de contas e chaves ativas do fornecedor encerrado no IdP, nuvem e SaaS, confirmando zero resultados.
+- **Requisito:** Revogar no encerramento do contrato (D0; em rescisão litigiosa ou por violação, antes do aviso ao fornecedor) contas, chaves de API, certificados, túneis, consentimentos OAuth e *webhooks*, sem janela de acesso posterior; concluir o restante do checklist de saída em até 5 dias úteis: rotacionar segredos que o fornecedor conheceu (ver M07); recuperar os dados em formato utilizável; exigir certificado de exclusão e de devolução, indicando mídias e sistemas cobertos e, quando aplicável, sanitização compatível com NIST SP 800-88; remover o fornecedor do inventário ativo preservando o registro. Revogar o acesso de pessoa do fornecedor que deixou a conta em até 1 dia útil após o aviso. Rescindir ou suspender acesso de fornecedor Crítico com impacto operacional é ponto `⛔ PARE`.
+- **Verificação:** ACT-1: ler o checklist de saída e os certificados; ACT-2: consulta *read-only* de contas e chaves ativas do fornecedor encerrado no IdP, nuvem e SaaS, confirmando zero resultados no dia seguinte ao fim do contrato.
 - **Evidência:** Checklist assinado e datado (E1); consulta de contas e chaves do fornecedor retornando vazio (E2); certificado de exclusão (E1).
 - **PASS:** Nenhuma credencial ou integração ativa do fornecedor encerrado; certificado de exclusão recebido; segredos rotacionados.
 - **FAIL:** Conta, chave, túnel ou consentimento ativo após o fim do contrato, ou certificado de exclusão ausente para fornecedor que guardou dados. PARTIAL quando a revogação ocorreu mas o certificado ou a rotação está pendente.
@@ -433,11 +433,11 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 
 ## 10. Exceções e escalonamento
 
-**Pode ser excepcionado (T10, prazo máximo de 6 meses, com controles compensatórios):** ausência de SSO ou *logs* em SaaS Médio (compensar com MFA local, revisão trimestral de contas e uso apenas de dados de baixa sensibilidade); fornecedor sem prazo numérico de notificação (compensar com monitoramento de avisos públicos e cláusula de cooperação); ausência de SBOM em software não exposto (compensar com varredura de binários do lado do cliente).
+**Pode ser excepcionado (T10, duração máxima conforme a severidade residual, nunca acima do limite de `core/risco-excecoes.md` §9, com controles compensatórios):** ausência de SSO ou *logs* em SaaS Médio (compensar com MFA local, revisão trimestral de contas e uso apenas de dados de baixa sensibilidade); fornecedor sem prazo numérico de notificação (compensar com monitoramento de avisos públicos e cláusula de cooperação); ausência de SBOM em software não exposto (compensar com varredura de binários do lado do cliente).
 
 **Não pode ser excepcionado:** credencial compartilhada com acesso privilegiado em produção sem compensação aprovada; teste em ativo de terceiro sem autorização (PRH-08); fornecedor com dados pessoais sem acordo de tratamento; manutenção de acesso de fornecedor após encerramento.
 
-**Aprovação:** dono do fornecedor e responsável de segurança para Médio e Alto; autoridade de risco (executivo) para Crítico. **Escalar:** violação confirmada em fornecedor Crítico aciona M14 e o jurídico (prazos regulatórios) imediatamente; rescisão contratual e comunicação a autoridades são decisões humanas.
+**Aprovação:** conforme a tabela da seção 8 de `core/risco-excecoes.md` (severidade residual × perfil); a classe do fornecedor não substitui a severidade e só pode tornar a exigência mais restritiva. **Escalar:** violação confirmada em fornecedor Crítico aciona M14 e o jurídico (prazos regulatórios) imediatamente; rescisão contratual e comunicação a autoridades são decisões humanas.
 
 ## 11. Riscos de implementação e rollback
 
@@ -477,12 +477,12 @@ proxima_revisao: 2027-06-30 | notificacao_incidente: 24 h
 **Usuário:** "Vamos contratar uma plataforma de CRM que receberá a base de clientes. Pode aprovar?"
 
 **Agente (FORTRESS, modo `SB`, assumindo `P2` por falta de dados; premissa registrada):** "Não posso aprovar a contratação. Posso preparar a análise. Classifiquei o CRM como **Crítico** (dados pessoais em volume e dependência operacional). Estado atual dos requisitos:
-- TPR-001: `PASS` (adicionado ao inventário, `E1`).
+- TPR-001: `PARTIAL`: o registro foi feito por mim (`E1`, sem reconciliação nem revisão por outra pessoa); `PASS` só após reconciliação e revisão independente (evidencias-estados §3).
 - TPR-003: `NOT_TESTED` (o questionário CAIQ ainda não foi respondido).
 - TPR-004: `BLOCKED`: o fornecedor ainda não enviou o relatório SOC 2; o certificado da página pública é `E0` até o escopo ser lido.
-- TPR-005 e TPR-006: `PARTIAL`: os termos padrão não têm prazo numérico de notificação nem lista de subprocessadores.
+- TPR-005 e TPR-006: `FAIL` até decisão de risco: os termos padrão não têm prazo numérico de notificação nem lista de subprocessadores, e o fornecedor é Crítico.
 - TPR-011: `NOT_TESTED`: depende de configuração do tenant de teste (SSO, MFA, exportação de *logs*).
-Artefatos: T02 atualizado, T04 com os riscos, solicitação de CAIQ e SOC 2, lista de cláusulas a negociar (**T10 será necessário** se for aceita sem prazo de notificação). ⛔ PARE: cláusulas e aceite de risco são decisões do jurídico e do responsável pelo contrato. Posso testar SSO e MFA no tenant de homologação do CRM mediante T12 do proprietário do tenant, sem tocar a infraestrutura do fornecedor (TPR-018)."
+Artefatos: T02 atualizado, T04 com os riscos, solicitação de CAIQ e SOC 2, lista de cláusulas a negociar (**T10 será necessário** se for aceita sem prazo de notificação). ⛔ PARE: cláusulas e aceite de risco são decisões do jurídico e do responsável pelo contrato. Posso testar SSO e MFA no tenant de homologação do CRM mediante T12 assinado pelo proprietário do tenant (confirmo antes a autoridade de quem autoriza; autodeclaração não basta) com alvos e exclusões, janela, limites de taxa, contas de teste, contatos e critérios de parada preenchidos, sem tocar a infraestrutura do fornecedor (TPR-018). Se faltar campo, listo-os e paro."
 
 ## 14. Referências oficiais
 
@@ -538,3 +538,4 @@ Artefatos: T02 atualizado, T04 com os riscos, solicitação de CAIQ e SOC 2, lis
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Enterprise & Insider Risk — Terceiros e Física | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-C (RC-055, RC-056, RC-057, RC-058, RC-059, RC-079, RC-084, RC-007)  |

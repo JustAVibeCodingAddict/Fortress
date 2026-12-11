@@ -37,13 +37,13 @@
 
 **Objetivo.** Garantir que o código que a organização escreve (ou gera com IA) trate entrada não confiável, produza saída segura por contexto, imponha as regras de negócio no servidor e entregue clientes (web, mobile, desktop) que não carreguem segredos nem confiem em si mesmos. O módulo complementa as regras para agentes de codificação da seção 10 de [modo-secure-build.md](../core/modo-secure-build.md) sem repeti-las.
 
-**Cobre:** validação de entrada e encoding de saída; injeções (SQL, NoSQL, comando de SO, LDAP, *template*/SSTI); XSS (refletido, armazenado, DOM) e CSP; CSRF; SSRF no código da aplicação; desserialização insegura; XXE; *path traversal*; *upload* de arquivos; ReDoS e erros de inteiro/memória; lógica de negócio (fluxo, preço/quantidade, corridas/TOCTOU, limites de uso, abuso de funcionalidades); cabeçalhos HTTP de segurança (exceto HSTS); tratamento de erros; desativação de *debug*/diagnóstico/*feature flags* em produção; segurança de clientes web, mobile (OWASP MASVS 2.x/MASTG) e desktop (incl. Electron); *binding* seguro genérico de objetos.
+**Cobre:** validação de entrada e encoding de saída; injeções (SQL, NoSQL, comando de SO, LDAP, *template*/SSTI); XSS (refletido, armazenado, DOM) e CSP; CSRF; SSRF no código da aplicação; desserialização insegura; XXE; *path traversal*; *upload* de arquivos; ReDoS e erros de inteiro/memória; lógica de negócio (fluxo, preço/quantidade, corridas/TOCTOU, limites de uso, abuso de funcionalidades); cabeçalhos HTTP de segurança (exceto HSTS, que é obrigatório em todos os perfis por DEC-036; dono: M10 NET-022); tratamento de erros; desativação de *debug*/diagnóstico/*feature flags* em produção; segurança de clientes web, mobile (OWASP MASVS 2.x/MASTG) e desktop (incl. Electron); *binding* seguro genérico de objetos.
 
 **Não cobre (módulo dono):**
 - Autenticação, sessões, atributos de *cookies* de sessão, armazenamento de *tokens* de sessão e modelo de autorização: [M03](M03-identidade-autenticacao-autorizacao.md).
 - Autorização por objeto/função/propriedade em APIs, *mass assignment*/BOPLA em APIs, validação de esquema de API, *rate limiting* de API, CORS, *webhooks*, GraphQL: [M06](M06-apis-integracoes.md).
 - Gestão de segredos, chaves e criptografia: [M07](M07-dados-criptografia-chaves-segredos.md). Regras de BaaS/RLS e armazenamento: [M08](M08-bancos-caches-filas-armazenamento.md).
-- HSTS, TLS, WAF, controle de saída de rede: [M10](M10-redes-dns-tls-segmentacao.md). IMDS e metadados de instância: [M11](M11-cloud-containers-kubernetes-iac.md).
+- HSTS (obrigatório em todos os perfis, DEC-036; dono: M10 NET-022), TLS, WAF, controle de saída de rede: [M10](M10-redes-dns-tls-segmentacao.md). IMDS e metadados de instância: [M11](M11-cloud-containers-kubernetes-iac.md).
 - Pipeline de SAST/DAST e proteção de repositórios: [M12](M12-devsecops-cicd-repositorios.md); estratégia de testes: [M20](M20-testes-validacao-auditoria.md); dependências: [M13](M13-cadeia-suprimentos-dependencias.md).
 - Segurança de aplicações LLM e de código gerado por IA (detalhes): [M18](M18-ia-llm-agentes.md). Logging e detecção: [M14](M14-logging-deteccao-resposta.md). Dados pessoais: [M16](M16-privacidade-protecao-dados.md).
 
@@ -83,8 +83,8 @@
 
 | Perfil | Profundidade esperada |
 |---|---|
-| `P1` | Controles fundamentais: validação, consultas parametrizadas, auto-escaping, CSRF, SSRF/uploads básicos, erros sem vazamento, segredos fora do cliente, lógica de negócio no servidor, SAST local e revisão. Evidência `E2` aceita; teste negativo (`E3`) nos fluxos de maior valor. |
-| `P2` | Tudo de `P1` com `E3` para XSS/CSRF/SSRF/lógica de negócio, CSP com nonce/hash, casos de abuso formais (`AB-`) para fluxos financeiros ou de convite, testes de concorrência, clientes móveis/desktop avaliados contra MASVS. |
+| `P1` | Controles fundamentais: validação, consultas parametrizadas, auto-escaping, CSRF, SSRF/uploads básicos, erros sem vazamento, segredos fora do cliente, lógica de negócio no servidor, SAST local e revisão. CSP básica (`object-src 'none'`, `base-uri`, `frame-ancestors`, sem `unsafe-eval`; nonce/hash a partir de `P2`). Clientes móveis: grupos MASVS STORAGE, NETWORK e PLATFORM (APP-020). Evidência `E2` aceita; teste negativo (`E3`) nos fluxos de maior valor. |
+| `P2` | Tudo de `P1` com `E3` para XSS/CSRF/SSRF/lógica de negócio, CSP com nonce/hash (APP-005), casos de abuso formais (`AB-`) para fluxos financeiros ou de convite, testes de concorrência, clientes móveis avaliados contra todos os grupos MASVS aplicáveis ao perfil de teste MAS (APP-020) e clientes desktop conforme APP-021. |
 | `P3` | Tudo de `P2` mais DAST autenticado em homologação (`ACT-3` com T12), revisão independente de fluxos críticos, perfil MASVS-RESILIENCE quando houver risco de fraude no cliente, Trusted Types e COOP/COEP quando aplicáveis, *fuzzing* de *parsers* nativos. |
 
 Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfis.md](../core/triagem-perfis.md)).
@@ -108,7 +108,7 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Código que consulta banco relacional, NoSQL, diretório LDAP ou motor de busca com valores derivados de entrada.
 - **Requisito:** Executar consultas somente por ORM/*query builder* parametrizado ou instruções preparadas; proibir concatenação ou interpolação de entrada em SQL, filtros NoSQL (objetos de consulta montados a partir de JSON do cliente sem esquema), filtros e DNs LDAP; identificadores dinâmicos (coluna, ordenação) só por allowlist; a conta do banco usada pela aplicação não deve ter privilégios de DDL nem de superusuário (permissões de banco: ver M08).
-- **Verificação:** ACT-1: executar SAST (regras de injeção) e busca por concatenação em chamadas de banco; revisar 100% dos usos de SQL bruto; ACT-3 (com T12, somente homologação): enviar entrada com aspas e operadores de consulta a campos de busca e confirmar tratamento como dado.
+- **Verificação:** ACT-1: revisar 100% dos usos de SQL bruto e a saída de SAST fornecida; ACT-2: executar SAST (regras de injeção) pelo agente no repositório, com autorização registrada; ACT-3 (com T12, somente homologação): enviar entrada com aspas e operadores de consulta a campos de busca e confirmar tratamento como dado.
 - **Evidência:** Relatório SAST sem achados de injeção abertos e lista dos usos de SQL bruto revisados (E2); teste negativo registrado (E3).
 - **PASS:** Nenhuma consulta é montada por concatenação de entrada; usos de SQL bruto estão parametrizados ou usam allowlist; o teste de entrada hostil não altera o resultado da consulta.
 - **FAIL:** Qualquer consulta montada com entrada não validada, ou teste que altera a semântica da consulta.
@@ -120,7 +120,7 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Código que invoca processos externos, *shell*, ou que renderiza *templates* com conteúdo influenciado por usuários.
 - **Requisito:** Preferir bibliotecas nativas a executar processos; quando inevitável, invocar o executável com vetor de argumentos fixos (sem `shell=true`/`sh -c` e sem concatenação), com allowlist de valores e de opções, usuário sem privilégios e tempo limite; proibir que entrada de usuário componha o texto de um *template* (SSTI) ou seja avaliada por `eval`/equivalentes; usar motores de *template* com modo sandbox ou sem execução de código quando o usuário puder editar *templates*.
-- **Verificação:** ACT-1: SAST e busca por `exec`, `system`, `popen`, `eval`, construtores de *template* a partir de *strings*; ACT-3 (com T12, somente homologação): enviar metacaracteres de *shell* e marcadores de expressão de *template* inócuos (ex.: expressão aritmética) a campos relevantes e confirmar que não são interpretados.
+- **Verificação:** ACT-1: busca por `exec`, `system`, `popen`, `eval`, construtores de *template* a partir de *strings*; ACT-2: SAST executado pelo agente; ACT-3 (com T12, somente homologação): enviar metacaracteres de *shell* e marcadores de expressão de *template* inócuos (ex.: expressão aritmética) a campos relevantes e confirmar que não são interpretados.
 - **Evidência:** Lista de usos de execução de processos com justificativa e saída SAST (E2); teste negativo (E3).
 - **PASS:** Todo uso de processo externo usa argumentos fixos e allowlist; nenhum *template* é montado a partir de entrada; os testes não são interpretados.
 - **FAIL:** Uso de shell com entrada concatenada, `eval` de entrada ou expressão de *template* avaliada.
@@ -132,31 +132,31 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Aplicações que produzem HTML, JavaScript, CSS, URLs, JSON embutido, e-mail, PDF ou CSV com dados de usuário.
 - **Requisito:** Usar o mecanismo de auto-escaping do framework/motor de *template* ativado por padrão; aplicar encoding específico do contexto (HTML, atributo, URL, JavaScript, CSS) quando a saída sair do caminho padrão; proibir APIs de saída "bruta" (`innerHTML`, `dangerouslySetInnerHTML`, `v-html`, `|safe`, `Html.Raw`, `document.write`) com dado de usuário, exceto após sanitização com biblioteca mantida e allowlist de elementos; neutralizar células de CSV/planilha que comecem com `=`, `+`, `-` ou `@` em exportações.
-- **Verificação:** ACT-1: buscar as APIs de saída bruta e revisar cada ocorrência; SAST para XSS; ACT-3 (com T12, somente homologação): inserir marcador inócuo (ex.: texto com `<` e `"`) em campos armazenados e refletidos e confirmar que é exibido como texto em cada contexto.
+- **Verificação:** ACT-1: buscar as APIs de saída bruta e revisar cada ocorrência; ACT-2: SAST para XSS executado pelo agente; ACT-3 (com T12, somente homologação): inserir marcador inócuo (ex.: texto com `<` e `"`) em campos armazenados e refletidos e confirmar que é exibido como texto em cada contexto.
 - **Evidência:** Lista de ocorrências de saída bruta com decisão (E2); capturas ou respostas do teste mostrando encoding (E3).
 - **PASS:** Nenhum dado de usuário chega a *sink* de saída bruta sem sanitização aprovada; marcadores inócuos são exibidos como texto nos contextos testados.
 - **FAIL:** Marcador interpretado como marcação ou código, ou *sink* bruto com dado de usuário sem sanitização.
 - **Gates:** G2, G5
 - **Referências:** OWASP Cheat Sheet Series (XSS Prevention; DOM based XSS Prevention); OWASP ASVS 5.0 (Output encoding); CWE-79
 
-#### APP-005 — Política CSP estrita com nonce ou hash e implantação via report-only
+#### APP-005 — Política CSP (básica em P1; nonce ou hash a partir de P2) e implantação via report-only
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Aplicações web que entregam HTML a navegadores.
-- **Requisito:** Enviar `Content-Security-Policy` baseada em nonce (gerado por resposta, imprevisível) ou hash para `script-src`, com `object-src 'none'`, `base-uri 'none'` (ou `'self'`) e `frame-ancestors` restritivo; não usar `'unsafe-inline'` nem `'unsafe-eval'` em `script-src` (somente com exceção temporária registrada, ver seção 10); introduzir ou endurecer a política primeiro com `Content-Security-Policy-Report-Only` e um coletor de relatórios, promovendo à aplicação somente após revisar as violações. ⛔ PARE: mudança de CSP em produção que possa quebrar a aplicação exige `ACT-6` (T07, T08) após ensaio em *report-only* e homologação.
-- **Verificação:** ACT-2: inspecionar os cabeçalhos de resposta de páginas representativas (poucas requisições); ACT-1: confirmar que o nonce é gerado por resposta e injetado nos *templates*; ACT-3 (com T12, somente homologação): inserir marcador inócuo de *script* inline em campo refletido e confirmar bloqueio com relatório de violação.
-- **Evidência:** Cabeçalhos observados e saída de avaliador de CSP (E2); relatório de violação do teste de bloqueio e período de *report-only* sem violações legítimas (E3).
-- **PASS:** Todas as páginas HTML enviam CSP com nonce/hash sem `unsafe-inline`/`unsafe-eval` em `script-src`, e o teste de *script* inline é bloqueado.
-- **FAIL:** CSP ausente, permissiva (curinga, `unsafe-inline` em scripts) ou nonce reutilizável entre respostas. PARTIAL quando a política existe somente em *report-only* sem plano de promoção.
+- **Requisito:** Enviar `Content-Security-Policy` com `object-src 'none'`, `base-uri 'none'` (ou `'self'`) e `frame-ancestors` restritivo em todos os perfis; a partir de `P2`, `script-src` baseada em nonce (gerado por resposta, imprevisível) ou hash; em `P1`, `script-src` restrita a origens próprias é aceita como CSP básica, com nonce/hash como meta; não usar `'unsafe-eval'` em nenhum perfil nem `'unsafe-inline'` em `script-src` de `P2`/`P3` (somente com exceção temporária registrada, ver seção 10); introduzir ou endurecer a política primeiro com `Content-Security-Policy-Report-Only` e um coletor de relatórios, promovendo à aplicação somente após revisar as violações. ⛔ PARE: mudança de CSP em produção que possa quebrar a aplicação exige `ACT-6` (T07, T08) após ensaio em *report-only* e homologação.
+- **Verificação:** ACT-2: inspecionar os cabeçalhos de resposta de páginas representativas (poucas requisições, alvo autorizado); ACT-1: confirmar que o nonce é gerado por resposta e injetado nos *templates*; ACT-3 (com T12, somente homologação): inserir marcador inócuo de *script* inline em campo refletido e confirmar bloqueio com relatório de violação.
+- **Evidência:** Cabeçalhos observados e saída de avaliador de CSP (E2); em `P2`/`P3`, relatório de violação do teste de bloqueio e período de *report-only* sem violações legítimas (E3).
+- **PASS:** `P1`: todas as páginas HTML enviam CSP básica (`object-src 'none'`, `base-uri`, `frame-ancestors`, sem `unsafe-eval`). `P2`/`P3`: todas as páginas HTML enviam CSP com nonce/hash sem `unsafe-inline`/`unsafe-eval` em `script-src`, e o teste de *script* inline é bloqueado (E3).
+- **FAIL:** CSP ausente, permissiva (curinga, `unsafe-eval`; `unsafe-inline` em scripts em `P2`/`P3`) ou nonce reutilizável entre respostas; em `P1`, ausência de `object-src`/`base-uri`/`frame-ancestors`. PARTIAL quando a política existe somente em *report-only* sem plano de promoção.
 - **Gates:** G1, G2, G5
 - **Referências:** W3C Content Security Policy Level 3; OWASP Cheat Sheet Series (Content Security Policy); OWASP ASVS 5.0 (Web frontend security)
 
 #### APP-006 — Cabeçalhos HTTP de segurança essenciais
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
-- **Aplicabilidade:** Toda resposta HTTP de aplicação web ou API servida a navegadores (HSTS é tratado em M10; atributos de *cookies* em M03).
+- **Aplicabilidade:** Toda resposta HTTP de aplicação web ou API servida a navegadores (HSTS é obrigatório em todos os perfis por DEC-036; dono: M10 NET-022; atributos de *cookies* em M03).
 - **Requisito:** Enviar `X-Content-Type-Options: nosniff`, proteção contra *framing* por `Content-Security-Policy: frame-ancestors` (com `X-Frame-Options` apenas como compatibilidade), `Referrer-Policy` restritiva (ex.: `strict-origin-when-cross-origin` ou mais estrita), `Permissions-Policy` que desabilite recursos não usados (câmera, microfone, geolocalização) e `Cache-Control: no-store` em respostas com dados sensíveis; definir `Content-Type` correto com `charset` e remover cabeçalhos que revelem versão de servidor/framework.
-- **Verificação:** ACT-2: coletar cabeçalhos de 3 a 5 URLs (página pública, autenticada, erro, API, arquivo estático) com requisições de leitura; ACT-1: confirmar que a configuração é centralizada (middleware/proxy), não por rota.
+- **Verificação:** ACT-2: coletar cabeçalhos de 3 a 5 URLs (página pública, autenticada, erro, API, arquivo estático) com requisições de leitura; ACT-1: confirmar que a configuração é centralizada (middleware/proxy), não por rota; registrar a presença de `Strict-Transport-Security` nas mesmas respostas HTTPS e remeter o estado a M10 NET-022.
 - **Evidência:** Saída redigida dos cabeçalhos por URL e configuração versionada (E2).
 - **PASS:** Todas as URLs amostradas apresentam os cabeçalhos exigidos com valores que atendem ao requisito e não expõem versão.
 - **FAIL:** Ausência de qualquer cabeçalho exigido em resposta HTML, ou valores permissivos sem exceção registrada. PARTIAL quando cobre apenas parte das rotas.
@@ -179,11 +179,11 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Funcionalidades em que o servidor faz requisições a URLs, hosts ou endereços influenciados por usuário (importação por URL, *webhooks* de saída, pré-visualização de link, renderização de PDF/imagem, conversores).
-- **Requisito:** Aceitar destinos somente por allowlist de esquema, host e porta (preferir identificadores internos em vez de URL livre); resolver o DNS no servidor, validar o IP resultante contra faixas proibidas (*loopback*, *link-local*, privadas, metadados) e conectar ao IP validado, impedindo *DNS rebinding*; desabilitar ou revalidar redirecionamentos; limitar tamanho, tipo de conteúdo e tempo da resposta e não devolver ao usuário o corpo bruto de destinos internos. A proteção de IMDS e de saída de rede é tratada em M11 e M10; este requisito cobre a lógica no código.
+- **Requisito:** Este é o requisito dono de SSRF em código (DEC-031; M06 API-014 trata só o específico de API e remete a este). Dois modos explícitos: (1) **allowlist** (padrão): aceitar destinos somente por allowlist de esquema, host e porta (preferir identificadores internos em vez de URL livre), resolver o DNS no servidor, validar o IP resultante contra faixas proibidas (*loopback*, *link-local*, privadas, metadados) e conectar ao IP validado, impedindo *DNS rebinding*; (2) **URLs cadastradas por clientes** (*callbacks*/*webhooks* de saída em que a allowlist é inviável): bloqueio de faixas proibidas após a resolução, com fixação do IP resolvido na conexão, saída por *proxy* de saída dedicado, sem seguir redirecionamentos, esquema `https` e validação repetida a cada entrega. Em ambos os modos: desabilitar ou revalidar redirecionamentos (no modo 2, desabilitar), limitar tamanho, tipo de conteúdo e tempo da resposta e não devolver ao usuário o corpo bruto de destinos internos. A proteção de IMDS e de saída de rede é tratada em M11 e M10; este requisito cobre a lógica no código.
 - **Verificação:** ACT-1: inventariar chamadas HTTP de saída com destino derivado de entrada e revisar a allowlist; ACT-3 (com T12, somente homologação): fornecer destinos de faixa privada, `localhost` e um redirecionamento para faixa privada e confirmar recusa (usar apenas endereços de documentação ou serviço de teste do próprio ambiente).
 - **Evidência:** Inventário de pontos de saída e código da validação (E2); registro dos testes de recusa (E3).
-- **PASS:** Todo ponto de saída com destino influenciável aplica allowlist e validação do IP resolvido, e os destinos proibidos são recusados.
-- **FAIL:** Destino livre sem validação, validação apenas por texto da URL, ou redirecionamento para faixa proibida aceito.
+- **PASS:** Todo ponto de saída com destino influenciável aplica o modo 1 ou o modo 2 conforme o caso (allowlist e validação do IP resolvido; ou bloqueio de faixas após resolução com IP fixado, *proxy* de saída e sem redirecionamentos), e os destinos proibidos são recusados (E3 em `P2`/`P3`).
+- **FAIL:** Destino livre sem validação, validação apenas por texto da URL, lista de bloqueio sem fixação do IP resolvido, ou redirecionamento para faixa proibida aceito.
 - **Gates:** G1, G2, G5
 - **Referências:** OWASP Cheat Sheet Series (Server-Side Request Forgery Prevention); OWASP Top 10 (Server-Side Request Forgery); CWE-918
 
@@ -192,7 +192,7 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Código que desserializa dados de fontes não confiáveis (objetos nativos, YAML, pickle/Marshal, Java serialization, `BinaryFormatter`, XML, mensagens de filas, *cookies*, cache).
 - **Requisito:** Não desserializar dados não confiáveis com formatos que reconstruam tipos arbitrários; usar formatos de dados puros (JSON com esquema, Protobuf) e carregadores seguros (ex.: `safe_load` de YAML); quando houver desserialização nativa inevitável, aplicar allowlist de tipos e verificação de integridade assinada antes do *parse*; configurar *parsers* XML para desabilitar DTD e entidades externas e limitar expansão de entidades.
-- **Verificação:** ACT-1: SAST e busca por APIs de desserialização perigosas e por construtores de *parser* XML sem configuração segura; ACT-3 (com T12, somente homologação): enviar documento XML inócuo que declare entidade externa apontando para um arquivo de teste inexistente e confirmar que é rejeitado.
+- **Verificação:** ACT-1: busca por APIs de desserialização perigosas e por construtores de *parser* XML sem configuração segura; ACT-2: SAST executado pelo agente; ACT-3 (com T12, somente homologação): enviar documento XML inócuo que declare entidade externa apontando para um arquivo de teste inexistente e confirmar que é rejeitado.
 - **Evidência:** Lista de desserializações e configurações de *parser* (E2); teste negativo do XML (E3).
 - **PASS:** Nenhuma desserialização de tipo arbitrário sobre dado não confiável e todos os *parsers* XML com DTD/entidades externas desabilitados; teste negativo rejeitado.
 - **FAIL:** Desserialização perigosa sobre entrada externa ou *parser* XML que resolve entidades externas.
@@ -228,7 +228,7 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Código que processa entrada de tamanho ou complexidade variável, usa expressões regulares sobre entrada, realiza aritmética com quantidades/valores ou roda em linguagens sem segurança de memória.
 - **Requisito:** Definir limites de tamanho de corpo, profundidade de JSON/XML, itens de lista, tempo de execução e memória por requisição; não aplicar regex com quantificadores aninhados/ambíguos a entrada não limitada (usar motor de tempo linear ou tempo limite); validar faixas e verificar *overflow* em aritmética de quantidade, preço e índices (usar tipos de precisão adequada, decimais para dinheiro); em código C/C++ ou *unsafe*, exigir verificação de limites, compilação com *sanitizers* nos testes e proibir funções sem checagem de tamanho. Recomenda-se linguagem memory-safe para código nativo novo (APP-C04).
-- **Verificação:** ACT-1: revisar regex sobre entrada, configuração de limites e uso de funções inseguras (SAST/linters); ACT-3 (com T12, somente homologação, carga limitada): enviar entrada longa e repetitiva a campos validados por regex e confirmar tempo de resposta limitado, sem teste de carga ou DoS.
+- **Verificação:** ACT-1: revisar regex sobre entrada, configuração de limites e uso de funções inseguras; ACT-2: SAST/*linters* executados pelo agente; ACT-3 (com T12, somente homologação, carga limitada): enviar entrada longa e repetitiva a campos validados por regex e confirmar tempo de resposta limitado, sem teste de carga ou DoS.
 - **Evidência:** Configuração de limites e relatório SAST (E2); medição de tempo de resposta do teste (E3).
 - **PASS:** Limites configurados e documentados, nenhuma regex vulnerável identificada ou todas com tempo limitado, e aritmética de valores protegida contra estouro.
 - **FAIL:** Regex catastrófica sobre entrada não limitada, ausência de limite de corpo ou estouro de inteiro explorável em fluxo de valor.
@@ -287,7 +287,7 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Funcionalidades abusáveis em escala ou por repetição: cupons e promoções, convites e indicações, reembolsos e estornos, e-mails/SMS disparados pelo sistema, cadastro, busca/exportação, geração de relatórios.
-- **Requisito:** Definir e impor no servidor, por conta, por organização e por recurso, limites de quantidade, valor e frequência (ex.: um cupom por cliente, teto diário de reembolso, número máximo de convites, intervalo mínimo entre envios); exigir aprovação ou reautenticação para operações de alto valor (reembolso acima de limite, exportação em massa); registrar e alertar tentativas que atinjam limites (detecção: M14); impedir que funcionalidades de envio sejam usadas para spam ou enumeração (resposta uniforme quanto à existência de e-mails/contas). *Rate limiting* específico de API: M06; defesa contra *credential stuffing*: M03.
+- **Requisito:** Definir e impor no servidor, por conta, por organização e por recurso, limites de quantidade, valor e frequência (ex.: um cupom por cliente, teto diário de reembolso, número máximo de convites, intervalo mínimo entre envios); exigir aprovação ou reautenticação para operações de alto valor (reembolso acima de limite, exportação em massa); registrar e alertar tentativas que atinjam limites (detecção: M14); impedir que funcionalidades de envio sejam usadas para spam ou enumeração (resposta uniforme quanto à existência de e-mails/contas). Este requisito é o dono dos limites de negócio por fluxo sensível (DEC-031/RB-056); M06 API-013 o referencia e acrescenta só o específico de API (quotas por cliente de API e identificação dos fluxos no inventário). *Rate limiting* específico de API: M06; defesa contra *credential stuffing*: M03.
 - **Verificação:** ACT-1: mapear funcionalidades abusáveis (T03, casos AB-) e confirmar os limites no código/configuração; ACT-3 (com T12, contas de teste, homologação): exceder cada limite definido e confirmar recusa com mensagem controlada e evento registrado.
 - **Evidência:** Matriz de funcionalidades abusáveis com limites definidos (E1/E2); resultados dos testes de excesso (E3).
 - **PASS:** Cada funcionalidade abusável inventariada tem limite imposto no servidor e o teste de excesso é recusado com evento registrado.
@@ -312,7 +312,7 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Aplicações com cliente web (bundle JS, HTML, *source maps*), móvel ou desktop distribuído, inclusive *front-ends* que acessam *backend-as-a-service*.
 - **Requisito:** Não incluir no cliente (bundle, variáveis de build públicas, *source maps*, recursos do APK/IPA, binário desktop, repositório do *front-end*) chaves privilegiadas, chaves de serviço de BaaS com papel de administrador, segredos de API de terceiros, credenciais de banco ou chaves de assinatura; permitir apenas identificadores públicos desenhados para exposição (ex.: chave anônima/publicável) e protegidos por regras de servidor; mover operações que exijam segredo para o servidor; não manter dados sensíveis no armazenamento do navegador além do necessário (`localStorage`, `IndexedDB`), nem em URLs, e usar `Cache-Control: no-store` e `autocomplete` adequado em campos sensíveis; publicar *source maps* de produção apenas em acesso restrito. Gestão e rotação dos segredos: M07; regras de RLS/políticas de BaaS: M08; tokens de sessão: M03.
-- **Verificação:** ACT-1: varrer o *bundle*, os *source maps*, o pacote móvel/desktop e o repositório com *secret scanning* e inspecionar variáveis públicas de build; ACT-1: confirmar que as chaves expostas são do tipo público e que o BaaS aplica regras de acesso (verificação das regras em M08).
+- **Verificação:** ACT-2: varrer o *bundle*, os *source maps*, o pacote móvel/desktop e o repositório com *secret scanning* executado pelo agente (ACT-1 se o relatório for fornecido pelo responsável); ACT-1: inspecionar variáveis públicas de build e confirmar que as chaves expostas são do tipo público e que o BaaS aplica regras de acesso (verificação das regras em M08).
 - **Evidência:** Relatório de varredura do artefato de cliente (E2); lista das chaves públicas esperadas com seu papel (E2).
 - **PASS:** O artefato de cliente não contém segredo nem chave privilegiada e os identificadores públicos presentes têm papel limitado confirmado.
 - **FAIL:** Qualquer segredo, chave de serviço ou credencial privilegiada no cliente; nesse caso, tratar como vazamento (revogar/rotacionar conforme M07 e abrir incidente se houver uso indevido).
@@ -323,13 +323,13 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Aplicativos Android/iOS (nativos, híbridos, multiplataforma) distribuídos a usuários.
-- **Requisito:** Avaliar e tratar o aplicativo contra os grupos do OWASP MASVS 2.x (STORAGE, CRYPTO, AUTH, NETWORK, PLATFORM, CODE, PRIVACY), definindo o nível do aplicativo em T01/T03; armazenar credenciais e tokens apenas em *keystore*/*keychain* do SO; não registrar dados sensíveis em *logs* nem em *backups* automáticos quando indevido; validar todo dado vindo de *deep links*, *intents*, componentes exportados e WebViews (desabilitar acesso a arquivos e JavaScript quando não necessários, restringir origens); exigir TLS e, quando risco justificar, *certificate pinning* com plano de rotação (TLS no servidor: M10); manter `debuggable` e *backups* sensíveis desativados em *builds* de produção; permissões mínimas.
-- **Verificação:** ACT-1: análise estática do pacote e do manifesto (ex.: MobSF) e revisão do código de armazenamento, WebView e *deep links*; ACT-3 (com T12, dispositivo/emulador de teste e *build* de homologação): testes dinâmicos MASTG de armazenamento, tráfego e componentes exportados.
-- **Evidência:** Relatório estático e *checklist* MASVS preenchido com estado por controle (E2); resultados dos testes dinâmicos (E3).
-- **PASS:** Checklist MASVS do nível alvo sem falhas abertas de severidade Alta ou Crítica e sem segredos no pacote.
+- **Requisito:** Avaliar e tratar o aplicativo contra os grupos do OWASP MASVS 2.x (STORAGE, CRYPTO, AUTH, NETWORK, PLATFORM, CODE, PRIVACY), definindo em T01/T03 o perfil de teste MAS (MASTG v2; o MASVS v2 não tem níveis); em `P1`, no mínimo STORAGE, NETWORK e PLATFORM, e os demais grupos aplicáveis a partir de `P2`; armazenar credenciais e tokens apenas em *keystore*/*keychain* do SO; não registrar dados sensíveis em *logs* nem em *backups* automáticos quando indevido; validar todo dado vindo de *deep links*, *intents*, componentes exportados e WebViews (desabilitar acesso a arquivos e JavaScript quando não necessários, restringir origens); exigir TLS e, quando risco justificar, *certificate pinning* com plano de rotação (TLS no servidor: M10); manter `debuggable` e *backups* sensíveis desativados em *builds* de produção; permissões mínimas.
+- **Verificação:** ACT-1: revisão do código fornecido; ACT-2: análise estática do pacote e do manifesto (ex.: MobSF) executada pelo agente, e revisão do código de armazenamento, WebView e *deep links*; ACT-3 (com T12, dispositivo/emulador de teste e *build* de homologação): testes dinâmicos MASTG de armazenamento, tráfego e componentes exportados.
+- **Evidência:** Relatório estático e estado por controle MASVS aplicável ao perfil de teste, registrado no T11 (E2); resultados dos testes dinâmicos (E3, exigidos em `P2`/`P3`).
+- **PASS:** Controles MASVS aplicáveis ao perfil de teste MAS definido, com estado por controle no T11, sem falha aberta Alto/Crítico e sem segredos no pacote.
 - **FAIL:** Credenciais em armazenamento não protegido, componente exportado sem validação, `debuggable` em produção ou tráfego sem TLS. NOT_TESTED para testes dinâmicos não autorizados.
 - **Gates:** G2, G5
-- **Referências:** OWASP MASVS 2.x; OWASP MASTG; OWASP Mobile Application Security (MAS) Checklist
+- **Referências:** OWASP MASVS 2.x (REF-032); OWASP MASTG v2 (REF-033, perfis de teste)
 
 #### APP-021 — Clientes desktop: atualização assinada, IPC e Electron endurecido
 - **Nível:** OBRIGATÓRIO
@@ -341,29 +341,29 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 - **PASS:** Opções de isolamento ativas, IPC validado, atualização verificada por assinatura e teste de assinatura inválida recusado.
 - **FAIL:** `nodeIntegration` ligado com conteúdo não confiável, `contextIsolation` desligado, atualização sem verificação de assinatura ou IPC sem validação.
 - **Gates:** G2, G5
-- **Referências:** Electron Security (guia oficial); OWASP Cheat Sheet Series (Secure Product Design); OWASP ASVS 5.0 (Self-contained tokens; Configuration)
+- **Referências:** Electron Security (guia oficial); OWASP Cheat Sheet Series (Secure Product Design); OWASP ASVS 5.0 (Configuration)
 
 #### APP-022 — Binding seguro de objetos e redirecionamentos validados
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Código que mapeia entrada para objetos/modelos (formulários, JSON, ORM) e que redireciona para destinos informados em parâmetros (`next`, `returnUrl`, `redirect_uri` da aplicação).
-- **Requisito:** Mapear entrada para objetos apenas por DTO/esquema de campos permitidos (allowlist de propriedades graváveis), nunca ligando diretamente o corpo ao modelo persistente; campos sensíveis (papel, tenant, preço, status, dono) definidos exclusivamente no servidor; redirecionar somente para caminhos relativos ou destinos de allowlist, validando a URL já resolvida; para respostas HTTP, impedir injeção de quebra de linha em cabeçalhos (CRLF). BOPLA e *mass assignment* em APIs: M06; este requisito cobre o *binding* genérico na aplicação.
-- **Verificação:** ACT-1: revisar *binders* e uso de `Object.assign`, `update(**request)`, atributos *fillable*/*permit* e *handlers* de redirecionamento; ACT-3 (com T12, contas de teste, homologação): enviar campo extra (`role`) em criação/edição e destino externo em `next` e confirmar descarte/recusa.
+- **Requisito:** Mapear entrada para objetos apenas por DTO/esquema de campos permitidos (allowlist de propriedades graváveis), nunca ligando diretamente o corpo ao modelo persistente; campos sensíveis (papel, tenant, preço, status, dono) definidos exclusivamente no servidor; redirecionar somente para caminhos relativos ou destinos de allowlist, validando a URL já resolvida; para respostas HTTP, impedir injeção de quebra de linha em cabeçalhos (CRLF); gerar URLs absolutas (*link* de redefinição de senha, e-mails, redirecionamentos) a partir de base configurada, nunca de `Host`/`X-Forwarded-Host` do pedido, validar `Host` contra allowlist e aceitar `X-Forwarded-*` só de *proxies* confiáveis. BOPLA e *mass assignment* em APIs: M06; este requisito cobre o *binding* genérico na aplicação.
+- **Verificação:** ACT-1: revisar *binders* e uso de `Object.assign`, `update(**request)`, atributos *fillable*/*permit* e *handlers* de redirecionamento; ACT-3 (com T12, contas de teste, homologação): enviar campo extra (`role`) em criação/edição, destino externo em `next` e requisição com `Host` alterado em fluxo de redefinição (conferir que o *link* gerado usa a base configurada) e confirmar descarte/recusa.
 - **Evidência:** Lista de DTOs/campos permitidos e lógica de redirecionamento (E2); testes negativos (E3).
-- **PASS:** Campos fora da allowlist são ignorados ou recusados, campos sensíveis não são graváveis pelo cliente e redirecionamentos externos não allowlistados são recusados.
-- **FAIL:** Modelo persistente ligado diretamente à entrada, campo sensível alterável pelo cliente ou redirecionamento aberto.
+- **PASS:** Campos fora da allowlist são ignorados ou recusados, campos sensíveis não são graváveis pelo cliente, redirecionamentos externos não allowlistados são recusados e URLs absolutas não derivam de `Host`/`X-Forwarded-Host` do pedido.
+- **FAIL:** Modelo persistente ligado diretamente à entrada, campo sensível alterável pelo cliente, redirecionamento aberto ou URL absoluta construída a partir do cabeçalho `Host` não validado.
 - **Gates:** G2, G5
-- **Referências:** OWASP Cheat Sheet Series (Mass Assignment; Unvalidated Redirects and Forwards); CWE-915; CWE-601
+- **Referências:** OWASP Cheat Sheet Series (Mass Assignment; Unvalidated Redirects and Forwards); CWE-915; CWE-601; CWE-644
 
-#### APP-023 — Revisão de código e SAST com triagem no gate G2
+#### APP-023 — Regras de SAST específicas da aplicação e revisão dos caminhos sensíveis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda alteração de código da aplicação, incluindo código gerado por IA (mesmos gates; detalhes em M18).
-- **Requisito:** Executar SAST (com regras de injeção, XSS, desserialização, segredos e criptografia fraca para a linguagem usada) e revisão humana em toda alteração que toque entrada externa, autorização, dinheiro, arquivos ou clientes; triar cada achado (corrigir, justificar falso positivo com registro, ou registrar exceção `T10`); proibir desabilitar regras, *linters* ou testes de segurança para obter *build* aprovado; manter *baseline* e bloquear novos achados `Crítico`/`Alto`. Estratégia de SAST/revisão: M20; integração em pipeline: M12.
-- **Verificação:** ACT-1: executar ou obter a saída da ferramenta SAST no escopo e verificar triagem dos achados e histórico de revisão das alterações sensíveis; ACT-1: comparar configuração de regras com o *baseline* para detectar desativações.
-- **Evidência:** Relatório SAST com triagem e registro de revisão da alteração (E2).
-- **PASS:** Nenhum achado `Crítico`/`Alto` novo sem correção ou exceção aprovada, nenhuma regra desativada sem registro e revisão humana presente nas alterações sensíveis.
-- **FAIL:** Achado `Crítico`/`Alto` ignorado, regra de segurança desativada sem decisão registrada, ou alteração sensível sem revisão. NOT_TESTED quando não há ferramenta disponível (registrar BLOCKED com o que a desbloquearia).
+- **Requisito:** Garantir que o SAST usado cubra as categorias de regra exigidas para a linguagem e o *framework* da aplicação (injeção, XSS, desserialização, segredos, criptografia fraca, SSRF, *path traversal*) e que as alterações em caminhos sensíveis definidos no T03 (entrada externa, autorização, dinheiro, arquivos, clientes) recebam revisão humana focada nesses riscos; triar cada achado (corrigir, justificar falso positivo com registro, ou registrar exceção `T10`) e proibir desabilitar regras, *linters* ou testes de segurança para obter *build* aprovado. A revisão de código obrigatória por pessoa distinta do autor é do M12 DSO-004; os limiares de bloqueio de *merge*/*release* e a integração dos testes no pipeline são do M12 DSO-016 (`gates.md` G2-1/G2-2); o programa de SAST é do M20 TST-005.
+- **Verificação:** ACT-1: comparar a configuração de regras com o *baseline* para detectar desativações e verificar a triagem dos achados e o histórico de revisão das alterações em caminhos sensíveis; ACT-2: executar o SAST no escopo pelo agente (ACT-1 se a saída for fornecida pelo responsável).
+- **Evidência:** Relatório SAST com triagem e registro de revisão da alteração sensível (E2).
+- **PASS:** SAST cobre as categorias exigidas para a linguagem/*framework*, nenhum achado `Crítico`/`Alto` novo fica sem correção ou exceção aprovada, nenhuma regra é desativada sem registro e há revisão humana nas alterações em caminhos sensíveis.
+- **FAIL:** Categoria de regra exigida ausente, achado `Crítico`/`Alto` ignorado, regra de segurança desativada sem decisão registrada, ou alteração em caminho sensível sem revisão. `BLOCKED` quando não há ferramenta ou acesso (registrar o que desbloquearia); `NOT_TESTED` quando a ferramenta existe e não foi executada.
 - **Gates:** G2, G5
 - **Referências:** NIST SSDF SP 800-218 (PW.7; PW.8); OWASP SAMM 2.x (Implementation; Verification); OWASP ASVS 5.0
 
@@ -432,7 +432,7 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 #### APP-C06 — Subresource Integrity e controle de scripts de terceiros
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Páginas que carregam scripts ou estilos de CDN/terceiros (analytics, widgets, pagamento, tag managers).
+- **Aplicabilidade:** Páginas que carregam scripts ou estilos de CDN/terceiros (analytics, widgets, pagamento, tag managers). Quando a organização estiver no escopo do PCI DSS v4.0.1 (REF-084), o inventário, a autorização e a detecção de alteração dos *scripts* da página de pagamento são obrigatórios (requisitos 6.4.3 e 11.6.1; confirmar no texto vigente) e deixam de ser condicionais.
 - **Requisito:** Recomenda-se hospedar recursos críticos na própria origem ou aplicar `integrity` (SRI) com `crossorigin` a recursos estáticos de terceiros, restringir origens permitidas na CSP e inventariar scripts de terceiros com responsável; em páginas de pagamento, monitorar alterações dos scripts carregados. Cadeia de suprimentos e dependências: M13.
 - **Verificação:** ACT-1: listar elementos `<script>`/`<link>` externos e verificar `integrity` e CSP; ACT-2: confirmar que a página carrega apenas origens da lista.
 - **Evidência:** Inventário de scripts de terceiros e HTML/CSP redigidos (E2).
@@ -485,16 +485,16 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 
 | Categoria | Exemplos (sem endosso) | Classe de ação | Observações e limites |
 |---|---|---|---|
-| SAST multilinguagem | Semgrep, CodeQL, SonarQube | ACT-1/ACT-2 | Falsos positivos e negativos; exige regras ajustadas à linguagem e ao *framework*; não detecta falhas de lógica de negócio. |
-| SAST por linguagem | Bandit (Python), gosec (Go), Brakeman (Rails), ESLint security plugins (JS/TS), SpotBugs/Find Security Bugs (Java) | ACT-1/ACT-2 | Cobrem padrões conhecidos; configurar para falhar em `Alto`/`Crítico`. |
-| Secret scanning de artefatos de cliente | gitleaks, trufflehog, inspeção de *bundle*/APK/IPA | ACT-1 | Executar sobre o artefato publicado e os *source maps*; segredos encontrados são tratados via M07. |
-| DAST passivo | OWASP ZAP em modo *baseline*/passivo, avaliadores de cabeçalhos e CSP | ACT-2 | Poucas requisições a alvo autorizado; avisos de cabeçalhos não substituem teste de comportamento. |
+| SAST multilinguagem | Semgrep, CodeQL, SonarQube | ACT-2 (ACT-1 se a saída for fornecida pelo responsável) | Falsos positivos e negativos; exige regras ajustadas à linguagem e ao *framework*; não detecta falhas de lógica de negócio. |
+| SAST por linguagem | Bandit (Python), gosec (Go), Brakeman (Rails), ESLint security plugins (JS/TS), SpotBugs/Find Security Bugs (Java) | ACT-2 (ACT-1 se a saída for fornecida) | Cobrem padrões conhecidos; configurar para falhar em `Alto`/`Crítico`. |
+| Secret scanning de artefatos de cliente | gitleaks, trufflehog, inspeção de *bundle*/APK/IPA | ACT-2 (ACT-1 se o relatório for fornecido) | Executar sobre o artefato publicado e os *source maps*; segredos encontrados são tratados via M07. |
+| DAST passivo | OWASP ZAP em modo *baseline*/passivo, avaliadores de cabeçalhos e CSP | ACT-2 fora de produção e com limites explícitos (sem formulários nem autenticação, escopo de URLs e taxa); em produção, ACT-3 | Poucas requisições a alvo autorizado; avisos de cabeçalhos não substituem teste de comportamento. |
 | DAST ativo | OWASP ZAP (varredura ativa), Burp Suite, Nuclei | ACT-3 | ⛔ PARE: exige T12; preferir homologação com contas e dados de teste; nunca produção sem janela e critérios de parada. |
-| Análise de aplicativos móveis | MobSF, MASTG (testes manuais), Frida/objection em ambiente de teste | ACT-1 (estática) / ACT-3 (dinâmica) | Análise dinâmica em dispositivo de teste com T12; resultados dependem da versão do SO e do *build*. |
+| Análise de aplicativos móveis | MobSF, MASTG (testes manuais), Frida/objection em ambiente de teste | ACT-2 (estática, pacote fornecido) / ACT-3 (dinâmica) | Análise dinâmica em dispositivo de teste com T12; resultados dependem da versão do SO e do *build*. |
 | Fuzzing | AFL++, libFuzzer, Jazzer, Atheris | ACT-3 | Em ambiente isolado; foco em *parsers* e código nativo; tempo e recursos limitados. |
 | Testes automatizados de abuso | Testes de integração (xUnit, pytest, Jest), *scripts* de concorrência limitada | ACT-3 quando contra ambiente vivo | Executar no pipeline com dados sintéticos; sem estresse. |
 | Análise de CSP e relatórios | Coletor de relatórios CSP/Report-To, avaliadores de CSP | ACT-2 | Violações em *report-only* orientam a promoção; ruído de extensões de navegador. |
-| Verificação de Electron | Electronegativity, revisão manual de `webPreferences` | ACT-1 | Complementar com revisão manual do *preload* e IPC. |
+| Verificação de Electron | Electronegativity, revisão manual de `webPreferences` | ACT-2 (ferramenta) / ACT-1 (revisão manual) | Complementar com revisão manual do *preload* e IPC. |
 
 Verificar a disponibilidade e o escopo autorizado antes de executar; nada é instalado ou executado fora do escopo (G0).
 
@@ -517,7 +517,7 @@ Todas as evidências são registradas em T11 com ID `EV-NNN`, conforme [evidenci
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação do domínio APP:** o domínio é `PASS` somente se todos os requisitos obrigatórios aplicáveis estiverem `PASS` com força de evidência suficiente (E3 para comportamento em `P2`/`P3`). Qualquer `FAIL` de APP-001 a APP-004, APP-007 a APP-011, APP-015, APP-016, APP-019 ou APP-022 em fluxo de produção resulta em gate `REPROVADO` (G2/G5) até correção ou exceção aprovada. `PARTIAL` conta como falha para fins de gate. `NOT_TESTED` e `BLOCKED` não se convertem em `PASS`; o gate pode ser `BLOQUEADO` quando a verificação depende de autorização (T12) pendente. `NOT_APPLICABLE` exige justificativa verificável.
+**Decisão de gate e agregação:** algoritmo de [gates.md](../core/gates.md) §2 (`FAIL`/`PARTIAL` sem exceção levam a `REPROVADO`; qualquer obrigatório aplicável em `NOT_TESTED`/`BLOCKED` sem exceção leva a `BLOQUEADO`); este módulo não os redefine. O domínio é `PASS` somente se todos os requisitos obrigatórios aplicáveis estiverem `PASS` com a força de evidência exigida em [evidencias-estados.md](../core/evidencias-estados.md) (controles comportamentais em `P2`/`P3` exigem `E3`). `NOT_TESTED` e `BLOCKED` não se convertem em `PASS`. `NOT_APPLICABLE` exige justificativa verificável.
 
 **Falhas tipicamente `Crítico`/`Alto` neste domínio (orientação; a pontuação segue [risco-excecoes.md](../core/risco-excecoes.md)):**
 - Injeção explorável (SQL, comando de SO, SSTI), desserialização insegura de entrada externa, XXE com leitura de arquivos, SSRF que alcança serviços internos ou metadados: `Crítico`.
@@ -529,9 +529,9 @@ Todas as evidências são registradas em T11 com ID `EV-NNN`, conforme [evidenci
 
 ## 10. Exceções e escalonamento
 
-- **Podem ser excepcionados (T10, prazo curto e controles compensatórios):** `unsafe-inline`/`unsafe-eval` temporário na CSP para código legado (compensar com migração planejada, `frame-ancestors`, saneamento rigoroso e monitoramento de violações); cabeçalhos específicos incompatíveis com integração de terceiros (compensar com isolamento de origem); regex legada com tempo limite imposto na camada de infraestrutura; recurso de upload sem varredura de malware (compensar com tipos restritos e download como anexo) em `P1`.
+- **Podem ser excepcionados (T10, prazo curto e controles compensatórios):** `unsafe-inline`/`unsafe-eval` temporário na CSP para código legado (compensar com migração planejada, `frame-ancestors`, saneamento rigoroso e monitoramento de violações); cabeçalhos específicos incompatíveis com integração de terceiros (compensar com isolamento de origem); regex legada com tempo limite imposto na camada de infraestrutura. Não adotar APP-C03 com gatilho presente em `P2`/`P3` exige decisão registrada com compensações (tipos restritos, download como anexo), e não `EXC-`.
 - **Não podem ser excepcionados:** segredos ou chaves privilegiadas no cliente; consultas SQL montadas com entrada não validada em produção; desserialização insegura de entrada externa; valor financeiro vindo do cliente; *debug*/console exposto em produção.
-- **Aprovação (papel):** `P1`: responsável técnico e dono do sistema; `P2`/`P3`: gestor de risco/dono do risco com parecer de Application Security, sem ser a mesma pessoa que implementa ([risco-excecoes.md](../core/risco-excecoes.md)).
+- **Quem aprova:** autoridade mínima da tabela de [risco-excecoes.md](../core/risco-excecoes.md) §8 (por severidade residual e perfil); prazos e duração de exceções conforme §6 e §9 do mesmo arquivo. Este módulo acrescenta: em `P2`/`P3`, parecer de Application Security, e quem implementa a mudança não aprova a própria exceção.
 - **Escalonar:** achado `Crítico` com indício de exploração ou segredo exposto vai ao fluxo de incidente (M14) e à rotação (M07); dúvida jurídica sobre dados pessoais ao encarregado/jurídico (M16); conflito com M06 ou M03 ao agente principal.
 
 ## 11. Riscos de implementação e rollback
@@ -577,9 +577,11 @@ subprocess.run("convert-tool --input " + nome_do_usuario, shell=True)
 **Resgate de cupom atômico (faça) versus verificar e depois gravar (não faça)**
 
 ```sql
--- FAÇA: a restrição transacional garante um único resgate por cliente
+-- FAÇA: transação; a restrição garante um único resgate por cliente e o limite global
+BEGIN;
+UPDATE cupons SET usos = usos + 1 WHERE id = :cupom AND usos < limite;  -- exigir 1 linha afetada
 INSERT INTO resgates (cupom_id, cliente_id) VALUES (:cupom, :cliente);  -- UNIQUE (cupom_id, cliente_id)
-UPDATE cupons SET usos = usos + 1 WHERE id = :cupom AND usos < limite;  -- confirmar 1 linha afetada
+COMMIT;  -- ROLLBACK se o UPDATE afetar 0 linhas ou o INSERT violar a unicidade
 
 -- NÃO FAÇA (na aplicação): SELECT usos; se usos < limite, depois UPDATE (janela de corrida)
 ```
@@ -619,8 +621,8 @@ new BrowserWindow({ webPreferences: { contextIsolation: true, nodeIntegration: f
 
 > Inventário (`ACT-1`): 41 rotas, 6 pontos de saída HTTP, 2 desserializações, 3 usos de `innerHTML`, 1 upload de imagem, 1 fluxo de checkout.
 > - APP-002: `PASS` (E2): SQL parametrizado; 2 usos de SQL bruto revisados.
-> - APP-004: `PARTIAL` (E2): `innerHTML` com nome de produto em `ResumoCarrinho` (achado `F-001`, severidade `Alto`, confiança `Média`, ainda sem reprodução).
-> - APP-015: `FAIL` (E2): `POST /checkout` lê `total` e `desconto` do corpo (achado `F-002`, `Crítico` se confirmado no ambiente, confiança `Alta` pela leitura do código).
+> - APP-004: `FAIL` (E2): `innerHTML` com nome de produto (dado de usuário) em `ResumoCarrinho`, *sink* bruto sem sanitização, que é `FAIL` pelo critério do requisito (achado `F-001`, severidade `Alto`, confiança `Média`, ainda sem reprodução).
+> - APP-015: `FAIL` (E2): `POST /checkout` lê `total` e `desconto` do corpo (achado `F-002`, severidade potencial `Crítico`, confiança `Média` até reprodução em homologação, `ACT-3` com T12).
 > - APP-016: `NOT_TESTED`: resgate de cupom usa verificar-e-gravar; falta teste concorrente.
 > - APP-019: `FAIL` (E2): chave de serviço do BaaS nos *source maps* publicados (`F-003`, `Crítico`); recomendo rotação imediata conforme M07 e abertura de ponto de atenção para M14 caso haja uso indevido.
 > - APP-011, APP-007, APP-008: `NOT_TESTED` (comportamento exige `ACT-3`).
@@ -630,17 +632,17 @@ new BrowserWindow({ webPreferences: { contextIsolation: true, nodeIntegration: f
 >
 > ⛔ **PARE.** Para confirmar `F-001`, `F-002` e testar APP-007, APP-008, APP-011 e APP-016 preciso executar `ACT-3` em **homologação** com contas de teste e concorrência limitada (sem estresse). Preciso de T12 aprovado (escopo, janela, contatos e critérios de parada) e de acesso ao *build* de homologação do app. Sem isso, esses requisitos permanecem `NOT_TESTED`/`BLOCKED`. A correção de `F-003` (rotacionar e remover a chave) é uma mudança que exige T07/T08 se feita em produção (`ACT-6`); aguardo sua aprovação.
 
-**Usuário:** "T12 aprovado para homologação até sexta."
+**Usuário:** "Aqui está o T12 preenchido e aprovado por Marina Alves, dona do sistema e comandante designada para este engajamento: alvo `hml.exemplo.test` (exclui produção e o gateway de pagamento de terceiros), ações permitidas: marcadores inócuos, CSRF, SSRF com endereços de teste, upload e até 20 requisições simultâneas no resgate de cupom; janela até sexta 18h; contas de teste `qa-01` e `qa-02`; contatos técnico e de emergência informados; critério de parada: qualquer dado real ou erro 5xx recorrente."
 
-**Agente:** Registrado `AUT-001`. Executo apenas o escopo do T12 em homologação (`ACT-3`), com 10 requisições simultâneas no resgate de cupom e marcadores inócuos em campos de texto. Resultado e novos estados serão atualizados no T11; qualquer sinal de dados reais ou impacto fora do escopo interrompe o teste e segue o fluxo de incidente.
+**Agente:** Conferi a autoridade (a aprovação vem do responsável pelo ativo designado, no canal combinado, e não de autodeclaração) e os campos do T12 (alvos e exclusões, ações, janela, taxa, contas, contatos, critérios de parada, tratamento de dados): completo. Registrado `AUT-001`. Executo apenas o escopo do T12 em homologação (`ACT-3`), com 10 requisições simultâneas no resgate de cupom e marcadores inócuos em campos de texto. Resultado e novos estados serão atualizados no T11; qualquer sinal de dados reais ou impacto fora do escopo interrompe o teste e segue o fluxo de incidente.
 
 ## 14. Referências oficiais
 
 - OWASP Application Security Verification Standard (ASVS) 5.0.0 — OWASP — https://owasp.org/www-project-application-security-verification-standard/ — registro: REF-031. Base dos requisitos de validação, saída, lógica de negócio e arquivos (APP-001 a APP-022).
-- OWASP MASVS 2.x e MASTG — OWASP — https://mas.owasp.org/ — registro: REF-031. Base de APP-020 e APP-C05.
+- OWASP MASVS 2.x e MASTG — OWASP — https://mas.owasp.org/ — registro: REF-032 (MASVS v2.1.0) e REF-033 (MASTG v2.0.0). Base de APP-020 e APP-C05.
 - OWASP Web Security Testing Guide (WSTG) 4.2 — OWASP — https://owasp.org/www-project-web-security-testing-guide/ — registro: REF-035. Testes de lógica de negócio e de injeção (APP-015 a APP-018).
 - OWASP Cheat Sheet Series — OWASP — https://cheatsheetseries.owasp.org/ — registro: REF-036. Prevenção de SQL injection, XSS, CSRF, SSRF, desserialização, XXE, upload, erros e CSP.
-- OWASP Top 10 (edição vigente a verificar) — OWASP — https://owasp.org/Top10/ — registro: REF-037. Categorias de ameaça da seção 2.
+- OWASP Top 10:2025 — OWASP — https://owasp.org/Top10/2025/ — registro: REF-037. Categorias de ameaça da seção 2.
 - OWASP SAMM 2.x — OWASP — https://owaspsamm.org/ — registro: REF-045. Maturidade de verificação e avaliação de ameaças (APP-018, APP-023).
 - MITRE CWE — MITRE — https://cwe.mitre.org/ — registro: REF-051. Classificação de fraquezas citadas.
 - NIST SSDF SP 800-218 v1.1 — NIST — https://csrc.nist.gov/pubs/sp/800/218/final — registro: REF-002. Práticas PW.7/PW.8 de revisão e testes de código (APP-023).
@@ -648,6 +650,7 @@ new BrowserWindow({ webPreferences: { contextIsolation: true, nodeIntegration: f
 - OWASP Secure Headers Project — OWASP — https://owasp.org/www-project-secure-headers/ — registro: REF-098. Valores de cabeçalhos de APP-006 e APP-C02.
 - OWASP Automated Threats to Web Applications — OWASP — https://owasp.org/www-project-automated-threats-to-web-applications/ — registro: REF-099. Abuso de funcionalidades (APP-017, APP-C07).
 - W3C Content Security Policy Level 3 e Trusted Types — W3C — https://www.w3.org/TR/CSP3/ — registro: REF-100. Diretivas de APP-005 e APP-C01.
+- PCI DSS v4.0.1 — PCI Security Standards Council — https://www.pcisecuritystandards.org/document_library/ — registro: REF-084. Requisitos 6.4.3 e 11.6.1 citados em APP-C06; sem reprodução de texto.
 - Electron Security — OpenJS Foundation/Electron — https://www.electronjs.org/docs/latest/tutorial/security — registro: REF-101. Lista de verificação de APP-021.
 
 ## 15. Relações com outros módulos
@@ -656,12 +659,12 @@ new BrowserWindow({ webPreferences: { contextIsolation: true, nodeIntegration: f
 |---|---|---|
 | [M02](M02-modelagem-ameacas-arquitetura.md) | Fornece modelo de ameaças e fronteiras de confiança; M05 produz os casos de abuso `AB-` e aplica *fail secure* no tratamento de erros | APP-013, APP-018 |
 | [M03](M03-identidade-autenticacao-autorizacao.md) | Dono de autenticação, sessões, *cookies* e autorização; M05 complementa com CSRF, ownership de arquivos e lógica de negócio | APP-007, APP-010, APP-015 |
-| [M06](M06-apis-integracoes.md) | Dono de BOPLA/mass assignment em APIs, validação de esquema de API, CORS, *rate limiting* e *webhooks*; M05 cobre *binding* genérico e limites de uso de negócio | APP-001, APP-017, APP-022 |
+| [M06](M06-apis-integracoes.md) | Dono de BOPLA/mass assignment em APIs, validação de esquema de API, CORS, *rate limiting* e *webhooks*; M05 cobre *binding* genérico e limites de uso de negócio | APP-001, APP-017, APP-022 (APP-008 é o dono de SSRF em código; API-014 o referencia; APP-017 é o dono dos limites de negócio; API-013 o referencia) |
 | [M07](M07-dados-criptografia-chaves-segredos.md) | Gestão e rotação de segredos; M05 proíbe segredos no cliente e remete vazamentos a M07 | APP-019 |
 | [M08](M08-bancos-caches-filas-armazenamento.md) | RLS/regras de BaaS, privilégios de banco e *object storage*; M05 cobre o uso seguro no código | APP-002, APP-011, APP-019 |
-| [M10](M10-redes-dns-tls-segmentacao.md) | HSTS, TLS, WAF e controle de saída; M05 cobre SSRF no código e cabeçalhos exceto HSTS | APP-006, APP-008, APP-020 |
+| [M10](M10-redes-dns-tls-segmentacao.md) | HSTS (NET-022), TLS, WAF e controle de saída; M05 cobre SSRF no código e cabeçalhos exceto HSTS | APP-006, APP-008, APP-020 |
 | [M11](M11-cloud-containers-kubernetes-iac.md) | IMDS e metadados de instância como alvo de SSRF | APP-008 |
-| [M12](M12-devsecops-cicd-repositorios.md) | Pipeline de SAST/DAST e revisão obrigatória no repositório | APP-018, APP-023 |
+| [M12](M12-devsecops-cicd-repositorios.md) | Dono da revisão de código obrigatória (DSO-004) e do bloqueio de *merge*/*release* por testes no pipeline (DSO-016) | APP-018, APP-023 |
 | [M13](M13-cadeia-suprimentos-dependencias.md) | Dependências, SRI e componentes de terceiros | APP-C06 |
 | [M14](M14-logging-deteccao-resposta.md) | Logs e detecção de abuso; incidente em caso de segredo exposto ou exploração | APP-013, APP-017 |
 | [M16](M16-privacidade-protecao-dados.md) | Dados pessoais em armazenamento do cliente e controles antiautomação | APP-019, APP-C07 |
@@ -673,3 +676,4 @@ new BrowserWindow({ webPreferences: { contextIsolation: true, nodeIntegration: f
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Application Security (construção 2026-12-11) | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-B (RB-001, RB-004, RB-005, RB-006, RB-007, RB-046 a RB-049, RB-050 a RB-056, RB-083/DEC-036) |

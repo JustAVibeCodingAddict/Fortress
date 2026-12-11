@@ -16,7 +16,7 @@
 2. A exceção não altera estados: um `FAIL` continua `FAIL`, com referência ao `EXC-`.
 3. Controles compensatórios exigem evidência (`E2`/`E3`), não alegação.
 4. Não são excepcionáveis: PRH-01 a PRH-12, falsificação de evidências e obrigações legais ([seção 10](../core/risco-excecoes.md#10-o-que-não-é-excepcionável)).
-5. Respeite a duração máxima; renovação exige reavaliação e nova aprovação.
+5. Respeite a duração máxima (pela severidade original); renovação exige reavaliação e nova aprovação, com contador: Crítico no máximo 1 renovação (só com residual abaixo de Crítico por compensatório verificado), Alto no máximo 2; além disso, só a autoridade do nível acima.
 6. Sem segredos nem dados pessoais reais.
 
 ## 1. Duração máxima e autoridade
@@ -42,6 +42,7 @@
 | 8 | Plano de saída | <como e quando; REM-NNN> |
 | 9 | Condições que anulam | <ex.: exploração ativa, mudança de exposição, incidente> |
 | 10 | Cadência de revisão e estado | <ex.: mensal> / <vigente/expirada/encerrada> |
+| 11 | Renovações | <contador: 0/1/2; aprovador de cada renovação> |
 
 Solicitante: <papel>. O agente redigiu; não aprovou.
 
@@ -56,13 +57,16 @@ Solicitante: <papel>. O agente redigiu; não aprovou.
 | # | Campo | Valor |
 |---|---|---|
 | 1 | EXC-001 | F-003 (Médio): TLS 1.0 ainda aceito em `legacy.example.com` |
+| 2 | Justificativa | Equipamento legado de parceiro só negocia TLS 1.0; substituição contratada para fevereiro |
 | 3 | Compensatórios | Acesso restrito a 198.51.100.0/24 (EV-008, E2) |
 | 4 | Residual | 2 × 1 = 2, Baixo |
+| 5 | Responsável | Líder de infraestrutura (papel fictício) |
 | 6 | Aprovador | Dono do sistema + responsável de segurança (P2) |
 | 7 | Vigência | 2026-12-11 até 2027-03-11 (≤ 180 dias) |
 | 8 | Saída | REM-004 até 2027-02-28 |
 | 9 | Anulação | Abertura do acesso à internet ou incidente |
 | 10 | Revisão | Mensal; vigente |
+| 11 | Renovações | 0 |
 
 ## Erros comuns
 
@@ -70,5 +74,5 @@ Solicitante: <papel>. O agente redigiu; não aprovou.
 - Controle compensatório alegado, sem evidência.
 - Mudar o estado do requisito para `PASS` por haver exceção.
 - Aprovador igual ao solicitante em `P2`/`P3` ou sem autoridade suficiente.
-- Renovar repetidamente sem progresso nem escalonamento.
+- Renovar além do limite (Crítico 1, Alto 2) ou sem escalonamento.
 - Tentar excepcionar proibição absoluta ou obrigação legal.

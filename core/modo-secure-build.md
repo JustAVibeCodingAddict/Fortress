@@ -22,6 +22,7 @@
 10. [Regras para agentes de codificação](#10-regras-para-agentes-de-codificação)
 11. [Pontos de parada](#11-pontos-de-parada)
 12. [Erros comuns](#12-erros-comuns)
+13. [Histórico de alterações](#13-histórico-de-alterações)
 
 ---
 
@@ -80,7 +81,7 @@ Incorporar segurança e privacidade desde a concepção até a operação de alg
 1. Execute o plano de testes (T09) conforme o perfil ([M20](../modules/M20-testes-validacao-auditoria.md)). Testes ativos (`ACT-3`) somente com T12, preferencialmente em homologação.
 2. Verifique: autorização e casos de abuso das funcionalidades críticas; *logs* e alertas dos eventos de segurança; *backup* e restauração dos dados novos (`P2`/`P3`); requisitos de privacidade.
 3. Classifique os achados ([risco-excecoes.md](risco-excecoes.md)), registre riscos residuais, exceções e itens `NOT_TESTED`/`BLOCKED`.
-4. Aplique o algoritmo de decisão de [gates.md](gates.md#2-algoritmo-de-decisão). **Não recomende o lançamento** com achado Crítico aberto, nem com Alto aberto sem exceção em `P2`/`P3`.
+4. Aplique o algoritmo de decisão de [gates.md](gates.md#2-algoritmo-de-decisão). **Não recomende o lançamento** com achado Crítico aberto, com Alto aberto sem exceção vigente (em qualquer perfil) ou com hipótese Crítico/Alto não verificada.
 5. **Saída:** registro de decisão do G5 e recomendação de lançamento com limitações declaradas.
 
 ## 8. SB-5 — Lançamento
@@ -109,20 +110,13 @@ Aplicam-se a qualquer agente que gere ou altere código (*vibe coding*), mesmo e
 6. **Erros e *logs*:** sem *stack traces* para o usuário; *logs* de eventos de segurança sem dados sensíveis.
 7. **Limites:** *rate limiting* em autenticação e *endpoints* caros.
 8. **Nada de atalhos:** não desative *linters*, testes, verificações de tipo ou controles de segurança para fazer o *build* passar.
-9. **Sem ações em ambientes vivos** sem autorização: *deploy*, migração, mudança de DNS ou de infraestrutura em produção seguem `ACT-6`.
+9. **Sem ações em ambientes vivos** sem autorização: *deploy*, migração, mudança de DNS ou de infraestrutura em produção seguem `ACT-6` — inclusive quando disparados indiretamente, como *push*/*merge* em ramo com *deploy* automático ou comandos executados do *workspace* com credenciais reais (a classe é a do efeito).
 10. **Notas de segurança por entrega:** ao final de cada entrega relevante, liste os requisitos tocados e seus estados (o que não foi testado fica `NOT_TESTED`).
 11. **Código gerado por IA** passa pelos mesmos gates do código humano ([M18](../modules/M18-ia-llm-agentes.md)).
 
 ## 11. Pontos de parada
 
-| Situação | Ação |
-|---|---|
-| Implantar em homologação | Aprovação do responsável técnico (ACT-5) |
-| Implantar ou alterar produção | T07 + T08 aprovados (ACT-6) |
-| Testes ativos (DAST ativo, *fuzzing*, testes de autorização em ambiente vivo) | T12 aprovado (ACT-3) |
-| Decisão de aceitar risco ou exceção | Pessoa com autoridade ([risco-excecoes.md](risco-excecoes.md#8-opções-de-tratamento-de-risco)) |
-| Sinais de incidente | Fluxo de incidente ([M14](../modules/M14-logging-deteccao-resposta.md)) |
-| Requisito legal incerto | Validação jurídica/encarregado |
+Use a **lista canônica** de gatilhos de parada de [protocolo-respostas.md](protocolo-respostas.md#5-parada-para-autorização). No modo `SB`, os mais frequentes são: implantar em homologação (`ACT-5`) ou produção (`ACT-6`, inclusive via *deploy* automático), testes ativos (`ACT-3`), instalar ferramentas no ambiente do usuário, enviar código a serviço externo, aceitar risco ou exceção, sinais de incidente ([M14](../modules/M14-logging-deteccao-resposta.md)) e requisito legal incerto.
 
 ## 12. Erros comuns
 
@@ -131,3 +125,9 @@ Aplicam-se a qualquer agente que gere ou altere código (*vibe coding*), mesmo e
 - Considerar o projeto `P1` e pular controles fundamentais: o perfil muda profundidade, não a existência do controle.
 - Declarar `PASS` porque "o *framework* já protege": sem evidência de configuração e teste, é `NOT_TESTED`.
 - Lançar com itens `NOT_TESTED` sem declará-los no relatório.
+
+## 13. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-11 | Chief Security Architect | Lançamento bloqueado por Alto em todos os perfis e por hipóteses Crítico/Alto; *deploy* indireto como ACT-6; pontos de parada remetem à lista canônica (revisão REV-A) |

@@ -23,7 +23,7 @@ Referência: [../core/modo-secure-build.md](../core/modo-secure-build.md). Marqu
 | SB-4 | Plano de testes executado conforme perfil (ACT-3 só com T12, em HML) | T09, T12 | |
 | SB-4 | *Logs*/alertas, *backup*/restauração e privacidade verificados | T11 | |
 | SB-4 | Achados pontuados; riscos residuais, exceções e `NOT_TESTED` listados | T04, T05, T10 | |
-| SB-4 | **Decisão do G5** e recomendação de lançamento (não lançar com Crítico aberto, ou Alto sem exceção em `P2`/`P3`) | Registro de gate | |
+| SB-4 | **Decisão do G5** e recomendação de lançamento (não lançar com Crítico aberto, Alto sem exceção vigente em qualquer perfil ou hipótese Crítico/Alto não verificada) | Registro de gate | |
 | SB-5 | T07 e T08 aprovados; janela definida | T07, T08 | |
 | SB-5 | Artefato verificado implantado; verificação pós-*deploy* | T11 | |
 | SB-5 | **Decisão do G6** | Registro de gate | |

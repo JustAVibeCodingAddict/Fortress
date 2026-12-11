@@ -21,6 +21,7 @@
 9. [Regras de segurança para exemplos](#9-regras-de-segurança-para-exemplos)
 10. [Citação de referências](#10-citação-de-referências)
 11. [Autoverificação do autor](#11-autoverificação-do-autor)
+12. [Histórico de alterações](#12-histórico-de-alterações)
 
 ---
 
@@ -65,11 +66,11 @@ Sem informação suficiente: assumir `P2` e registrar a premissa; qualquer indí
 | `ACT-1` | Análise passiva | Ler código, configs, documentação, logs exportados; OSINT passivo de ativos próprios | Escopo registrado (G0) e premissa de direito de uso |
 | `ACT-2` | Teste não intrusivo | SAST/SCA local, consultas *read-only* de configuração, checagem TLS/cabeçalhos com poucas requisições | Autorização registrada do proprietário para alvos em execução (T12 formal em `P3`); nunca ativos de terceiros |
 | `ACT-3` | Teste intrusivo autorizado | DAST ativo, testes de autorização com contas de teste, *fuzzing*, PoC não destrutiva, varredura ativa | `T12` aprovado (escopo, janela, contatos, critérios de parada); preferir não-produção |
-| `ACT-4` | Mudança em desenvolvimento | Alterar código/config em *branch* ou ambiente dev | Tarefa no escopo; revisão via G2 |
+| `ACT-4` | Mudança em desenvolvimento | Alterar código/config em *branch* ou ambiente dev, sem acionar *deploy* nem sistemas remotos | Tarefa no escopo; em `AH`, plano aprovado; revisão via G2 |
 | `ACT-5` | Mudança em homologação | *Deploy*/config em *staging* | Aprovação do responsável técnico; plano de teste; *rollback* |
 | `ACT-6` | Mudança em produção | Qualquer alteração em produção | `T07` aprovado por pessoa autorizada (diferente de quem implementa em `P2`/`P3`), janela, plano de impacto, *backup* quando aplicável, `T08`, critérios de parada |
 
-**Sempre proibido**, mesmo com pedido do usuário: DoS ou estresse em produção; exploração destrutiva; alterar/excluir dados reais como teste; exfiltrar dados reais; persistência; *backdoors*, contas ocultas, *bypass* ou telemetria não autorizada; desativar controles para "fazer passar" testes; testar ativos de terceiros sem autorização do proprietário; agir fora do escopo aprovado. Detalhes: [autorizacao-mudancas.md](autorizacao-mudancas.md).
+**Sempre proibido**, mesmo com pedido do usuário: as proibições absolutas PRH-01 a PRH-12 (lista completa em [autorizacao-mudancas.md](autorizacao-mudancas.md#4-proibições-absolutas)). A classe de ação é definida pelo **efeito** (ex.: *push* que dispara *deploy* é `ACT-6`), não pelo local de onde o comando sai.
 
 ### 3.4 Estados de verificação
 | Estado | Significado | Regra |
@@ -336,3 +337,10 @@ Antes de entregar um módulo, o autor:
 3. Confere que cada requisito tem verificação com `ACT-n`, evidência com força mínima e critérios PASS/FAIL objetivos.
 4. Confere que nenhum exemplo contém segredo, dado pessoal real ou *payload* armado.
 5. Lista no retorno ao agente principal: premissas, incertezas, referências não verificadas e conflitos percebidos com outros módulos.
+
+## 12. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-05 | Chief Security Architect | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Chief Security Architect | Catálogo base substituído pelo registro de referências; T12 formal para ACT-2 em P3; aprovador ≠ implementador em ACT-6; IDs locais de templates e DEC-; ACT-4 sem acionar sistemas remotos; proibições remetem à lista PRH completa (templates e revisão REV-A) |

@@ -94,7 +94,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **PASS:** Ambos os papéis nomeados, datados e com suplente (ou limitação registrada em `P1`).
 - **FAIL:** Papel não nomeado, nomeado de forma genérica ("equipe de TI") ou sem data. PARTIAL quando apenas um dos papéis está nomeado.
 - **Gates:** G0, G7
-- **Referências:** NIST CSF 2.0 (GV.RR); ISO/IEC 27001:2022 (liderança e papéis); CIS Controls v8.1 (Controle 14)
+- **Referências:** NIST CSF 2.0 (GV.RR); ISO/IEC 27001:2022 (liderança e papéis)
 
 #### GOV-002 — RACI de segurança e donos de risco
 - **Nível:** OBRIGATÓRIO
@@ -118,19 +118,19 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **PASS:** Política com todos os campos de controle e temas mínimos, aprovada por pessoa com autoridade (GOV-001).
 - **FAIL:** Política ausente, sem dono, sem aprovação ou sem data. PARTIAL quando existe mas sem revisão agendada ou sem temas mínimos.
 - **Gates:** G0, G7
-- **Referências:** NIST CSF 2.0 (GV.PO); ISO/IEC 27001:2022 (política de segurança da informação); CIS Controls v8.1 (Controle 14)
+- **Referências:** NIST CSF 2.0 (GV.PO); ISO/IEC 27001:2022 (política de segurança da informação)
 
 #### GOV-004 — Conjunto mínimo de políticas por perfil
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Organizações `P2` e `P3`. Em `P1`, GOV-003 é suficiente.
-- **Requisito:** Manter e aprovar o conjunto de políticas a seguir, cada uma com dono e ciclo conforme GOV-005. `P2`: segurança da informação, uso aceitável, controle de acesso, desenvolvimento seguro, resposta a incidentes, classificação de dados e privacidade (ver M16). `P3`: as anteriores mais criptografia e gestão de chaves, fornecedores, continuidade/*backup*, *logging* e monitoramento, gestão de vulnerabilidades e *patching*, gestão de mudanças e descarte de mídia. Cada política cita o módulo FORTRESS que detalha os controles técnicos, sem duplicá-los.
+- **Requisito:** Manter e aprovar o conjunto de políticas a seguir, cada uma com dono e ciclo conforme GOV-005. `P2`: segurança da informação, uso aceitável, controle de acesso, desenvolvimento seguro, resposta a incidentes, classificação de dados, privacidade (ver M16), gestão de vulnerabilidades e *patching* e fornecedores. `P3`: as anteriores mais criptografia e gestão de chaves, continuidade/*backup*, *logging* e monitoramento, gestão de mudanças e descarte de mídia. Cada política cita o módulo FORTRESS que detalha os controles técnicos, sem duplicá-los.
 - **Verificação:** ACT-1: comparar a lista de políticas existentes com a lista exigida para o perfil; abrir cada uma e conferir os campos de GOV-003.
 - **Evidência:** Índice de políticas com dono, versão e data de aprovação (E1).
 - **PASS:** Todas as políticas exigidas para o perfil existem, aprovadas e com dono.
-- **FAIL:** Qualquer política exigida ausente. PARTIAL quando ausentes até duas em `P3` (ou nenhuma ausente mas alguma sem aprovação); mais que isso é FAIL.
+- **FAIL:** Três ou mais políticas exigidas ausentes, ou qualquer ausente em `P2`. PARTIAL: até duas ausentes em `P3`, ou todas presentes com alguma sem aprovação.
 - **Gates:** G0, G1, G7
-- **Referências:** NIST CSF 2.0 (GV.PO); ISO/IEC 27002:2022 (controles organizacionais); CIS Controls v8.1 (Controle 14)
+- **Referências:** NIST CSF 2.0 (GV.PO); ISO/IEC 27002:2022 (controles organizacionais)
 
 #### GOV-005 — Ciclo de vida de políticas
 - **Nível:** OBRIGATÓRIO
@@ -140,7 +140,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Verificação:** ACT-1: para cada política, conferir data da última revisão (≤ 12 meses), histórico de versões e registro de ciência; verificar se houve evento relevante sem revisão posterior.
 - **Evidência:** Histórico de versões e registro de ciência/publicação (E1).
 - **PASS:** Todas as políticas revisadas há ≤ 12 meses (ou após o último evento relevante) com histórico e ciência registrados.
-- **FAIL:** Política com revisão vencida (> 12 meses) ou sem registro de ciência. PARTIAL quando a revisão está vencida há ≤ 90 dias com data de renovação agendada.
+- **FAIL:** Política com revisão vencida (> 12 meses) ou sem registro de ciência. PARTIAL quando a revisão está vencida há ≤ 30 dias com data de renovação agendada (tolerância padrão, ajustável pela política da organização; a mesma de GOV-007).
 - **Gates:** G7
 - **Referências:** ISO/IEC 27001:2022 (informação documentada; melhoria contínua); NIST CSF 2.0 (GV.PO)
 
@@ -148,7 +148,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda organização ou sistema avaliado.
-- **Requisito:** Registrar o apetite de risco (nível geral que a organização aceita buscar) e a tolerância (limites operacionais), em termos mensuráveis que permitam decidir aceite: por exemplo, "nenhum risco Crítico aberto em produção; riscos Altos só com prazo ≤ 90 dias; perda máxima de dados aceitável definida em M15". Definir por escrito quem pode aceitar cada severidade, no mínimo conforme a tabela de autoridade de [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco). Declaração de apetite é decisão humana.
+- **Requisito:** Registrar o apetite de risco (nível geral que a organização aceita buscar) e a tolerância (limites operacionais), em termos mensuráveis que permitam decidir aceite: por exemplo, "nenhum risco Crítico aberto em produção; riscos Altos corrigidos em ≤ 30 dias (core §6) ou cobertos por `EXC-` com expiração ≤ 90 dias (core §9); perda máxima de dados aceitável definida em M15". Definir por escrito quem pode aceitar cada severidade, no mínimo conforme a tabela de autoridade de [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco). Declaração de apetite é decisão humana.
 - **Verificação:** ACT-1: ler o documento de apetite e tolerância; conferir que há limites mensuráveis e que a autoridade de aceite por severidade não é inferior à tabela do core.
 - **Evidência:** Declaração de apetite e tolerância aprovada pelo executivo responsável (E1).
 - **PASS:** Apetite e tolerância mensuráveis, aprovados, com autoridade de aceite ≥ tabela do core.
@@ -172,22 +172,22 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sempre que um requisito obrigatório não for atendido no prazo ou um risco for aceito.
-- **Requisito:** Tratar toda exceção e todo aceite de risco por [T10](../templates/T10-registro-excecoes.md) e T04, aprovados por pessoa com a autoridade mínima da tabela de [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco), com prazo de expiração dentro da duração máxima por severidade da seção 9 do core, controles compensatórios e plano de saída. Em `P2`/`P3`, aprovador diferente do solicitante. Manter o painel de exceções vigentes e revisar as que vencem em até 30 dias. O agente redige a exceção; nunca aprova.
+- **Requisito:** Tratar toda exceção e todo aceite de risco por [T10](../templates/T10-registro-excecoes.md) e T04, aprovados por pessoa com a autoridade mínima da tabela de [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco), com prazo de expiração dentro da duração máxima por severidade da seção 9 do core, controles compensatórios e plano de saída. Em `P2`/`P3`, aprovador diferente do solicitante. Em `P3`, o aceite de risco Alto/Crítico exige decisão de comitê com quórum e ata (core §8; ver GOV-C03 para o estatuto). Manter o painel de exceções vigentes e revisar as que vencem em até 30 dias. O agente redige a exceção; nunca aprova.
 - **Verificação:** ACT-1: listar `EXC-` vigentes; conferir aprovador versus autoridade exigida, datas de aprovação e expiração, controles compensatórios e plano de saída; procurar achados vencidos sem `EXC-`.
 - **Evidência:** T10 com aprovações nomeadas (E1); lista cruzada de achados vencidos versus exceções (E1).
 - **PASS:** Toda exceção vigente cumpre os campos do core, com aprovador autorizado e dentro do prazo máximo; não há achado vencido sem exceção.
-- **FAIL:** Aceite sem aprovador autorizado, exceção expirada ainda em uso, ou achado vencido sem `EXC-`. PARTIAL quando o campo de plano de saída ou de controle compensatório falta em exceção de severidade Baixa ou Média.
+- **FAIL:** Aceite sem aprovador autorizado (inclusive Alto/Crítico em `P3` sem decisão do comitê), exceção expirada ainda em uso, ou achado vencido sem `EXC-`. PARTIAL quando o campo de plano de saída ou de controle compensatório falta em exceção de severidade Baixa ou Média.
 - **Gates:** G0, G5, G7
 - **Referências:** NIST CSF 2.0 (GV.RM); ISO/IEC 27001:2022 (aceitação de riscos residuais); NIST SP 800-30 Rev. 1
 
 #### GOV-009 — Registro de obrigações regulatórias por jurisdição e setor
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
-- **Aplicabilidade:** Toda organização ou sistema avaliado. Em `P1`, registro mínimo (dados pessoais, jurisdição dos usuários).
-- **Requisito:** Manter registro de obrigações legais, regulatórias e contratuais aplicáveis, com colunas: norma, jurisdição, gatilho de aplicabilidade (setor, tipo de dado, localização de usuários ou operações), requisito relevante, dono, controle FORTRESS relacionado e status de validação jurídica. Candidatas a verificar, conforme o contexto: LGPD, Marco Civil da Internet, GDPR, NIS2, DORA, EU AI Act, PCI DSS e normas setoriais e contratuais. Toda entrada permanece `NOT_TESTED` ou "hipótese" até validação por jurídico/compliance. ⛔ PARE antes de afirmar a aplicabilidade de qualquer norma ao cliente.
+- **Aplicabilidade:** Toda organização ou sistema avaliado. Em `P1`, registro mínimo (dados pessoais, jurisdição dos usuários), validado pelo dono do sistema.
+- **Requisito:** Manter registro de obrigações legais, regulatórias e contratuais aplicáveis, com colunas: norma, jurisdição, gatilho de aplicabilidade (setor, tipo de dado, localização de usuários ou operações), requisito relevante, dono, controle FORTRESS relacionado e status de validação jurídica. Candidatas a verificar, conforme o contexto: LGPD, Marco Civil da Internet, GDPR, NIS2, DORA, EU AI Act, PCI DSS e normas setoriais e contratuais; EU Cyber Resilience Act (REF-083; gatilho: produto com elementos digitais colocado no mercado da UE; notificações em vigor desde 2026-09-11); Res. CMN 4.893/2021 (REF-077; gatilho: instituição do Sistema Financeiro Nacional ou fornecedora dela); Res. CD/ANPD 15/2024 (REF-073; gatilho: tratamento de dados pessoais sujeito à LGPD, para comunicação de incidentes). Toda entrada permanece `NOT_TESTED` ou "hipótese" até validação por jurídico/compliance; em `P1`, o dono do sistema pode validar o registro mínimo, com a premissa "não validado por jurídico" e a limitação declarada no relatório; a validação jurídica é exigida em `P1` apenas para dado sensível, setor regulado ou transferência internacional. ⛔ PARE antes de afirmar a aplicabilidade de qualquer norma ao cliente.
 - **Verificação:** ACT-1: ler T01, descrição de negócio e contratos fornecidos; propor o registro; conferir que cada entrada tem gatilho, dono e estado de validação jurídica.
 - **Evidência:** Registro de obrigações com validação jurídica datada (E1); entradas sem validação marcadas como hipótese (E0 não conta como PASS).
-- **PASS:** Registro existente, cada entrada com gatilho, dono e validação jurídica registrada.
+- **PASS:** Registro existente, cada entrada com gatilho, dono e validação jurídica registrada (em `P1` sem dado sensível, setor regulado ou transferência internacional: validação pelo dono do sistema com a limitação declarada).
 - **FAIL:** Sem registro. PARTIAL quando o registro existe, mas há entradas sem validação jurídica (estado `NOT_TESTED` nessas entradas).
 - **Gates:** G0, G1, G7
 - **Referências:** NIST CSF 2.0 (GV.OC); ISO/IEC 27001:2022 (requisitos legais e contratuais); LGPD (Lei 13.709/2018); GDPR (Regulamento (UE) 2016/679)
@@ -197,7 +197,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda organização ou sistema avaliado.
 - **Requisito:** Definir dono do inventário de ativos e processo que o mantém atualizado: registro de novo ativo antes do uso em produção (aprovação de compra ou criação de recurso), atribuição de dono, criticidade e classificação de dados por ativo, revisão no mínimo semestral e baixa na desativação. Usar o [T02](../templates/T02-inventario-ativos.md) como formato. Descoberta técnica (varredura, listagem de contas *cloud*) é executada pelos módulos de domínio e reconciliada com o inventário; divergências viram achado.
-- **Verificação:** ACT-1: ler o T02 e o procedimento; amostrar cinco ativos visíveis em outra fonte (conta *cloud*, repositório, DNS) e verificar presença e dono no inventário.
+- **Verificação:** ACT-1: ler o T02 e o procedimento; amostrar cinco ativos visíveis em outra fonte (conta *cloud*, repositório, DNS) a partir de export fornecido pelo responsável (ACT-1) ou de consulta somente leitura pelo agente com autorização registrada (ACT-2), e verificar presença e dono no inventário.
 - **Evidência:** T02 com dono, criticidade e data de revisão (E1); amostra de reconciliação (E2).
 - **PASS:** Dono e processo definidos, revisão dentro da periodicidade e todos os ativos da amostra inventariados com dono.
 - **FAIL:** Sem dono do inventário, sem processo, ou ativo da amostra ausente. PARTIAL quando o inventário existe mas há ativos sem dono ou a revisão está vencida.
@@ -236,7 +236,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Verificação:** ACT-1: ler o plano de treinamento e os registros de conclusão; amostrar três pessoas com funções distintas e verificar conteúdo adequado à função e data dentro de 12 meses.
 - **Evidência:** Plano por função e registros de conclusão (E1).
 - **PASS:** Conteúdo por função definido e, na amostra, treinamento concluído nos últimos 12 meses (ou na admissão).
-- **FAIL:** Sem treinamento ou sem registro. PARTIAL quando o conteúdo não é distinto por função ou a conclusão é inferior a 90% das pessoas.
+- **FAIL:** Sem treinamento ou sem registro. PARTIAL quando o conteúdo não é distinto por função ou a conclusão, medida sobre a mesma base do PASS (amostra), é incompleta em parte dela; a meta de conclusão da população (ex.: 90%) é indicador de GOV-011, padrão ajustável pela política.
 - **Gates:** G1, G7
 - **Referências:** NIST CSF 2.0 (PR.AT); CIS Controls v8.1 (Controle 14); ISO/IEC 27002:2022 (conscientização, educação e treinamento)
 
@@ -244,7 +244,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas com exposição à internet ou usuários externos. `NOT_APPLICABLE` somente sem exposição externa.
-- **Requisito:** Publicar VDP com: escopo, canal de contato monitorado, compromisso de acusar recebimento em até 5 dias úteis e de informar andamento, princípios de boa-fé (*safe harbor*) validados pelo jurídico, o que é proibido (DoS, acesso a dados de terceiros, engenharia social) e como reportar de forma criptografada se aplicável. Publicar `/.well-known/security.txt` conforme RFC 9116 com campos `Contact` e `Expires` (data futura, renovada antes de expirar) e, quando existirem, `Policy`, `Encryption` e `Preferred-Languages`. Atribuir dono do canal e definir triagem usando o método do core. O texto de *safe harbor* é decisão jurídica: ⛔ PARE antes de publicá-lo.
+- **Requisito:** Publicar VDP com: escopo, canal de contato monitorado, compromisso de acusar recebimento em até 5 dias úteis (padrão ajustável pela política; sem prazo normativo) e de informar andamento, princípios de boa-fé (*safe harbor*) validados pelo jurídico (opcional em `P1` até haver validação jurídica), o que é proibido (DoS, acesso a dados de terceiros, engenharia social) e como reportar de forma criptografada se aplicável. Publicar `/.well-known/security.txt` conforme RFC 9116 com campos `Contact` e `Expires` (data futura, recomendado < 1 ano, RFC 9116 §2.5.5; renovada antes de expirar) e, quando existirem, `Policy`, `Encryption` e `Preferred-Languages`. Atribuir dono do canal e definir triagem usando o método do core. Em `P1`, o mínimo é `security.txt` com `Contact` e `Expires` e canal monitorado. O texto de *safe harbor* é decisão jurídica: ⛔ PARE antes de publicá-lo.
 - **Verificação:** ACT-1: ler a VDP e o arquivo `security.txt`, conferir campos e `Expires`; ACT-2 (apenas em site próprio, com autorização registrada): requisitar `/.well-known/security.txt` por HTTPS e confirmar acessibilidade e conteúdo; verificar que a caixa de contato recebe mensagem de teste (envio por pessoa autorizada).
 - **Evidência:** Texto da VDP aprovado (E1); captura do `security.txt` publicado com `Expires` válido (E2); registro do teste de recebimento do canal (E2).
 - **PASS:** VDP publicada e aprovada; `security.txt` servido por HTTPS com `Contact` e `Expires` válidos; canal com dono e teste de recebimento bem-sucedido.
@@ -305,12 +305,12 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 #### GOV-C03 — Comitê de risco e segurança
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
-- **Aplicabilidade:** `P3`, ou organização com riscos Altos/Críticos aceitáveis somente por comitê (tabela de aceite do core).
+- **Aplicabilidade:** `P3` (obrigatório na prática: o core §8 exige comitê para aceitar Alto/Crítico; não há opção de não adotar), ou organização com riscos Altos/Críticos aceitáveis somente por comitê.
 - **Requisito:** Constituir comitê de risco e segurança com estatuto (membros, quórum, periodicidade mínima trimestral, alçadas), pauta padrão (riscos acima da tolerância, exceções Altas/Críticas, incidentes, indicadores) e atas arquivadas. O comitê aprova aceite de risco Alto/Crítico conforme [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco).
 - **Verificação:** ACT-1: ler estatuto e três últimas atas; conferir quórum, periodicidade e rastreio das decisões em T04/T10.
 - **Evidência:** Estatuto e atas (E1).
 - **PASS:** Comitê ativo, reuniões na periodicidade, decisões rastreadas.
-- **FAIL:** Aceite Alto/Crítico em `P3` sem decisão do comitê.
+- **FAIL:** Aceite Alto/Crítico em `P3` sem decisão do comitê, ou comitê sem estatuto, quórum ou atas.
 - **Gates:** G1, G7
 - **Referências:** NIST CSF 2.0 (GV.RM, GV.OV); ISO/IEC 27001:2022 (liderança)
 
@@ -361,7 +361,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 5. **Apetite e riscos iniciais (ACT-0, G1).** Propor apetite/tolerância (GOV-006) e abrir o [T04](../templates/T04-registro-riscos.md) com riscos da modelagem de ameaças (M02). ⛔ PARE: apetite e aceite de risco são decisões humanas.
 6. **Inventário e dono (ACT-1, G1).** Abrir o [T02](../templates/T02-inventario-ativos.md), nomear dono do inventário e definir o gatilho de registro de novos ativos (GOV-010).
 7. **Programa e treinamento (ACT-0, G1).** Montar roadmap, indicadores e plano de treinamento por função (GOV-011, GOV-013).
-8. **VDP e security.txt (ACT-0/ACT-4, G5).** Redigir VDP e `security.txt` com `Expires` futuro e canal com dono (GOV-014); publicar apenas após aprovação jurídica e confirmação do canal. ⛔ PARE: a publicação em produção segue [autorizacao-mudancas.md](../core/autorizacao-mudancas.md) (ACT-6 com T07).
+8. **VDP e security.txt (ACT-0, G5).** Redigir VDP e `security.txt` com `Expires` futuro e canal com dono (GOV-014); publicar apenas após aprovação jurídica e confirmação do canal. ⛔ PARE: a publicação em produção segue [autorizacao-mudancas.md](../core/autorizacao-mudancas.md) (ACT-6 com T07).
 9. **Operação contínua (ACT-1, G7).** Agendar revisões: políticas (12 meses), T04 (trimestral em `P2`/`P3`), exceções (30 dias antes do vencimento), `security.txt` (antes de `Expires`), revisão pela direção (GOV-012).
 
 ### 6.2 Assess & Harden
@@ -409,7 +409,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação.** O domínio GOV é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão em `PASS` ou `NOT_APPLICABLE` justificado. É `PARTIAL` quando apenas requisitos documentais de gravidade Baixa/Média estão em `PARTIAL` ou `PASS` com exceção vigente. É `FAIL` quando qualquer requisito de GOV-001, GOV-003, GOV-007, GOV-008, GOV-014 ou GOV-016 está em `FAIL`, ou quando há mais de dois requisitos em `FAIL`. Requisitos documentais aceitam `E1` para `PASS`; `NOT_TESTED` nunca vira `PASS` por inferência. Estado de um requisito com exceção permanece `FAIL`; a exceção apenas autoriza o prazo.
+**Agregação.** Decisão do domínio e do gate: somente nos termos de [evidencias-estados.md](../core/evidencias-estados.md) §9.3 e do algoritmo de [gates.md](../core/gates.md) §2; este módulo não os redefine. Reportar a contagem por estado; GOV-001, GOV-003, GOV-007, GOV-008, GOV-014 e GOV-016 são os requisitos de maior impacto (orientação para priorização). Requisitos documentais aceitam `E1` para `PASS`; `NOT_TESTED` nunca vira `PASS` por inferência. Com `EXC-` vigente o estado do requisito permanece `FAIL` (ver core); o gate pode ser `APROVADO COM EXCEÇÕES`.
 
 **Falhas que tipicamente são `Alto` ou `Crítico` neste domínio (orientação, não substituto da pontuação do core):**
 - Aceite de risco Alto ou Crítico por pessoa sem autoridade (Alto).
@@ -426,7 +426,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 
 **Não pode ser excepcionado:** falsificação de evidências ou datas; alegação de conformidade sem auditoria (GOV-016) enquanto a alegação estiver publicada; obrigações legais e regulatórias; aprovação por quem não tem a autoridade mínima do core; existência de pessoa dona do risco aceito.
 
-**Quem aprova (papel):** conforme [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco): dono do sistema (Baixo/Médio em `P1`), executivo responsável com liderança de segurança (Alto/Crítico em `P2`/`P3`) e comitê de risco (`P3`). Em `P1` com uma única pessoa, registrar "aceite sem segregação de funções".
+**Quem aprova (papel):** autoridade mínima: tabela de [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco) §8 (por severidade residual e perfil). Este módulo acrescenta: em `P2`/`P3`, aprovador diferente do solicitante e, em `P3`, decisão de comitê com ata para Alto/Crítico (GOV-008). Em `P1` com uma única pessoa, registrar "aceite sem segregação de funções".
 
 **Escalonar quando:** duas renovações consecutivas de exceção sem progresso; risco acima da tolerância sem plano; descumprimento de prazo legal; conflito entre política e requisito contratual; indício de incidente relacionado a falha de governança. Escalonar para o executivo responsável e, em `P3`, para o comitê; envolver jurídico para temas regulatórios.
 
@@ -485,16 +485,16 @@ Resultado preliminar (documentos recebidos):
 | Requisito | Estado | Evidência | Observação |
 |---|---|---|---|
 | GOV-001 Executivo e dono | `FAIL` | E1 | Política cita "equipe de TI", sem nomes |
-| GOV-003 Política com dono | `PARTIAL` | E1 | Existe, sem dono, versão ou aprovador |
+| GOV-003 Política com dono | `FAIL` | E1 | Existe, mas sem dono, versão ou aprovador (critério FAIL: sem dono ou sem aprovação) |
 | GOV-004 Conjunto mínimo | `FAIL` | E1 | Faltam acesso, incidentes, desenvolvimento seguro e classificação de dados |
 | GOV-007 Gestão de riscos | `NOT_TESTED` | E0 | Planilha de riscos não fornecida |
 | GOV-009 Obrigações | `NOT_TESTED` | E0 | LGPD e GDPR são hipóteses até validação jurídica |
 | GOV-014 VDP e `security.txt` | `NOT_TESTED` | — | Não verifiquei o site; preciso de autorização para `ACT-2` |
-| GOV-016 Alegações | `PARTIAL` | E1 | O site diz "em conformidade com ISO 27001"; sem certificado fornecido |
+| GOV-016 Alegações | `FAIL` | E1 | O site diz "em conformidade com ISO 27001"; alegação sem certificado (se o certificado puder existir e ainda não foi pedido, registrar `NOT_TESTED`) |
 
 Artefatos produzidos: minuta de RACI, rascunho do T04 com cinco riscos iniciais e lista de documentos faltantes. A alegação "ISO 27001" é um risco jurídico: recomendo reescrever como alinhamento indicativo até existir certificado (GOV-016).
 
-⛔ PARE — preciso de três decisões humanas antes de seguir: (1) quem será o executivo responsável e o dono da segurança (nomes ou cargos); (2) se o jurídico validará o registro de obrigações (LGPD e GDPR); (3) autorização por escrito para eu verificar, apenas em site próprio, o `security.txt` (`ACT-2`). Não vou assumir papéis nem declarar a organização conforme."
+⛔ PARE — preciso de três decisões humanas antes de seguir: (1) quem será o executivo responsável e o dono da segurança (nomes ou cargos); (2) se o jurídico validará o registro de obrigações (LGPD e GDPR); (3) autorização por escrito para eu verificar, apenas em site próprio, o `security.txt` (`ACT-2`). Não vou assumir papéis nem declarar a organização conforme. Conferência de autoridade: qualquer aceite de risco Alto/Crítico ou exceção (`EXC-`) será redigido por mim e só vale com a aprovação nomeada da autoridade da tabela do core §8 (em `P2`, diretor/dono do negócio + liderança de segurança para Alto; executivo responsável + liderança de segurança para Crítico); não aceito autodeclaração de que a aprovação existe."
 
 ## 14. Referências oficiais
 
@@ -537,3 +537,4 @@ IDs REF-NNN do registro central ([REFERENCIAS.md](../references/REFERENCIAS.md))
 | Versão | Data | Autor | Mudança |
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Privacy & Compliance | Versão inicial |
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-B (RB-001, RB-002, RB-004, RB-006, RB-008 a RB-017) |
