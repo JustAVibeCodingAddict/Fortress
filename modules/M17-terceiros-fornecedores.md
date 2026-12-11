@@ -433,7 +433,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 
 ## 10. Exceções e escalonamento
 
-**Pode ser excepcionado (T10, duração máxima conforme a severidade residual, nunca acima do limite de `core/risco-excecoes.md` §9, com controles compensatórios):** ausência de SSO ou *logs* em SaaS Médio (compensar com MFA local, revisão trimestral de contas e uso apenas de dados de baixa sensibilidade); fornecedor sem prazo numérico de notificação (compensar com monitoramento de avisos públicos e cláusula de cooperação); ausência de SBOM em software não exposto (compensar com varredura de binários do lado do cliente).
+**Pode ser excepcionado (T10, duração máxima conforme a severidade original do achado (antes dos compensatórios), nunca acima do limite de `core/risco-excecoes.md` §9, com controles compensatórios):** ausência de SSO ou *logs* em SaaS Médio (compensar com MFA local, revisão trimestral de contas e uso apenas de dados de baixa sensibilidade); fornecedor sem prazo numérico de notificação (compensar com monitoramento de avisos públicos e cláusula de cooperação); ausência de SBOM em software não exposto (compensar com varredura de binários do lado do cliente).
 
 **Não pode ser excepcionado:** credencial compartilhada com acesso privilegiado em produção sem compensação aprovada; teste em ativo de terceiro sem autorização (PRH-08); fornecedor com dados pessoais sem acordo de tratamento; manutenção de acesso de fornecedor após encerramento.
 

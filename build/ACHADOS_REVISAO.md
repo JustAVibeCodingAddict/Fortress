@@ -105,3 +105,21 @@ Pendência registrada: o prefixo `RB-` dos achados de revisão colide com o de p
 - Todos os 20 módulos validam com 0 erros e 0 avisos; 523 requisitos (novos: SCM-019 e NET-022).
 - Achados Alto das três revisões: 16; todos corrigidos.
 - **Não houve reteste independente das correções** (recomendação de REV-A); a revisão de documentação e consistência (TASK-030) cobre só consistência, não a correção técnica das remediações.
+
+## 5. Revisão de documentação e consistência (TASK-030, REV-D)
+
+54 itens (Alto 10, Médio 30, Baixo 14): 43 corrigidos pelo próprio revisor em exemplos, templates, glossário (26 termos novos) e checklists de processo; 11 relatados em arquivos fora do escopo dele e corrigidos pelo agente principal:
+
+| Itens | Correção |
+|---|---|
+| DC-048 | Duração de exceção pela severidade **original** em M17, M18 e M19 |
+| DC-044–DC-047 | Numeração das regras do algoritmo de gate em `core/gates.md` (exemplo do §12 e G5-7, com Alto em todos os perfis), `core/risco-excecoes.md` e M11–M13 |
+| DC-049 | Limites de renovação no escalonamento do M01 |
+| DC-050 | M14 usa a designação de autoridade do caminho emergencial do core, sem "aprovador emergencial" genérico |
+| DC-051 | M20: DAST de linha de base é `ACT-2` só fora de produção; em produção, `ACT-3` com T12 |
+| DC-052 | M05, M07, M11, M12: *secret scanners* com verificação ativa desligada; M11 também passou a classificar a execução local como `ACT-2` |
+| DC-053 | M20: segredos identificados por ID de KMS ou HMAC, nunca *hash* simples |
+| DC-054 | "Responsável pelo sistema" registrado no glossário como sinônimo de "dono do sistema" |
+
+Após as correções: validação completa com 0 erros e 0 avisos.
+

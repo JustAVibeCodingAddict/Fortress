@@ -370,7 +370,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 
 ## 10. Exceções e escalonamento
 
-**Pode ser excepcionado (T10, com controles compensatórios; duração máxima conforme a severidade residual, risco-excecoes §9):** ausência de gerador quando o RTO tolera a perda (compensar com procedimento de desligamento ordenado e carga reduzida); CFTV ausente em sala pequena de `P1` (compensar com lacres, registro de chaves e revisão semanal); controle de acesso por chave em vez de crachá (compensar com registro nominal e troca de fechadura em saída de portador); refrigeração sem redundância (compensar com monitoramento de temperatura e plano de desligamento).
+**Pode ser excepcionado (T10, com controles compensatórios; duração máxima conforme a severidade original do achado (antes dos compensatórios), risco-excecoes §9):** ausência de gerador quando o RTO tolera a perda (compensar com procedimento de desligamento ordenado e carga reduzida); CFTV ausente em sala pequena de `P1` (compensar com lacres, registro de chaves e revisão semanal); controle de acesso por chave em vez de crachá (compensar com registro nominal e troca de fechadura em saída de portador); refrigeração sem redundância (compensar com monitoramento de temperatura e plano de desligamento).
 
 **Não pode ser excepcionado:** descarte sem sanitização comprovada; equipamento com dados em instalação sem controle algum de acesso; teste físico sem T12 e autorizações; acesso desacompanhado de visitantes em sala crítica sem aprovação.
 

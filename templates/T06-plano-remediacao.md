@@ -18,6 +18,7 @@
 4. Pular HML só com justificativa e risco aceito por escrito.
 5. A aprovação lista exatamente os itens aprovados; o agente não aprova o próprio plano.
 6. Nada de segredos nem dados reais no plano.
+7. Item de achado Médio/Baixo aprovado aqui, com responsável e prazo dentro do SLA, só deixa de reprovar o gate se também for registrado no [T10](T10-registro-excecoes.md) como exceção temporária (referenciando o `REM-`); item adiado ou não aprovado não conta.
 
 ## 1. Itens do plano
 

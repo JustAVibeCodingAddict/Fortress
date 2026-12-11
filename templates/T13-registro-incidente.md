@@ -19,6 +19,7 @@
 5. Prazos legais de notificação: escrever "a confirmar com jurídico/encarregado"; aprovação interna não dispensa obrigação legal.
 6. O agente recomenda e prepara; executa em produção só por ordem explícita do comandante, dentro do escopo da ordem. `T07` retroativo em até 1 dia útil.
 7. Estados canônicos; nada de `PASS` sem evidência.
+8. Os critérios de parada da avaliação seguem a [lista canônica](../core/protocolo-respostas.md#5-parada-para-autorização); retomada da avaliação no escopo afetado só com nova confirmação de quem autorizou. Enviar amostras do incidente a serviços públicos é ação externa e exige aprovação do comandante (pode alertar o atacante).
 
 ## 1. Detecção e classificação
 

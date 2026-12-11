@@ -11,6 +11,7 @@ Registro factual de **quem executou cada tarefa** na construção do pacote: sub
   1. 2026-12-05: 14 subagentes (Opus) lançados em paralelo foram interrompidos por limites de uso (janela de 5 h e semanal) **antes de gravar qualquer entregável**; nada deles foi aproveitado, exceto a pesquisa já acumulada no contexto do pesquisador (retomado depois).
   2. 2026-12-11 (manhã): sete autores (Sonnet) foram interrompidos pela janela de 5 h; o trabalho estava gravado de forma incremental e todos foram **retomados** após a renovação.
   3. 2026-12-11 (tarde): três revisores independentes (Opus) e três autores de exemplos (Sonnet) foram interrompidos; todos foram retomados.
+  4. 2026-12-11 (fim da tarde): cinco agentes de remediação foram interrompidos antes de aplicar correções; todos foram retomados após a renovação da janela.
 - **Mudança de estratégia após a 1ª interrupção (DEC-016):** lotes menores, autores no modelo Sonnet, revisão independente e integração no Opus, gravação incremental obrigatória, pesquisa web centralizada em um único agente.
 
 ## 2. Tarefas
@@ -35,13 +36,15 @@ Registro factual de **quem executou cada tarefa** na construção do pacote: sub
 | TASK-021 | Standards & References Researcher (adicional) | `references/REFERENCIAS.md`, `matrices/mapeamento-normas.md` | Subagente real | Opus | 1ª interrompida (pesquisa preservada no contexto); retomada e concluída | Agente principal (verificação independente de 4 divergências em fonte oficial) e Documentation & Consistency |
 | TASK-022 | Safety & Change-Control | Templates T01–T14 e índice | Subagente real | Sonnet | Concluída; apontou 7 inconsistências no core, corrigidas pelo principal | Revisor A |
 | TASK-023 | Examples (projeto pequeno) | EX01 | Subagente real | Sonnet | Arquivo concluído; interrompida antes do relatório | Documentation & Consistency |
-| TASK-024 | Examples (SaaS) | EX02 | Subagente real | Sonnet | Interrompida com arquivo parcial; retomada | Documentation & Consistency |
-| TASK-025 | Examples (corporativo) | EX03 | Subagente real | Sonnet | Interrompida com arquivo parcial; retomada | Documentation & Consistency |
+| TASK-024 | Examples (SaaS) | EX02 | Subagente real | Sonnet | Interrompida com arquivo parcial; retomada e concluída | Documentation & Consistency |
+| TASK-025 | Examples (corporativo) | EX03 | Subagente real | Sonnet | Interrompida com arquivo parcial; retomada e concluída | Documentation & Consistency |
 | TASK-026 | Threat Modeling (cobertura) | `matrices/cobertura-ameacas.md` | Subagente real | Sonnet | Concluída; 11 lacunas de cobertura relatadas | Documentation & Consistency |
-| TASK-027 | Independent Defensive Reviewer A | `build/reviews/REV-A.md` | Subagente real | Opus | Interrompida; retomada | — (revisor) |
-| TASK-028 | Independent Defensive Reviewer B | `build/reviews/REV-B.md` (M01–M10) | Subagente real | Opus | Interrompida; retomada | — (revisor) |
-| TASK-029 | Independent Defensive Reviewer C | `build/reviews/REV-C.md` (M11–M20) | Subagente real | Opus | Interrompida; retomada | — (revisor) |
-| TASK-030 | Documentation & Consistency Reviewer | `build/reviews/REV-D.md` e ajustes de consistência | Subagente real | Sonnet | Pendente | — (revisor) |
+| TASK-027 | Independent Defensive Reviewer A | `build/reviews/REV-A.md` | Subagente real | Opus | Interrompida; retomada e concluída (51 achados) | — (revisor) |
+| TASK-028 | Independent Defensive Reviewer B | `build/reviews/REV-B.md` (M01–M10) | Subagente real | Opus | Interrompida; retomada e concluída (89 achados) | — (revisor) |
+| TASK-029 | Independent Defensive Reviewer C | `build/reviews/REV-C.md` (M11–M20) | Subagente real | Opus | Interrompida; retomada e concluída (84 achados) | — (revisor) |
+| TASK-030 | Documentation & Consistency Reviewer | `build/reviews/REV-D.md` e ajustes em exemplos, templates e glossário | Subagente real | Sonnet | Concluída (54 itens: 43 corrigidos, 11 relatados e corrigidos pelo principal) | — (revisor) |
+| TASK-031 a TASK-035 | Implementation/Remediation (pares M11–M20) | Correções do REV-C nos módulos | Subagentes reais | Sonnet | Interrompidas uma vez; retomadas e concluídas | Revisão de consistência (TASK-030); sem reteste independente |
+| TASK-036 a TASK-040 | Implementation/Remediation (pares M01–M10) | Correções do REV-B nos módulos (M04 revisto substancialmente) | Subagentes reais | Sonnet | Concluídas | Revisão de consistência (TASK-030); sem reteste independente |
 
 ## 3. Cobertura dos papéis exigidos pelo prompt
 
@@ -59,6 +62,7 @@ Registro factual de **quem executou cada tarefa** na construção do pacote: sub
 | Security Testing & Verification | TASK-019 | Sim |
 | Independent Defensive Reviewer | TASK-027, TASK-028, TASK-029 | Sim |
 | Documentation & Consistency Reviewer | TASK-030 | Sim |
+| Implementation/Remediation (adicional, previsto no protocolo) | TASK-031 a TASK-040 | Sim |
 | Adicionais: AI/LLM & Agent Security; Standards Researcher; Safety & Change-Control; Examples | TASK-020, TASK-021, TASK-022, TASK-023–025 | Sim |
 
 ## 4. Regras de independência aplicadas

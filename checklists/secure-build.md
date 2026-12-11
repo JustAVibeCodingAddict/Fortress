@@ -5,7 +5,7 @@ Referência: [../core/modo-secure-build.md](../core/modo-secure-build.md). Marqu
 | Fase | Item | Artefato | Estado |
 |---|---|---|---|
 | SB-0 | Triagem feita (modo, perfil, esforço, módulos) e comunicada | T01 / bloco de triagem | |
-| SB-0 | Classes de ação previstas e autorizações registradas (G0) | `AUT-` | |
+| SB-0 | Classes de ação previstas (pelo efeito) e autorizações registradas (G0), concedidas pelo responsável ao agente principal no canal designado | `AUT-` | |
 | SB-1 | Requisitos, usuários/papéis, dados, integrações e ambiente levantados | T01 | |
 | SB-1 | Obrigações legais prováveis identificadas ("a confirmar com jurídico") | T01 | |
 | SB-1 | Terceiros e serviços gerenciados listados | T02 | |

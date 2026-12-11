@@ -428,7 +428,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 
 **Quem aprova (papel):** autoridade mínima: tabela de [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco) §8 (por severidade residual e perfil). Este módulo acrescenta: em `P2`/`P3`, aprovador diferente do solicitante e, em `P3`, decisão de comitê com ata para Alto/Crítico (GOV-008). Em `P1` com uma única pessoa, registrar "aceite sem segregação de funções".
 
-**Escalonar quando:** duas renovações consecutivas de exceção sem progresso; risco acima da tolerância sem plano; descumprimento de prazo legal; conflito entre política e requisito contratual; indício de incidente relacionado a falha de governança. Escalonar para o executivo responsável e, em `P3`, para o comitê; envolver jurídico para temas regulatórios.
+**Escalonar quando:** exceção atingir o limite de renovações de `core/risco-excecoes.md` §9 (Crítico 1, Alto 2) ou for renovada sem progresso; risco acima da tolerância sem plano; descumprimento de prazo legal; conflito entre política e requisito contratual; indício de incidente relacionado a falha de governança. Escalonar para o executivo responsável e, em `P3`, para o comitê; envolver jurídico para temas regulatórios.
 
 ## 11. Riscos de implementação e rollback
 

@@ -469,7 +469,7 @@ Verificar disponibilidade e autorização antes de usar; não instalar nem execu
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação.** O domínio SCM é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` ou `NOT_APPLICABLE` justificado. A agregação e a decisão de gate seguem a regra 1 de `core/gates.md` §2 (qualquer requisito obrigatório em FAIL/PARTIAL reprova o gate, em qualquer perfil e severidade, salvo exceção vigente) e as regras de severidade de G5/G6; `NOT_TESTED` impede `PASS` e leva a `BLOQUEADO`. A lista abaixo é apenas destaque. O nível SLSA reportado é o menor nível comprovado, nunca o pretendido.
+**Agregação.** O domínio SCM é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` ou `NOT_APPLICABLE` justificado. A agregação e a decisão de gate seguem a regra 3 de `core/gates.md` §2 (qualquer requisito obrigatório em FAIL/PARTIAL reprova o gate, em qualquer perfil e severidade, salvo exceção vigente) e as regras de severidade de G5/G6; `NOT_TESTED` impede `PASS` e leva a `BLOQUEADO`. A lista abaixo é apenas destaque. O nível SLSA reportado é o menor nível comprovado, nunca o pretendido.
 
 **Falhas que tipicamente são Crítico/Alto** (orientação; a severidade segue `risco-excecoes.md`):
 - Pacote malicioso instalado em build ou ambiente com acesso a segredos (Crítico).

@@ -18,6 +18,7 @@
 4. Dados e contas de teste sintéticos; nunca dados reais de clientes.
 5. Estados canônicos; teste não executado é `NOT_TESTED`; nunca `PASS` sem evidência registrada.
 6. Profundidade por perfil: ver [M20](../modules/M20-testes-validacao-auditoria.md).
+7. *Spider*/DAST de linha de base só é `ACT-2` fora de PRD e com limites explícitos; em PRD é `ACT-3` com T12. Verificações de permissão em PRD usam introspecção (`ACT-2`) ou réplica em HML; nunca escrita em PRD.
 
 ## 1. Identificação e objetivos
 

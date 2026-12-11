@@ -73,7 +73,7 @@ Regra do máximo: nenhum critério indica P2. **Gatilhos de reavaliação:** pas
 GATE: G0 — Intake, escopo e autorização   DATA: 2026-11-09   ESCOPO: app-rsvp (repositório e ambiente local)
 PERFIL: P1   MODO: SB   DECISOR: Ana (dona do sistema)   PREPARADO POR: agente de codificação (papel Intake/Triagem)
 CRITÉRIOS DE PROCESSO: G0-1 PASS (EV-001, T01 E1) | G0-2 PASS (AUT-001, E1) | G0-3 PASS (exclusões justificadas, E1) | G0-4 PASS (obrigações marcadas "a confirmar com jurídico", E1) | G0-5 NOT_APPLICABLE (nenhum ACT-2+ em sistema vivo neste gate) | G0-6 PASS (premissas, E1)
-DECISÃO RECOMENDADA: APROVADO (regra 5), escopo limitado ao workspace
+DECISÃO RECOMENDADA: APROVADO (regra 6: nenhum item em aberto), escopo limitado ao workspace
 LIMITAÇÕES: autoridade de Ana sobre os ativos é premissa (identidade não verificável); LGPD sem validação jurídica
 ```
 
@@ -81,7 +81,7 @@ LIMITAÇÕES: autoridade de Ana sobre os ativos é premissa (identidade não ver
 
 | ID | Quem autoriza | Classes | Escopo | Validade |
 |---|---|---|---|---|
-| AUT-001 | Ana, dona do sistema (mensagem registrada no T01) | ACT-1, ACT-2 local, ACT-4 | Repositório `app-rsvp` (branches de trabalho), banco local descartável, CI do repositório. Sem acesso a produção, sem credenciais de produção no ambiente do agente | Até o G5 |
+| AUT-001 | Ana, dona do sistema, por mensagem direta ao agente principal, registrada no T01 (canal designado no G0) | ACT-1, ACT-2 local, ACT-4 | Repositório `app-rsvp` (branches de trabalho), banco local descartável, CI do repositório. Sem acesso a produção, sem credenciais de produção no ambiente do agente. *Merge* em `main` **não** aciona *deploy* de produção (promoção manual, `ACT-6`, pelo efeito); PRs geram só *preview* ligado ao BaaS de *staging*. Instalação das ferramentas de análise (gitleaks, Semgrep, SCA) aprovada por Ana, de fonte oficial e em *runner* efêmero; *secret scanner* com verificação ativa desligada; nenhum material do projeto é enviado a serviço de terceiro | Até o G5 |
 | (nenhuma) | — | ACT-3, ACT-5, ACT-6 | Pedidos futuros, cada um com escopo próprio | — |
 
 **Premissas e obrigações (G0-4, [M01](../modules/M01-governanca-risco-politicas.md), [M16](../modules/M16-privacidade-protecao-dados.md)):** LGPD provavelmente aplicável (titulares no Brasil); base legal, aviso de privacidade, canal para direitos dos titulares e prazos de retenção entram como requisitos; a interpretação jurídica fica **"a confirmar com jurídico"** (assessoria voluntária da associação). Agente de código e ferramentas rodam em *sandbox* local sem segredos de produção (AIS-025).
@@ -150,10 +150,10 @@ PAM (M04) foi excluído, mas a conta administrativa de Ana é coberta por IAM-00
 GATE: G1 — Descoberta e arquitetura   DATA: 2026-11-12   ESCOPO: app-rsvp (desenho)
 PERFIL: P1   MODO: SB   DECISOR: Ana (dona do sistema)   PREPARADO POR: agente (papéis Threat Modeling e Arquitetura)
 CRITÉRIOS DE PROCESSO: G1-1 PASS (T02, EV-001, E1) | G1-2 PASS (DFD versionado, EV-002, E1) | G1-3 PASS (T03: todas as ameaças Alto/Crítico com mitigação, E1) | G1-4 PASS (51 requisitos, E1) | G1-5 PASS (ADR-001 "RLS + chave anônima no cliente; chave de serviço só no servidor"; revisão por segunda instância do agente com checklist, E1) | G1-6 PASS (T04 com R-001..R-004 e dono Ana, E1)
-REQUISITOS DE DOMÍNIO: não avaliados neste gate (estado inicial NOT_TESTED para todos os 51)
+REQUISITOS DE DOMÍNIO: avaliados pela incorporação ao desenho e ao plano (selecionados, com dono e refletidos no T03; E1): 51 incorporados; efetividade nos gates seguintes (estado de verificação inicial NOT_TESTED para todos os 51)
 EXCEÇÕES VIGENTES: nenhuma
-DECISÃO RECOMENDADA: APROVADO (regra 5)
-LIMITAÇÕES: revisão independente de ADR por humano não disponível em P1; revisor foi outra instância do agente com checklist (limitação registrada, G2-1); jurídico LGPD pendente
+DECISÃO RECOMENDADA: APROVADO (regra 6: nenhum item em aberto; nenhum achado Crítico/Alto aberto)
+LIMITAÇÕES: exclusões de M04, M09 e M11 (feitas por premissa no G0) confirmadas no G1 por EV-001 (T02: PaaS/BaaS gerenciados, sem IaC nem servidores; E1/E2); revisão independente de ADR por humano não disponível em P1; revisor foi outra instância do agente com checklist (limitação registrada, G2-1); jurídico LGPD pendente
 ```
 
 ## 4. SB-3 — Construção: quatro momentos
@@ -207,7 +207,7 @@ Existe no registro? sim, criado há 9 dias | versões: 2 | downloads/semana: 41 
 O site do provedor de e-mail referencia esse nome? não (a documentação oficial usa a API HTTPS e um SDK com outro nome)
 Decisão: REJEITADO (sinais de risco não resolvidos: idade < 30 dias, sem origem, nome não referenciado pelo provedor). Não instalado; nada mudou no lockfile.
 Alternativa: chamada HTTPS nativa (`fetch`) à API do provedor, sem dependência nova; segredo da API só no servidor (variável `MAIL_API_KEY=<REDACTED>`).
-Registro no PR #6: saída da consulta (EV-013), lockfile inalterado (EV-014).
+A consulta ao registro público envia apenas o nome do pacote candidato, nenhum material do projeto (não é ação externa no sentido do núcleo). Registro no PR #6: saída da consulta (EV-013), lockfile inalterado (EV-014).
 ```
 
 `SCM-007 PASS (PR #6) — verificação registrada (EV-013, E1/E2); nenhuma dependência nova` e `SCM-004 PASS — lockfile com hashes e instalação estrita no CI (EV-014, E2)`. Isso é `PASS` apenas da amostra de PRs até aqui; o estado volta a `NOT_TESTED` para pacotes adicionados depois (validade da evidência, [evidencias-estados.md, seção 7](../core/evidencias-estados.md#7-integridade-guarda-e-validade)).
@@ -232,13 +232,13 @@ Nada foi declarado `PASS` por "o *framework* já protege": cabeçalhos, cookies 
 
 ## 5. SB-4 — Verificação pré-lançamento e G5
 
-T09 (plano de testes) e T11 (relatório de evidências) cobrem os 51 requisitos. Métodos usados: `ACT-1` (leitura de configurações e PRs), `ACT-2` (SAST, SCA, segredos, DNS e TLS do domínio próprio, tudo somente leitura) e `ACT-3` em *preview* mediante T12. Resumo do T11 (evidência de apoio; o artefato bruto de cada `EV-` é guardado com SHA-256 em local com acesso restrito a Ana):
+T09 (plano de testes) e T11 (relatório de evidências) cobrem os 51 requisitos. Métodos usados: `ACT-1` (leitura de configurações e PRs), `ACT-2` (SAST, SCA, segredos, DNS e TLS do domínio próprio, tudo somente leitura; as consultas ao domínio em execução têm autorização escrita de Ana no aditivo AUT-001-A, 2026-12-05, mensagem direta ao agente principal, e *scanners* sem verificação ativa de segredos) e `ACT-3` em *preview* mediante T12. Resumo do T11 (evidência de apoio; o artefato bruto de cada `EV-` é guardado com SHA-256 em local com acesso restrito a Ana):
 
 | EV | Nível | O que prova | Requisitos em `PASS` |
 |---|---|---|---|
 | EV-001 | E1 | T01–T04, DFD, ADR-001, inventário de fornecedores | GOV-001, GOV-010, TMA-001, TMA-003, TMA-011, TMA-016, TPR-001 |
 | EV-010 | E3 (local) | 14 testes negativos de autorização no CI | APP-018, DBS-003 |
-| EV-011 | E2 | gitleaks (histórico e PR) e varredura do *bundle* sem chave de serviço | APP-019, DAT-011, DSO-006 |
+| EV-011 | E2 | gitleaks com verificação ativa desligada (histórico e PR) e varredura do *bundle* sem chave de serviço | APP-019, DAT-011, DSO-006 |
 | EV-012 | E2 (fornecida por Ana; integridade não verificada) | captura da configuração de chaves de segurança no GitHub e nas consoles | IAM-004 |
 | EV-013/014 | E1/E2 | verificação de pacotes; lockfile com hashes | SCM-001, SCM-004, SCM-007 |
 | EV-015 | E2 | exportação da proteção de *branch*, CODEOWNERS, amostra de 6/6 PRs com revisor distinto e rótulo "IA" | DSO-003, DSO-004, AIS-025 |
@@ -272,8 +272,8 @@ TPR-018 PASS — alvos de terceiros excluídos no T12/T09 (EV-034, E1). Seguran�
 ```text
 ⛔ PARADA PARA AUTORIZAÇÃO
 Ação proposta: DAST ativo (ZAP, perfil "ativo", sem fuzzing de volume) e testes de autorização e de abuso com duas contas de teste (usuaria-a@example.com, usuaria-b@example.com),
-               incluindo até 40 solicitações de link mágico para uma conta de teste, para verificar limites, uniformidade de resposta e alertas (IAM-006, API-005, DBS-009, TST-008)
-Classe de ação: ACT-3 (T12 enxuto, todos os campos presentes — AUT-002)
+               incluindo até 40 solicitações de link mágico (a 40 endereços `@example.com` de teste, com o provedor de e-mail em modo de teste), para verificar limites, uniformidade de resposta e alertas (IAM-006, API-005, DBS-009, TST-008)
+Classe de ação: ACT-3 (T12 enxuto, todos os campos presentes — AUT-002; concessão por Ana diretamente ao agente principal, neste chat)
 Ambiente/alvos: https://preview.bairrovivo.example.org (A-001, preview no PaaS) e projeto BaaS de staging, dados sintéticos (A-003).
                EXCLUÍDOS: bairrovivo.example.org e BaaS de produção; API do provedor de e-mail (terceiro, em modo de teste, sem envio real); consoles e infraestrutura do PaaS/BaaS
 Motivo: G5-2, G5-3, IAM-006 e IAM-013 exigem comportamento verificado (E3); política de testes do PaaS e do BaaS conferida em 2026-12-07 (testes no próprio projeto, dentro de limites)
@@ -319,37 +319,41 @@ A correção exige plano de contratação de recurso de borda do PaaS (custo e c
 | Cobre | F-001: IAM-006 `FAIL`, API-011 `PARTIAL` | RES-008 `NOT_TESTED`, GOV-009 `NOT_TESTED` |
 | Justificativa | Recurso de borda pago e janela de produção só após a feira | Sem projeto isolado para restauração antes do lançamento; assessoria jurídica voluntária indisponível até janeiro |
 | Controles compensatórios (com evidência) | Intervalo de 60 s por endereço no IdP (EV-031, E3); SMTP do provedor com teto diário de envio (EV-024, E2); alerta se > 200 envios/dia (EV-033, E3) | Backup diário do BaaS (EV-023, E2); exportação lógica semanal para o armazenamento criptografado de Ana (E2); sem dado sensível |
-| Risco residual | Médio (I=2 × P=2 = 4) | Médio (I=3 × P=1 = 3) |
-| Responsável / aprovador | Ana / **Ana, dona do sistema** (P1, autoridade da [tabela](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco): Alto, registro explícito) | Ana / **Ana, dona do sistema** (Médio) |
-| Aprovação / expiração | 2026-12-08 / 2027-02-08 (≤ 90 dias) | 2026-12-08 / 2027-01-31 (≤ 180 dias) |
+| Risco residual | Médio (I=2 × P=2 = 4) | Alto (I=3 × P=2 = 6): `NOT_TESTED` coberto por exceção é pontuado como `FAIL` (pior caso plausível: backup que não restaura) |
+| Responsável / aprovador | Ana / **Ana, dona do sistema** (P1, autoridade da [tabela](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco): Alto, registro explícito) | Ana / **Ana, dona do sistema** (P1, Alto, registro explícito) |
+| Aprovação / expiração | 2026-12-08 / 2027-02-08 (≤ 90 dias, severidade original Alto) | 2026-12-08 / 2027-01-31 (≤ 90 dias, tratada como Alto) |
+| Vigência | Vigente desde 2026-12-08: compensatórios já verificados (E2/E3) | Vigente desde 2026-12-08: compensatórios já verificados (E2) |
+| Renovações | 0 (Alto admite no máximo 2) | 0 |
 | Plano de saída | Limite no *edge* e reteste até 2027-01-15 | Restauração em projeto separado e validação jurídica até 2027-01-31 |
 | Anulam a exceção | Reclamação de abuso, pico de envios, mudança de provedor | Falha de backup, incidente com dados, mudança de exposição ou de perfil |
 | Limitação | **Aceite sem segregação de funções (P1):** solicitante, responsável e aprovadora são a mesma pessoa | Idem |
 
-A exceção não altera o estado: IAM-006 continua `FAIL`, API-011 `PARTIAL` e os dois itens `NOT_TESTED`, todos com referência ao `EXC-`.
+Uma exceção só é vigente depois de os compensatórios estarem implantados e verificados; ambas atendem a isso na aprovação. A exceção não altera o estado: IAM-006 continua `FAIL`, API-011 `PARTIAL` e os dois itens `NOT_TESTED`, todos com referência ao `EXC-`.
 
 ### 5.4 Decisão do G5 pelo algoritmo ([gates.md, seção 2](../core/gates.md#2-algoritmo-de-decisão))
 
 ```text
 GATE: G5 — Testes pré-release        DATA: 2026-12-08      ESCOPO: app-rsvp v1.0.0 (preview/staging; produção não testada)
 PERFIL: P1      MODO: SB             DECISOR: Ana (dona do sistema)  PREPARADO POR: agente (papel Testing & Verification)
-CRITÉRIOS DE PROCESSO: G5-1 PASS | G5-2 PASS (EV-030) | G5-3 PASS (EV-032) | G5-4 PASS (EV-033) | G5-5 NOT_APPLICABLE (critério restrito a P2/P3; RES-008 tratado em EXC-002) | G5-6 PASS (PRV-003/004/007; obrigação legal em GOV-009) | G5-7 PASS (achados classificados; Alto com exceção) | G5-8 PASS (este relatório)
+CRITÉRIOS DE PROCESSO: G5-1 PASS | G5-2 PASS (EV-030) | G5-3 PASS (EV-032) | G5-4 PASS (EV-033) | G5-5 NOT_APPLICABLE (critério restrito a P2/P3; RES-008 tratado em EXC-002) | G5-6 PASS (PRV-003/004/007; obrigação legal em GOV-009) | G5-7 PASS (achados classificados; Alto com exceção vigente) | G5-8 PASS (este relatório)
 REQUISITOS DE DOMÍNIO (51): 46 PASS | 1 FAIL (IAM-006) | 1 PARTIAL (API-011) | 2 NOT_TESTED (RES-008, GOV-009) | 0 BLOCKED | 1 NOT_APPLICABLE (IAM-003)
 ACHADOS ABERTOS: Crítico 0 | Alto 1 (F-001) | Médio 0 | Baixo 0
+PASS CONTADOS À PARTE: evidência fornecida pelo usuário 1 (IAM-004, EV-012) | por amostragem 0 (EV-015 cobre 6/6 PRs) | revisão não independente: G1-5 e G2-1 (limitação de P1)
 EXCEÇÕES VIGENTES: EXC-001 (F-001; expira 2027-02-08) | EXC-002 (RES-008, GOV-009; expira 2027-01-31)
-DECISÃO RECOMENDADA: APROVADO COM EXCEÇÕES (regra 4: FAIL, PARTIAL e NOT_TESTED cobertos por exceções vigentes; nenhum Crítico aberto; as regras 1 a 3 não se aplicam)
+DECISÃO RECOMENDADA: APROVADO COM EXCEÇÕES (regra 5: todos os itens em aberto — FAIL, PARTIAL e NOT_TESTED — cobertos por exceções vigentes; nenhum Crítico aberto; Alto coberto por exceção vigente; as regras 1 a 4 não se aplicam)
+DECISÃO DE RISCO: nenhuma (a decisão não é REPROVADO)
 PARA DESBLOQUEAR O ESTADO PLENO: corrigir F-001 e retestar (EV-); restaurar o backup em ambiente separado e obter validação jurídica
-RISCOS RESIDUAIS ≥ Médio: F-001 (Médio, 4); perda de dados não verificada por restauração (Médio, 3)
+RISCOS RESIDUAIS ≥ Médio: F-001 (Médio, 4); perda de dados não verificada por restauração (Alto, 6, pior caso)
 LIMITAÇÕES: produção não testada; DAST em preview, não em produção; "verificado pelo próprio implementador" nos testes do agente; EV-012 fornecida por Ana (integridade não verificada); aceite sem segregação de funções (P1); segurança do provedor de e-mail não avaliada
 ```
 
-Sem as exceções, a mesma matriz resultaria em `REPROVADO` (regra 1: IAM-006 `FAIL`) e, depois de corrigido F-001, em `BLOQUEADO` (regra 3: `NOT_TESTED` sem exceção).
+Sem as exceções, a mesma matriz resultaria em `REPROVADO` (regra 2: Alto confirmado sem exceção vigente; regra 3 para o `FAIL`/`PARTIAL`) e, depois de corrigido F-001, em `BLOQUEADO` (regra 4: `NOT_TESTED` sem exceção).
 
 ## 6. SB-5 e SB-6 — Lançamento e operação
 
 ### 6.1 T07 e T08 enxutos (ACT-6)
 
-Produção só muda com [T07](../templates/T07-aprovacao-mudanca.md) e [T08](../templates/T08-plano-rollback.md) aprovados. A plataforma não dá ao agente acesso a produção: o agente **prepara**, Ana **executa** ([autorizacao-mudancas.md](../core/autorizacao-mudancas.md#2-classes-de-ação)).
+Produção só muda com [T07](../templates/T07-aprovacao-mudanca.md) e [T08](../templates/T08-plano-rollback.md) aprovados. A plataforma não dá ao agente acesso a produção: o agente **prepara**, Ana **executa** ([autorizacao-mudancas.md](../core/autorizacao-mudancas.md#2-classes-de-ação)). A classe é a do efeito: promover o *build* e aplicar migrações em produção são `ACT-6` mesmo que o comando saia de uma CI ou do *workspace*.
 
 | Campo | CHG-001 (T07) |
 |---|---|
@@ -360,25 +364,26 @@ Produção só muda com [T07](../templates/T07-aprovacao-mudanca.md) e [T08](../
 | Pré-condições | G5 `APROVADO COM EXCEÇÕES` (EV-036); *build* = *commit* verificado no G3, com SHA conferido no PaaS (G6-5); backup: banco novo, tarefa diária ativa (EV-023), primeira exportação lógica agendada para 2026-12-11; RB-001 pronto, **ensaio de rollback NOT_TESTED** (justificativa: banco sem dados e *deploy* anterior inexistente; ensaiado só em preview, EV-025, E2) |
 | Monitoramento e parada | Painel de erros e logs do PaaS e do BaaS; alerta de envios > 200/dia. Parar se: 5xx > 2% por 5 min; qualquer leitura anônima de `rsvps`; chave de serviço visível no *bundle*; envio de e-mail fora do esperado |
 | Comunicação | Ana avisa a diretoria da associação antes e depois da janela; anúncio ao público só após a verificação |
-| Aprovação | **APROVADO** por Ana (dona do sistema), 2026-12-10 18:40. Limitação: aprovadora e executora são a mesma pessoa; o agente é implementador (aceite sem segregação de funções, P1) |
+| Aprovação | **APROVADO** por Ana (dona do sistema), 2026-12-10 18:40, por mensagem direta ao agente principal; executora nomeada: Ana. Limitação: aprovadora e executora são a mesma pessoa; o agente é implementador (aceite sem segregação de funções, P1) |
 
 **RB-001 (T08):** gatilhos acima; decisora Ana; passos: (1) reapontar o domínio para a página de manutenção estática; (2) promover o *deploy* anterior do PaaS ou desativar o do dia; (3) se a RLS falhar, **desativar o login** (pausar o provedor de link mágico) antes de qualquer outra ação; (4) como o banco é novo, corrigir adiante em vez de restaurar. Tempo estimado: 15 min. Perda de dados possível: inscrições feitas durante a janela.
 
 ### 6.2 Verificação pós-*deploy* (G6-6)
 
-A consulta anônima na produção é `ACT-2` somente leitura em ativo próprio, autorizada no próprio T07 (AUT-003, apenas estas verificações, até 2026-12-10 21:00).
+A consulta anônima à produção tenta contornar a RLS e, por isso, é `ACT-3` (teste de autorização), não `ACT-2`: autorizada por Ana por escrito, com T12 enxuto anexo ao T07 (AUT-003, mensagem direta ao agente principal, somente estas verificações, só leitura, banco ainda sem dados reais, até 2026-12-10 21:00; nenhuma escrita em produção, DEC-033).
 
 ```text
 GATE: G6 — Deploy e mudança em produção   DATA: 2026-12-10   ESCOPO: CHG-001 (produção)
 PERFIL: P1   MODO: SB   DECISOR: Ana   PREPARADO POR: agente
-CRITÉRIOS DE PROCESSO: G6-1 PASS (T07) | G6-2 PARTIAL (T08 presente; ensaio só em preview, EV-025) | G6-3 PASS (banco novo; tarefa de backup ativa, EV-023) | G6-4 PASS | G6-5 PASS (SHA do PaaS = SHA verificado, EV-040) | G6-6 PASS (abaixo) | G6-7 PASS
+CRITÉRIOS DE PROCESSO: G6-1 PASS (T07) | G6-2 PASS (T08 presente; ensaio de *rollback* NOT_TESTED em produção, justificado — banco sem dados e sem *deploy* anterior; ensaiado só em preview, EV-025, E2) | G6-3 PASS (banco novo; tarefa de backup ativa, EV-023) | G6-4 PASS | G6-5 PASS (SHA do PaaS = SHA verificado, EV-040) | G6-6 PASS (abaixo) | G6-7 PASS
 VERIFICAÇÃO PÓS-DEPLOY (EV-040, E2/E3): HTTPS e cabeçalhos PASS | consulta anônima a `rsvps` com a chave anônima: 0 linhas PASS (E3) | *bundle* público sem chave de serviço PASS (E2) | login por link mágico com o e-mail de Ana PASS | evento de falha de login registrado PASS
 NOT_TESTED em produção: isolamento entre contas A/B (só testado em preview; produção sem contas de teste, por decisão de Ana); restauração (EXC-002)
 EXCEÇÕES VIGENTES: EXC-001, EXC-002   RESÍDUOS ≥ Médio: F-001, perda de dados não verificada
-DECISÃO RECOMENDADA: APROVADO COM EXCEÇÕES (regra 4; G6-2 PARTIAL coberto pela justificativa registrada e por EXC-002)
+ACHADOS ABERTOS NO ESCOPO: Alto 1 (F-001, coberto por EXC-001 vigente)
+DECISÃO RECOMENDADA: APROVADO COM EXCEÇÕES (regra 5: o único item em aberto, F-001/IAM-006, está coberto por exceção vigente; as regras 1 a 4 não se aplicam)
 ```
 
-Nota de honestidade: o G6-2 `PARTIAL` precisa estar coberto por exceção para a regra 4 se aplicar; neste exemplo a cobertura é a justificativa do T08, o que seria **BLOQUEADO/REPROVADO** em uma leitura estrita (ver [limitações](#8-limitações-do-exemplo)). Qualquer *rollback* seria decidido por Ana com o T08.
+Nota: o critério G6-2 admite "ensaio registrado ou justificativa"; por isso a ausência de ensaio em produção, justificada no T08, é `PASS` do critério com a limitação declarada. Se a justificativa não fosse aceita, o critério ficaria `PARTIAL` sem exceção e o algoritmo daria `REPROVADO` (regra 3). Qualquer *rollback* seria decidido por Ana com o T08.
 
 ### 6.3 Rotina mínima do G7 (`P1`)
 
@@ -411,7 +416,7 @@ Ciclos seguintes sobre o sistema já existente usam o modo `AH`.
 - **Fictício e não verificado:** nomes, números, saídas de ferramenta, hashes e datas são inventados; não há ferramenta real por trás dos `EV-`. Não serve como evidência nem como modelo de resultados esperados.
 - **Cobertura reduzida:** 51 requisitos de `P1` foram selecionados; requisitos condicionais, de módulos excluídos e outros obrigatórios de `P1` (ex.: GOV-014, NET-017, DSO-005) não aparecem e, numa avaliação real, entrariam no T09.
 - **Revisão independente fraca:** em `P1` com uma pessoa, a segunda instância do agente e a própria Ana fazem as revisões; isso é aceito pelo núcleo ([G2-1](../core/gates.md#6-g2--pull-request--alteração-de-código)), mas é uma limitação de independência.
-- **Rigor do G6:** G6-2 `PARTIAL` coberto só por justificativa é uma simplificação; uma leitura estrita do algoritmo exigiria a exceção citar G6-2 ou ensaiar o *rollback* antes.
+- **Rigor do G6:** a aceitação da justificativa de ausência de ensaio (G6-2) é decisão de Ana; um revisor mais estrito poderia exigir ensaio em HML antes do *deploy*.
 - **Jurídico:** a LGPD segue "a confirmar com jurídico"; o exemplo não afirma conformidade com a lei nem com norma alguma.
 - **Sem produção real:** nenhum teste de autorização em produção; a verificação pós-*deploy* é mínima.
 - **Esforço do agente:** o exemplo condensa semanas de trabalho em momentos-chave; PRs, ferramentas e comandos reais variam por *stack*.

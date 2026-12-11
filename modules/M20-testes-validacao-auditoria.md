@@ -89,7 +89,7 @@
 
 | Perfil | Profundidade |
 |---|---|
-| `P1` | SAST + SCA + *secret scanning* em todo *commit*/PR; IaC e containers se existirem; DAST passivo/*baseline* (`ACT-2`) em alvo autorizado; testes de autorização dos *endpoints* críticos com contas de teste (`ACT-3` com T12, de preferência em local/HML); triagem e reteste pelo próprio time com a limitação declarada. |
+| `P1` | SAST + SCA + *secret scanning* em todo *commit*/PR; IaC e containers se existirem; DAST passivo/*baseline* (`ACT-2` fora de produção, com limites explícitos; em produção, `ACT-3` com T12) em alvo autorizado; testes de autorização dos *endpoints* críticos com contas de teste (`ACT-3` com T12, de preferência em local/HML); triagem e reteste pelo próprio time com a limitação declarada. |
 | `P2` | Tudo de `P1`; DAST autenticado em HML (`ACT-3` com T12); verificação por amostragem contra OWASP ASVS 5.0 nível 2; matriz de autorização completa; *pentest* anual ou por mudança relevante; varredura autenticada contínua; reteste de achados Alto/Crítico por quem não corrigiu; evidências `E3` para controles comportamentais. |
 | `P3` | Tudo de `P2`; *pentest* independente por *release* maior e ao menos anualmente; ASVS nível 3 para componentes críticos; red/purple team conforme TST-C01; revisão manual de código dos componentes críticos; auditoria interna independente e auditoria externa periódica; reverificação trimestral dos sistemas críticos (G7-9). |
 
@@ -113,7 +113,7 @@ Premissa sem informação: `P2`, registrada.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Qualquer teste que envie tráfego a sistema em execução: DAST (baseline e ativo), varredura de portas ou de vulnerabilidades, testes de autorização, *fuzzing*, *pentest*, *red team*, scanners de *templates*.
-- **Requisito:** Executar testes contra sistemas em execução somente após registro de autorização do proprietário do alvo: `ACT-2` (baseline passivo, poucas requisições) com autorização registrada (T12 formal em `P3`); `ACT-3` (DAST ativo, testes de autorização, *fuzzing*, varredura ativa, PoC não destrutiva) somente com [T12](../templates/T12-autorizacao-regras-engajamento.md) aprovado (`AUT-NNN`) contendo alvos e exclusões, ações permitidas, janela, limites de taxa, contas de teste, contatos, critérios de parada e tratamento de dados; recusar qualquer alvo de terceiros ou de propriedade incerta; verificar a política de testes do provedor cloud/SaaS.
+- **Requisito:** Executar testes contra sistemas em execução somente após registro de autorização do proprietário do alvo: `ACT-2` (baseline passivo, poucas requisições, fora de produção) com autorização registrada (T12 formal em `P3`); `ACT-3` (DAST ativo, testes de autorização, *fuzzing*, varredura ativa, PoC não destrutiva) somente com [T12](../templates/T12-autorizacao-regras-engajamento.md) aprovado (`AUT-NNN`) contendo alvos e exclusões, ações permitidas, janela, limites de taxa, contas de teste, contatos, critérios de parada e tratamento de dados; recusar qualquer alvo de terceiros ou de propriedade incerta; verificar a política de testes do provedor cloud/SaaS.
 - **Verificação:** ACT-1: comparar o registro de execução da ferramenta (alvos, horários, taxa) com o T12; confirmar que a lista de alvos do scanner é igual à lista autorizada e que nenhum domínio, IP ou API de terceiros consta; confirmar assinatura do T12 por quem tem autoridade sobre o ativo.
 - **Evidência:** `AUT-NNN` assinado e vigente na data do teste (E1); configuração do scanner com a lista de alvos e exclusões (E2); *log* da ferramenta mostrando apenas alvos autorizados (E2).
 - **PASS:** Todo teste ativo executado tem `AUT-NNN` vigente que cobre alvo, método e janela, e o *log* não mostra requisição fora do escopo.
@@ -173,7 +173,7 @@ Premissa sem informação: `P2`, registrada.
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Aplicações web e APIs em execução (ver `NOT_APPLICABLE` na seção 3).
-- **Requisito:** Executar DAST *baseline* passivo (`ACT-2`, alvo autorizado) em `P1` e, em `P2`/`P3`, DAST autenticado em HML (`ACT-3` com T12) usando o esquema OpenAPI/descrição de rotas ou rastreamento autenticado, com contas de teste de ao menos dois papéis; registrar rotas descobertas × rotas conhecidas e as rotas não alcançadas (ficam `NOT_TESTED`); *active scan* somente em HML com limites de taxa e janela do T12; proibir varredura ativa em produção, salvo T12 que a permita expressamente.
+- **Requisito:** Executar DAST *baseline* passivo (`ACT-2` fora de produção; em produção, `ACT-3` com T12; alvo autorizado) em `P1` e, em `P2`/`P3`, DAST autenticado em HML (`ACT-3` com T12) usando o esquema OpenAPI/descrição de rotas ou rastreamento autenticado, com contas de teste de ao menos dois papéis; registrar rotas descobertas × rotas conhecidas e as rotas não alcançadas (ficam `NOT_TESTED`); *active scan* somente em HML com limites de taxa e janela do T12; proibir varredura ativa em produção, salvo T12 que a permita expressamente.
 - **Verificação:** ACT-2: rodar o *baseline* e conferir que apenas requisições de leitura são enviadas; ACT-3 (com T12, HML): rodar o DAST autenticado e comparar o inventário de rotas do scanner com o inventário de rotas do código ou da especificação; confirmar no *log* que a sessão autenticada permaneceu válida durante a varredura.
 - **Evidência:** Relatório do DAST com versão, política de varredura, taxa e alvos (E2); cobertura de rotas e sessão autenticada (E2); `AUT-NNN` (E1).
 - **PASS:** Baseline executado (`P1`); em `P2`/`P3`, DAST autenticado executado em HML com cobertura de rotas ≥ o limiar do plano (sugestão: ≥ 80% das rotas críticas) e lacunas declaradas.
@@ -454,7 +454,7 @@ Premissa sem informação: `P2`, registrada.
 
 1. **Descobrir o que já existe.** Ler relatórios de teste, pentests anteriores, painéis de varredura e supressões (`ACT-1`).
 2. **Avaliar cobertura.** Cruzar inventário T02 com ativos varridos e rotas testadas; marcar lacunas `NOT_TESTED` (`ACT-1`).
-3. **Executar varreduras não intrusivas.** SAST/SCA/segredos/IaC/imagens em cópia local ou leitura de relatórios, DAST baseline em alvo autorizado (`ACT-2`).
+3. **Executar varreduras não intrusivas.** SAST/SCA/segredos/IaC/imagens em cópia local ou leitura de relatórios, DAST baseline em alvo autorizado (`ACT-2` fora de produção; em produção, `ACT-3` com T12).
 4. ⛔ **PARE antes de ACT-3.** Pedir T12, indicar HML preferencial; se o único alvo for produção, registrar o risco e exigir permissão expressa no T12.
 5. **Testes ativos autorizados.** Matriz de autorização, DAST autenticado, casos de abuso, fuzzing quando aplicável (`ACT-3` com T12).
 6. ⛔ **PARE ao detectar dado real sensível ou degradação.** Seguir TST-004.
@@ -472,7 +472,7 @@ Premissa sem informação: `P2`, registrada.
 | Secret scanning | gitleaks, scanners do provedor VCS | ACT-2 | Varre histórico; nunca registrar o valor do segredo |
 | IaC scanning | Checkov, Trivy config | ACT-2 | Avalia o código, não o estado real da nuvem |
 | Containers | Trivy, Grype | ACT-2 | Imagem, não o *runtime* |
-| DAST baseline | OWASP ZAP baseline | ACT-2 | Alvo autorizado; passivo, poucas requisições |
+| DAST baseline | OWASP ZAP baseline | ACT-2 fora de produção; ACT-3 com T12 em produção | Alvo autorizado; passivo; sem formulários nem autenticação; limite de requisições e taxa |
 | DAST ativo | OWASP ZAP *active scan*, Burp Suite | ACT-3 | T12 obrigatório; HML; limites de taxa |
 | Templates de vulnerabilidade | Nuclei | ACT-3 (T12) contra alvos vivos | Somente *templates* não destrutivos e alvos autorizados; revisar *templates* de origem externa |
 | Fuzzing de API | Schemathesis | ACT-3 | HML com T12; taxa limitada |
@@ -491,7 +491,7 @@ Disponibilidade e instalação dependem do escopo autorizado; o agente não inst
 | T09 aprovado | E1 | Arquivo versionado | Sem credenciais |
 | `AUT-NNN` (T12) | E1 | PDF/registro assinado | Contatos mascarados |
 | Ficha de configuração de ferramenta | E2 | Saída de `--version`, política, regras | Sem tokens |
-| Relatório de SAST/SCA/segredos/IaC/imagem | E2 | Saída bruta + hash | Segredos só com impressão digital |
+| Relatório de SAST/SCA/segredos/IaC/imagem | E2 | Saída bruta + hash | Segredos só por tipo e local, com ID de KMS ou HMAC com chave do engajamento; nunca *hash* simples |
 | Relatório de DAST com cobertura | E2 | Export do scanner | Cookies e tokens removidos |
 | Matriz de autorização | E3 | Requisição/resposta por célula | Dados de outro tenant mascarados |
 | Casos de abuso executados | E3 | Registro por `TC-` | Sem valores reais |
@@ -546,7 +546,7 @@ Disponibilidade e instalação dependem do escopo autorizado; o agente não inst
 | Rodar DAST ativo só em HML, com T12, taxa limitada e contas de teste. | Apontar o *active scan* para o domínio de produção "só para ver". |
 | Suprimir com justificativa e expiração. | Suprimir com comentário genérico e sem prazo. |
 | Reteste pelo executor distinto, com o mesmo caso de teste. | Fechar o `F-` porque o desenvolvedor disse que corrigiu (`E0`). |
-| Registrar o segredo achado por tipo, localização e impressão digital. | Colar a chave no relatório. |
+| Registrar o segredo achado por tipo e localização (ID de KMS ou HMAC com chave do engajamento, nunca *hash* simples). | Colar a chave no relatório. |
 | Interromper e comunicar quando a resposta traz registro de outro *tenant*. | Continuar enumerando para "provar o impacto". |
 
 Exemplo de supressão rastreável (fictício):

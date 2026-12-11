@@ -392,7 +392,7 @@ Premissa de partida sem informação: `P2`.
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo repositório de IaC e todo ambiente gerenciado por IaC.
 - **Requisito:** Proibir segredos, chaves e senhas em arquivos de IaC, `tfvars`, *values* de Helm e variáveis de pipeline não protegidas, referenciando cofre (data sources para Secrets Manager/Key Vault/Secret Manager, ver M07) e aplicando *secret scanning* no repositório e no histórico; detectar *drift* entre o estado desejado e o real por `plan` agendado (mínimo semanal em `P2`/`P3`, mensal em `P1`) ou por serviço do provedor (AWS Config, Azure Policy, ferramentas de *drift*), abrir tarefa para cada divergência e tratar mudanças manuais não autorizadas como possível incidente (M14). Anomalias de custo e *cryptomining*: ver M14.
-- **Verificação:** ACT-1: executar *secret scanning* (gitleaks, trufflehog ou nativo) no repositório e histórico e inspecionar o agendamento de *drift*; ACT-2 (com autorização, credencial read-only): executar `plan` somente leitura e listar divergências.
+- **Verificação:** ACT-2: executar localmente *secret scanning* (gitleaks, trufflehog (com verificação ativa desligada, ex.: `--no-verification`; a validade é confirmada pelo dono do segredo — PRH-10) ou nativo) no repositório e histórico e inspecionar o agendamento de *drift*; ACT-2 (com autorização, credencial read-only): executar `plan` somente leitura e listar divergências.
 - **Evidência:** Resultado do *secret scanning* sem segredos ativos (E2); relatório de *drift* com data e disposição por item (E2).
 - **PASS:** Nenhum segredo ativo em IaC ou histórico e *drift* verificado na frequência do perfil, com divergências tratadas.
 - **FAIL:** Segredo ativo em IaC (revogar e rotacionar, tratar como vazamento por M07), *drift* nunca verificado ou divergências não tratadas. PARTIAL quando há segredos já revogados no histórico, com limpeza planejada.
@@ -509,7 +509,7 @@ Premissa de partida sem informação: `P2`.
 | Varredura de imagens e configuração | Trivy, Grype, Dockle, Clair, scanners do registry | ACT-1/ACT-2 | Dependem da base de vulnerabilidades atualizada; não detectam falhas de lógica. |
 | Varredura de IaC | Checkov, KICS, Trivy config (incorpora o tfsec); terrascan legado | ACT-1 | Análise estática; valores resolvidos só no `plan`; regras variam por versão. |
 | Policy as code | OPA/Conftest, Sentinel, Kyverno CLI, Gatekeeper, Azure Policy | ACT-1/ACT-4 | Testar políticas com casos positivos e negativos antes do `enforce`. |
-| Segredos em repositórios | gitleaks, trufflehog | ACT-1 | Cobrir histórico; tratar achados como vazamento (M07). |
+| Segredos em repositórios | gitleaks, trufflehog (com verificação ativa desligada, ex.: `--no-verification`; a validade é confirmada pelo dono do segredo — PRH-10) | ACT-2 (execução local pelo agente; ACT-1 se o relatório for fornecido) | Cobrir histórico; tratar achados como vazamento (M07). |
 | Drift | `terraform plan`/`tofu plan`, AWS Config, driftctl-like, GitOps (Argo CD/Flux) | ACT-2 | `plan` exige credencial de leitura e acesso ao *state*. |
 | Runtime em containers | Falco, Tetragon, Defender for Containers, GuardDuty EKS | ACT-1/ACT-4 | Ajuste de regras para falsos positivos; impacto de desempenho. |
 | Teste de comportamento | `kubectl run` com pod de teste, CLI do provedor em conta de teste | ACT-3 | Somente com T12, ambiente de teste, dados e contas de teste. |
@@ -539,7 +539,7 @@ O agente deve confirmar a disponibilidade e a autorização antes de usar qualqu
 **Agregação do domínio:**
 - `PASS` do módulo quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` (ou `NOT_APPLICABLE` justificado) com a força de evidência exigida.
 - `PARTIAL` em qualquer requisito OBRIGATÓRIO reprova o gate, conforme [gates.md](../core/gates.md) §2. `NOT_TESTED` e `BLOCKED` nunca viram `PASS`; mantêm o gate em `BLOQUEADO` ou `APROVADO COM EXCEÇÕES` conforme [gates.md](../core/gates.md).
-- Não há média: pela regra 1 de [gates.md](../core/gates.md) §2, qualquer requisito OBRIGATÓRIO em `FAIL`/`PARTIAL` reprova o gate aplicável, em qualquer perfil e severidade, salvo exceção vigente; a lista CLD-002, CLD-004, CLD-006, CLD-008, CLD-009, CLD-015, CLD-016 e CLD-023 é apenas destaque.
+- Não há média: pela regra 3 de [gates.md](../core/gates.md) §2, qualquer requisito OBRIGATÓRIO em `FAIL`/`PARTIAL` reprova o gate aplicável, em qualquer perfil e severidade, salvo exceção vigente; a lista CLD-002, CLD-004, CLD-006, CLD-008, CLD-009, CLD-015, CLD-016 e CLD-023 é apenas destaque.
 - Gates de referência: G1 (descoberta e arquitetura), G3 (build, imagens e IaC), G4 (IaC), G6 (deploy/mudança em produção), G7 (operação).
 
 **Falhas que tipicamente são `Crítico`/`Alto` (orientação, não substituto da pontuação):**

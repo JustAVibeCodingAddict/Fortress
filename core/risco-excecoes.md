@@ -85,7 +85,7 @@ Aplique em ordem e registre quais regras foram usadas:
 |---|---|---|
 | Crítico | Comunicar o responsável imediatamente; recomendar contenção; corrigir ou mitigar efetivamente no prazo | Bloqueia lançamento e mudanças relacionadas; gate `REPROVADO` |
 | Alto | Correção prioritária com responsável e prazo | Bloqueia `G5`/`G6` em todos os perfis salvo exceção vigente (em `P1`, a exceção pode ser aprovada pelo dono do sistema) |
-| Médio | Correção planejada e acompanhada | Não reprova o gate se estiver no plano aprovado (T06) com prazo dentro do SLA e registrado no T10 como exceção temporária; fora disso, vale a regra 1 do algoritmo de gates |
+| Médio | Correção planejada e acompanhada | Não reprova o gate se estiver no plano aprovado (T06) com prazo dentro do SLA e registrado no T10 como exceção temporária; fora disso, vale a regra 3 do algoritmo de gates |
 | Baixo | Correção no ciclo de manutenção | Idem Médio |
 | Informativo | Melhoria ou observação | Não bloqueia |
 

@@ -544,7 +544,7 @@ O agente verifica a disponibilidade das ferramentas e não instala nem executa n
 
 ## 10. Exceções e escalonamento
 
-**Pode ser excepcionado** (T10, duração máxima conforme a severidade residual em `core/risco-excecoes.md` §9, com revisão): ausência de avaliação automatizada completa em `P1` por prazo definido; retenção do provedor sem retenção zero para dados de classe baixa; *red teaming* independente em `P3` adiado com *red teaming* interno compensatório; ferramenta com escrita sem aprovação humana **apenas** para ações reversíveis, de baixo impacto, com limite de valor e trilha de auditoria (aprovação do responsável de risco, nunca do implementador).
+**Pode ser excepcionado** (T10, duração máxima conforme a severidade original do achado (antes dos compensatórios) em `core/risco-excecoes.md` §9, com revisão): ausência de avaliação automatizada completa em `P1` por prazo definido; retenção do provedor sem retenção zero para dados de classe baixa; *red teaming* independente em `P3` adiado com *red teaming* interno compensatório; ferramenta com escrita sem aprovação humana **apenas** para ações reversíveis, de baixo impacto, com limite de valor e trilha de auditoria (aprovação do responsável de risco, nunca do implementador).
 
 **Não pode ser excepcionado:** segredos em *prompts* ou memória sem plano imediato de revogação; execução de código gerado no host de produção; autorização por documento ausente em RAG com dados de múltiplos usuários ou tenants; ação irreversível ou consequente sem aprovação humana em `P2`/`P3`; testes ativos sem T12; seguir instruções embutidas em conteúdo analisado (PRH-11).
 

@@ -13,7 +13,7 @@
 ## Instruções de preenchimento
 
 1. Descreva cenários por intenção e sinal esperado; sem *payloads* armados, segredos ou dados pessoais reais.
-2. Cada ameaça aponta ativo do [T02](T02-inventario-ativos.md) e mitigação por módulo/requisito; não invente IDs de requisitos: cite o módulo e o tema até o ID existir.
+2. Cada ameaça aponta ativo do [T02](T02-inventario-ativos.md) e mitigação por módulo/requisito; cite o ID real do requisito do módulo (os IDs existem nos módulos e na [matriz de rastreabilidade](../matrices/rastreabilidade.md)); não invente IDs.
 3. Severidade = impacto (1–4) × probabilidade (1–4) com as regras RC aplicadas (ver [T04](T04-registro-riscos.md)).
 4. Estado de cada mitigação: estados canônicos. Em `SB`, antes da construção, mitigação planejada é `NOT_TESTED` (planejada), nunca `PASS`. Em `AH`, mitigação inexistente é lacuna conhecida: `FAIL` com achado `F-`.
 5. Toda ameaça Alto/Crítico tem mitigação ou risco registrado (`R-`).

@@ -167,7 +167,7 @@ Casos de teste do algoritmo (devem ser preservados em qualquer revisão deste te
 | G5-4 | *Logs* e alertas dos eventos de segurança principais validados | ACT-3 com T12 em HML | SIEM | Evento de teste → alerta (E3) | Conforme [M14](../modules/M14-logging-deteccao-resposta.md) |
 | G5-5 | *Backup* e restauração validados para dados novos ou alterados (`P2`/`P3`) | ACT-3 com T12 em HML | Ferramentas de *backup* | Restauração (E3) | Conforme [M15](../modules/M15-backup-continuidade-resiliencia.md) |
 | G5-6 | Requisitos de privacidade verificados (RIPD quando exigida) | ACT-1/ACT-2 | [M16](../modules/M16-privacidade-protecao-dados.md) | Registro (E1/E2) | Conforme M16 |
-| G5-7 | Achados classificados; nenhum Crítico aberto; Alto somente com exceção (`P2`/`P3`) | ACT-1 | T04, T05 | Registro (E1) | Algoritmo da seção 2 |
+| G5-7 | Achados classificados; nenhum Crítico aberto; Alto somente com exceção vigente (todos os perfis) | ACT-1 | T04, T05 | Registro (E1) | Algoritmo da seção 2 |
 | G5-8 | Relatório de evidências e riscos residuais; recomendação de lançamento | ACT-0/ACT-1 | [T11](../templates/T11-relatorio-evidencias.md), [T05](../templates/T05-relatorio-auditoria.md) | Relatório (E1) | Inclui `NOT_TESTED`/`BLOCKED` relevantes |
 
 - **Exceções:** apenas formais (T10), com controles compensatórios.
@@ -220,7 +220,7 @@ CRITÉRIOS DE PROCESSO: G5-1 PASS | G5-2 FAIL (F-007) | G5-3 PASS | G5-4 NOT_TES
 REQUISITOS DE DOMÍNIO: 41 PASS | 2 FAIL | 1 PARTIAL | 3 NOT_TESTED | 0 BLOCKED | 6 NOT_APPLICABLE
 ACHADOS ABERTOS: Crítico 0 | Alto 1 (F-007) | Médio 3 | Baixo 2
 EXCEÇÕES VIGENTES: nenhuma
-DECISÃO RECOMENDADA: REPROVADO (regra 1: G5-2 em FAIL sem exceção)
+DECISÃO RECOMENDADA: REPROVADO (regra 2: F-007, achado Alto confirmado sem exceção; regra 3: G5-2 em FAIL sem exceção)
 DECISÃO DE RISCO: nenhuma (se a organização prosseguir apesar de REPROVADO: EXC-NNN, aprovador, itens cobertos e itens NÃO cobertos)
 PARA DESBLOQUEAR: corrigir F-007 e retestar (EV-), ou exceção aprovada por autoridade da seção 8 de risco-excecoes.md
 LIMITAÇÕES: sem acesso à produção; G5-4 BLOCKED — SIEM de HML indisponível; destrava: time de plataforma provisiona o conector

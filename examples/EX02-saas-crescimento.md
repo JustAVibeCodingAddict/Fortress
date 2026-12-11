@@ -31,7 +31,7 @@ Esforço Projeto em `P2`: principal, 3 a 6 especialistas, Safety e revisor indep
 TASK-001 — Cloud & Infrastructure
 Objetivo: inventário real e avaliação de M10/M11/M12/M13/M07/M08/M15 | Escopo: conta AWS PRD, repositórios, Actions | Fora: HML, endpoints corporativos
 Entradas: Terraform, workflows, exports redigidos; nunca segredos em claro | Entregável: T02 e requisitos com estado (T11)
-Aceite: cada requisito com estado e EV-; segredo só com tipo, local e impressão digital
+Aceite: cada requisito com estado e EV-; segredo só com tipo, local e impressão digital (HMAC-SHA-256 com chave do engajamento ou ID de KMS; nunca *hash* simples)
 Limites: ACT-2 read-only; ambiente PRD; dados: metadados | AUT-001 | Dependências: TASK-004 | Revisor: Security Testing & Verification
 ```
 
@@ -47,9 +47,9 @@ Limites: ACT-3; HML; contas sintéticas; ≤ 5 req/s | AUT-002 | Dependências: 
 | TASK-001 | Cloud & Infrastructure | DONE | TASK-004 | Security Testing | subagente |
 | TASK-002 | API & Identity (M03, M05, M06, M18) | DONE | TASK-004 | Security Testing | subagente |
 | TASK-003 | Security Testing (HML) | DONE | TASK-004 | Independent Reviewer | subagente |
-| TASK-004 | Safety & Change-Control | DONE | — | Independent Reviewer | passagem sequencial |
+| TASK-004 | Safety & Change-Control | DONE | — | Independent Reviewer | passagem sequencial (limitação declarada; revisada na TASK-006) |
 | TASK-005 | Chief: integração, T04/T05/T06 | DONE | 001–003 | Independent Reviewer | principal |
-| TASK-006 | Independent Reviewer: pacote integrado | DONE | 005 | Safety | passagem sequencial |
+| TASK-006 | Independent Reviewer: pacote integrado | DONE | 005 | Safety | subagente (execução real; a passagem sequencial não satisfaz o revisor exigido em `P2`) |
 | TASK-007 | API & Identity: PRs de REM-003/004/010 (ACT-4) | DONE | aprovação | Security Testing | subagente |
 | TASK-008 | Cloud & Infra: IaC, T07/T08 de REM-002 | DONE | aprovação | API & Identity | subagente |
 | TASK-009 | Security Testing: reteste (≠ autor dos PRs) | DONE | 007, 008 | Independent Reviewer | subagente |
@@ -82,8 +82,8 @@ Premissas: LGPD aplicável (a confirmar com jurídico); HML tem dados mascarados
 
 ```text
 AUT-001 — ACT-2 read-only, conta AWS de produção (por escrito, T12 simplificado)
-Autorizador: CTO (responsável técnico do ativo)  | Executor: papéis Cloud & Infrastructure e Data Security (agente)
-Alvos: conta 123456789012, EKS tc-prod-eks (apenas DescribeCluster), RDS tc-prod-pg e S3 (somente configuração e metadados), IAM (credential report, políticas), Secrets Manager (somente DescribeSecret)
+Autorizador: CTO (responsável técnico do ativo; base: T01) | Canal: mensagem direta do CTO ao agente principal, registrada | Executor: papéis Cloud & Infrastructure e Data Security (agente)
+Alvos: conta 123456789012, EKS tc-prod-eks (apenas DescribeCluster), RDS tc-prod-pg e S3 (somente configuração e metadados), IAM (credential report, políticas), Secrets Manager (somente DescribeSecret), CloudTrail (somente LookupEvents/leitura de configuração)
 Ações: chamadas Describe/Get/List com a role fortress-readonly (SecurityAudit + ViewOnlyAccess). Proibido: GetObject, GetSecretValue, kms:Decrypt, consulta SQL, qualquer escrita
 Vigência: 2027-01-11 a 2027-01-29 | Limite: ≤ 2 req/s | Parada: erro 5xx, alerta de degradação, alvo fora da lista
 Contatos: técnico CTO; emergência plantão de plataforma | SOC/MSSP: não há; plantão avisado para não abrir falso incidente
@@ -91,11 +91,11 @@ Contatos: técnico CTO; emergência plantão de plataforma | SOC/MSSP: não há;
 
 ```text
 AUT-002 — T12 para ACT-3 em homologação (testes de autorização entre tenants)
-Autorizador: CTO | Executor: Security Testing & Verification (agente), validado por Safety antes de iniciar
+Autorizador: CTO (responsável técnico do ativo; base: T01) | Canal: mensagem direta do CTO ao agente principal, registrada | Executor: Security Testing & Verification (agente), validado por Safety antes de iniciar
 Alvos: api-hml.example.com e app-hml.example.com (198.51.100.0/24), endpoints /v1/projects/{id}, /v1/tasks/{id}, /v1/clients/{id}, assistente de suporte (RAG) | Exclusões: PRD, API administrativa, provedor de LLM, IdP
 Ações: acessar objetos e documentos de outro tenant com contas de teste; reteste das correções. Proibido: DoS, fuzzing em massa, dados reais, persistência, uso de credenciais encontradas
 Contas: tenant-teste-a e tenant-teste-b, usuários `usuario.a@example.com` e `usuario.b@example.com`, documentos sintéticos | Taxa: ≤ 5 req/s
-Janela: 2027-01-19 09:00-18:00 (UTC-3); reteste na vigência até 2027-02-02 | Provedores: políticas de teste da AWS e do provedor de LLM consultadas pelo CTO (data a registrar)
+Janela: 2027-01-19 09:00-18:00 (UTC-3); reteste na vigência até 2027-02-02 | Provedores: políticas de teste da AWS e do provedor de LLM consultadas pelo CTO (registradas em 2027-01-18, antes da janela)
 Dado real encontrado: parar o vetor, registrar só o fato, avisar o CTO | Limpeza: contas e documentos de teste removidos ao fim, registro enviado
 ```
 
@@ -125,7 +125,7 @@ Menor classe suficiente: ACT-1 e ACT-2 local primeiro; ACT-2 read-only na AWS (A
 **Achado Crítico comunicado na hora (2027-01-13, 16:20).** Durante a varredura local de segredos no clone fornecido (ACT-2 local), o papel Cloud & Infrastructure encontrou uma credencial de banco no histórico. Mensagem ao CTO, sem o valor do segredo:
 
 ```text
-ALERTA — F-003 (Crítico, confiança Média): string de conexão do Postgres de produção em config/prod.env, commit de 2024-03, ainda no histórico (impressão a41f09c2).
+ALERTA — F-003 (Crítico, confiança Média): string de conexão do Postgres de produção em config/prod.env, commit de 2024-03, ainda no histórico (HMAC-SHA-256 com chave do engajamento, 8 primeiros hex: a41f09c2).
 O agente NÃO testou o segredo nem tentou conectar (PRH-10). Não sabemos se ainda é válido.
 Recomendação: revogar e rotacionar agora (decisão e execução da sua equipe), checar os logs de acesso ao RDS do período e só depois tratar o histórico.
 Não reescreva o histórico do git sem aprovação específica: é irreversível e pode apagar evidência. O agente não age sem aprovação.
@@ -169,7 +169,7 @@ Classe de ação para corrigir: ACT-4 → ACT-5 → ACT-6 (IAM de PRD); prazo pe
 Severidade: Crítico (I=4 × P=3 = 12; regras: RC-5; RC-4 não aplicada: a sub-rede privada, EV-007, não bloqueia quem tem acesso à VPN ou ao cluster)   Confiança: Média (existência E2; validade não verificada por PRH-10)
 Estado do requisito: FAIL — DSO-006, DAT-011
 Ativo/escopo: repositório `api-core`, histórico; leitura por 40 pessoas e 3 colaboradores externos
-Evidência: EV-004 (E2) varredura local com regra de string de conexão; arquivo `config/prod.env`, commit de 2024-03; valor <REDACTED>, impressão a41f09c2
+Evidência: EV-004 (E2) varredura local com regra de string de conexão; arquivo `config/prod.env`, commit de 2024-03; valor <REDACTED>, HMAC-SHA-256 com chave do engajamento (8 primeiros hex: a41f09c2)
 Impacto: se válida, dá acesso direto aos dados de todos os tenants no RDS
 Recomendação: revogar e rotacionar (feito em 2027-01-14, EV-012); mover segredos para cofre; push protection; varrer o histórico inteiro; reescrita de histórico só com T07 próprio (irreversível); verificação: ausência no HEAD, evento de rotação, proteção ativa
 Classe de ação para corrigir: ACT-4 → ACT-5 → ACT-6; prazo pelo SLA: contenção ≤ 2027-01-16 (cumprida), definitiva ≤ 2027-01-20 para a revogação (DEC-001); saneamento ≤ 2027-02-12
@@ -189,7 +189,7 @@ Classe de ação para corrigir: ACT-4 → ACT-5 → ACT-6; prazo pelo SLA: mitig
 ```text
 [F-005] Restauração do banco nunca testada
 Severidade: Alto (I=3 × P=2 = 6; regras: RC-5)   Confiança: Média (ausência de registro, E1, e declaração do time, E0)
-Estado do requisito: FAIL — RES-008 (RES-009 BLOCKED)
+Estado do requisito: FAIL — RES-008 (RES-009 BLOCKED); FAIL pelo critério "teste periódico de restauração com registro" (ausência de registro confirmada em tickets, wiki e entrevista); a restauração em si permanece NOT_TESTED
 Ativo/escopo: A-004 RDS `tc-prod-pg` e backups
 Evidência: EV-011 (E2) backup automático (retenção 7 dias) e PITR ativos; nenhum registro de restauração em tickets ou wiki (E1)
 Impacto: em corrupção ou ransomware, a restauração pode falhar ou demorar além do tolerável; RTO e RPO desconhecidos para ~300 escritórios
@@ -328,11 +328,11 @@ Registro no T06: aprovados REM-001 a REM-004; adiados REM-005 a REM-009; validad
 
 | EXC | Cobre | Controles compensatórios | Residual | Aprovadores | Vigência | Saída |
 |---|---|---|---|---|---|---|
-| EXC-001 | F-002, DSO-010, CLD-006 | branch protection e ambiente de PRD com 2 aprovadores (EV-013, E2); chaves rotacionadas a cada 30 dias pelo cliente | 4×1=4 Médio | CEO + líder de Plataforma e Segurança, 2027-01-22 | até 2027-04-22 (≤ 90 d) | REM-006 |
-| EXC-002 | F-007, CLD-002 | login de console desativado para usuários inativos até 2027-01-25 (condição; verificar por credential report) | 4×1=4 Médio | idem | até 2027-02-21 | REM-005 |
-| EXC-003 | F-005, RES-008 | backup automático e PITR verificados (EV-011); cópia dos snapshots em conta de backup a confirmar | 3×2=6 Alto | idem | até 2027-04-22 | REM-007 |
+| EXC-001 | F-002, DSO-010, CLD-006 | branch protection e ambiente de PRD com 2 aprovadores (EV-013, E2); primeira rotação das 2 chaves pelo cliente em 2027-01-21 (EV-024, E2) e rotação a cada 30 dias | 4×1=4 Médio | CEO + líder de Plataforma e Segurança, 2027-01-21 | até 2027-04-21 (≤ 90 d, severidade original Alto) | REM-006 |
+| EXC-002 | F-007, CLD-002 | login de console desativado para usuários inativos até 2027-01-25 (condição; verificar por credential report) | 4×1=4 Médio | idem, 2027-01-21 | até 2027-02-21 (≤ 90 d) | REM-005 |
+| EXC-003 | F-005, RES-008 | backup automático e PITR verificados (EV-011); cópia dos snapshots em conta de backup a confirmar | 3×2=6 Alto (pior caso, como `FAIL`) | idem, 2027-01-21 | até 2027-04-21 (≤ 90 d) | REM-007 |
 
-Observação: EXC-002 e EXC-003 só valem após a verificação dos compensatórios; a exceção **não muda o estado** dos requisitos (continuam `FAIL`/`PARTIAL`, com referência ao EXC-). F-008 e F-009 (Médio) seguem dentro do prazo, sem exceção.
+Observação: uma exceção só é **vigente** depois que os compensatórios estiverem implantados e verificados (E2/E3). EXC-001 é vigente desde 2027-01-21 (EV-013 e EV-024). EXC-002 e EXC-003 estão **aprovadas, mas não vigentes**: seus compensatórios ainda não foram verificados, e até lá F-007 e F-005 seguem abertos para fins de gate. A exceção **não muda o estado** dos requisitos (continuam `FAIL`/`PARTIAL`, com referência ao EXC-). F-008 e F-009 (Médio) estão dentro do prazo, mas REM-008 e REM-009 foram adiadas e **não** integram o T06 aprovado; por isso não valem como exceção temporária (exigiria T06 aprovado e registro no T10) e contam como itens em aberto.
 
 ## 6. AH-6 — Implementação do aprovado (2027-01-21 a 2027-01-26)
 
@@ -376,7 +376,7 @@ O CTO aprovou às 14:20. Teste em HML (15:00-16:00): o tenant A exportou um proj
 
 ## 7. AH-7 — Revalidação (2027-01-26 a 2027-01-27)
 
-O reteste foi feito pelo papel Security Testing & Verification (TASK-009), diferente do autor dos PRs (API & Identity) e do implementador humano, em HML (AUT-002, vigência renovada até 2027-02-02) e por leitura (AUT-001) em PRD. Em PRD **não** houve E3 (sem autorização): o PASS comportamental vale para o mesmo digest testado em HML (EV-015, EV-019 correspondência de digest em PRD, E2); isso é declarado como limitação.
+O reteste foi feito pelo papel Security Testing & Verification (TASK-009), diferente do autor dos PRs (API & Identity) e do implementador humano, em HML (AUT-002, janela de reteste até 2027-02-02 prevista no T12) e por leitura (AUT-001) em PRD. Em PRD **não** houve E3 (sem autorização): o PASS comportamental vale para o mesmo digest testado em HML (EV-015, EV-019 correspondência de digest em PRD, E2); isso é declarado como limitação.
 
 | Achado | Reteste | Evidência | Estado do achado | Requisitos | Residual (I×P) |
 |---|---|---|---|---|---|
@@ -385,7 +385,7 @@ O reteste foi feito pelo papel Security Testing & Verification (TASK-009), difer
 | F-004 | Block Public Access e política sem declaração pública | EV-017 (E2) | VERIFICADO | DBS-013 PASS, CLD-009 PASS (buckets de aplicação 3/3) | 3×1=3 Médio (acesso anônimo anterior não avaliável: sem logs de acesso do bucket) |
 | F-006 | pergunta do tenant A não cita documento do B; negativo preservado | EV-022 (E3, HML) + digest PRD | VERIFICADO | AIS-013 PASS, AIS-014 PASS | 3×1=3 Médio (AIS-003 NOT_TESTED) |
 | F-003 | ausência no HEAD, evento de rotação, push protection ativa (EV-012, EV-023, E2); a credencial antiga **não** foi testada (PRH-10) | E2 | VERIFICADO (revogação); histórico ainda contém o valor revogado | DSO-006 PARTIAL (varredura do histórico pendente), DAT-011 PASS no HEAD | 4×1=4 Médio (uso anterior não descartável) |
-| F-002, F-007, F-005 | sem mudança | — | ACEITO (EXC-001, EXC-002, EXC-003) | requisitos seguem `FAIL`/`PARTIAL` | Médio, Médio, Alto (6) |
+| F-002, F-007, F-005 | sem mudança | — | F-002 ACEITO (EXC-001 vigente); F-007 e F-005 CONFIRMADO (EXC-002 e EXC-003 aprovadas, ainda não vigentes) | requisitos seguem `FAIL`/`PARTIAL` | Médio, Médio, Alto (6) |
 | F-008, F-009 | sem mudança, dentro do prazo | — | CONFIRMADO | SCM-017 FAIL, API-001 FAIL, NET-007 PARTIAL | Médio |
 
 Seguem `NOT_TESTED`/`BLOCKED`: RES-009, IAM-004, CLD-017, AIS-003, AIS-011, PAM-016, IAM-019, DAT-013, SCM-013, DET-008 e a confirmação humana de DBS-016. O `CORRIGIDO` só virou `VERIFICADO` com reteste por agente diferente do implementador ([ciclo de vida](../core/risco-excecoes.md#7-ciclo-de-vida-do-achado)). Os riscos residuais Médios precisam de aceite do dono do sistema com o responsável de segurança, ainda pendente.
@@ -395,9 +395,9 @@ GATE: G6 — Deploy e mudança em produção        DATA: 2027-01-23      ESCOPO
 PERFIL: P2      MODO: AH             DECISOR: CTO (humano)  PREPARADO POR: Chief Security Architect / revisão: Safety
 CRITÉRIOS DE PROCESSO: G6-1 PASS | G6-2 PASS (RB-001 ensaiado em HML) | G6-3 PASS | G6-4 PASS | G6-5 PASS | G6-6 PASS (sem E3 em PRD, limitação) | G6-7 PASS
 REQUISITOS DE DOMÍNIO (no escopo das duas mudanças): 4 PASS | 0 FAIL | 0 PARTIAL | 0 NOT_TESTED | 0 BLOCKED | 0 NOT_APPLICABLE
-ACHADOS ABERTOS NO ESCOPO: Crítico 0 | Alto 0 | Médio 0 | Baixo 0
-EXCEÇÕES VIGENTES: EXC-001, EXC-002, EXC-003 (fora do escopo desta mudança)
-DECISÃO RECOMENDADA: APROVADO (regra 5: evidências suficientes no escopo declarado; não significa "seguro")
+ACHADOS ABERTOS NO ESCOPO: Crítico 0 | Alto 0 | Médio 0 | Baixo 0 (F-004 e F-001 são o objeto das mudanças, em CORRIGIDO_AGUARDANDO_RETESTE; o fechamento ocorre no AH-7)
+EXCEÇÕES VIGENTES: EXC-001 (fora do escopo desta mudança)
+DECISÃO RECOMENDADA: APROVADO (regra 6: nenhum item em aberto; evidências suficientes no escopo declarado; não significa "seguro")
 PARA DESBLOQUEAR: n/a
 LIMITAÇÕES: pós-mudança em PRD só E2 e smoke funcional; sem teste anônimo em PRD
 ```
@@ -405,16 +405,18 @@ LIMITAÇÕES: pós-mudança em PRD só E2 e smoke funcional; sem teste anônimo 
 ```text
 GATE: G5 — Testes pré-release                  DATA: 2027-01-27      ESCOPO: Tarefa Certa, ciclo AH 1 (PRD e HML)
 PERFIL: P2      MODO: AH             DECISOR: CTO e líder de Plataforma e Segurança  PREPARADO POR: Chief Security Architect / revisão: Independent Defensive Reviewer
-CRITÉRIOS DE PROCESSO: G5-1 PARTIAL (RES-009 BLOCKED) | G5-2 PARTIAL (só endpoints do AUT-002) | G5-3 NOT_TESTED | G5-4 NOT_TESTED | G5-5 FAIL (EXC-003) | G5-6 NOT_TESTED | G5-7 PASS (Crítico 0; Altos com exceção) | G5-8 PASS
+CRITÉRIOS DE PROCESSO: G5-1 PARTIAL (RES-009 BLOCKED) | G5-2 PARTIAL (só endpoints do AUT-002) | G5-3 NOT_TESTED | G5-4 NOT_TESTED | G5-5 FAIL (EXC-003 aprovada, não vigente) | G5-6 NOT_TESTED | G5-7 FAIL (Crítico 0; Alto F-005 e F-007 sem exceção vigente) | G5-8 PASS
 REQUISITOS DE DOMÍNIO (dos 35 avaliados neste exemplo): 15 PASS | 6 FAIL | 3 PARTIAL | 7 NOT_TESTED | 3 BLOCKED | 1 NOT_APPLICABLE (aguarda confirmação humana)
 ACHADOS ABERTOS: Crítico 0 | Alto 3 (F-002, F-005, F-007) | Médio 2 (F-008, F-009) | Baixo 0
-EXCEÇÕES VIGENTES: EXC-001, EXC-002, EXC-003
-DECISÃO RECOMENDADA: REPROVADO (regra 1: requisitos obrigatórios em FAIL/PARTIAL sem exceção: SCM-017, API-001, NET-007, DSO-006 e G5-2)
-PARA DESBLOQUEAR: varredura do histórico e fechamento de DSO-006; atualizar F-008 e tratar F-009 (ou exceção, se passarem do prazo); ampliar G5-2 aos demais endpoints; tornar RES-009 e IAM-004 verificáveis; verificar os compensatórios das exceções
+PASS CONTADOS À PARTE: evidência fornecida pelo cliente 1 (DSO-003, integridade não verificada) | por amostragem 0 (DAT-004 cobre 3/3 buckets e o RDS) | revisão não independente: TASK-004 (declarada)
+EXCEÇÕES VIGENTES: EXC-001 (EXC-002 e EXC-003 aprovadas, não vigentes: compensatórios por verificar)
+DECISÃO RECOMENDADA: REPROVADO (regra 2: Alto F-007 e F-005 abertos sem exceção vigente; também regra 3: FAIL/PARTIAL sem exceção em SCM-017, API-001, NET-007, DSO-006, G5-2 e G5-7)
+DECISÃO DE RISCO: nenhuma
+PARA DESBLOQUEAR: verificar os compensatórios de EXC-002 e EXC-003 (vigência); varredura do histórico e fechamento de DSO-006; CTO aprovar REM-008 e REM-009 no T06 e registrar o T10 de Médio (exceção temporária), ou corrigi-las; ampliar G5-2 aos demais endpoints; tornar RES-009 e IAM-004 verificáveis
 LIMITAÇÕES: sem DAST, sem E3 em PRD, sem SIEM; HML com dados mascarados (E0); confiança Média no mapa de arquitetura
 ```
 
-`REPROVADO` não é fracasso: é o retrato do primeiro ciclo. Os Críticos e os Altos expostos foram tratados dentro do SLA e os Altos restantes têm exceção com autoridade correta, enquanto o gate continua honesto sobre o que falta.
+`REPROVADO` não é fracasso: é o retrato do primeiro ciclo. O Crítico e os Altos expostos foram tratados dentro do SLA; dois Altos restantes têm exceção aprovada com autoridade correta, mas só passam a valer quando os compensatórios forem verificados, e o gate continua honesto sobre o que falta.
 
 **Próximo ciclo (AH-8):** reavaliação semestral (`P2`), rotinas do `G7` e revisão mensal das exceções; as aprovações deste ciclo não se estendem ao seguinte.
 
@@ -433,7 +435,7 @@ LIMITAÇÕES: sem DAST, sem E3 em PRD, sem SIEM; HML com dados mascarados (E0); 
 
 - Cenário, evidências, hashes, contagens e datas são fictícios; subagentes e revisões são ilustrados (execução por um único agente). Em avaliação real, a revisão em passagens sequenciais declara "revisão não independente de fato".
 - As contagens do bloco do G5 cobrem só os 35 requisitos listados, não o catálogo completo dos módulos; em uma avaliação real todos os obrigatórios aplicáveis entram.
-- O algoritmo de gate aplicado literalmente (regra 1) reprova por `FAIL` de severidade Médio dentro do prazo, enquanto a [tabela de severidade](../core/risco-excecoes.md#4-severidade-e-ação-esperada) diz que Médio não bloqueia sozinho; o exemplo segue o algoritmo e registra a tensão.
+- F-008 e F-009 (Médio) só deixam de reprovar o gate se o CTO aprovar REM-008/REM-009 no T06 e registrar o T10 de exceção temporária ([risco-excecoes.md, seção 9](../core/risco-excecoes.md#9-exceções)); no exemplo isso não ocorre, de propósito.
 - Prazos de SLA foram contados da confirmação; ajustes por política da empresa ou contrato não foram modelados. A mitigação de F-004 ocorreu no último dia do prazo de 7 dias, de propósito, para mostrar o SLA apertado.
 - Não há DAST, teste de carga, red teaming de IA nem testes em PRD; terceiros (IdP, LLM, GitHub, AWS) não foram avaliados. Requisitos legais (LGPD) dependem de validação jurídica.
 - Não substitui auditoria, certificação ou aprovação do responsável; nenhum controle aqui deve ser lido como garantia de ausência de vulnerabilidades.

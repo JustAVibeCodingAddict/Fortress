@@ -17,7 +17,8 @@
 3. Evidência redigida: nenhum segredo (use tipo, local e, se necessário, ID do KMS ou HMAC com chave do engajamento — nunca *hash* simples de senha/PIN) nem dado pessoal real.
 4. Achado de confiança Baixa é hipótese, com severidade marcada "potencial".
 5. Cada achado traz a classe de ação necessária para corrigi-lo; correção em produção segue [T07](T07-aprovacao-mudanca.md).
-6. Exceção não muda estado: `FAIL` sob exceção continua `FAIL` com `EXC-`.
+6. Exceção não muda estado: `FAIL` sob exceção continua `FAIL` com `EXC-`; só exceção **vigente** (compensatórios verificados) conta na decisão do gate.
+7. Hipótese (confiança Baixa) de severidade potencial Crítico ou Alto deixa o gate `BLOQUEADO` até ser verificada.
 
 ## 1. Sumário executivo
 
@@ -74,7 +75,9 @@ CRITÉRIOS DE PROCESSO: <Gn-k estado | ...>
 REQUISITOS DE DOMÍNIO: <n PASS | n FAIL | n PARTIAL | n NOT_TESTED | n BLOCKED | n NOT_APPLICABLE>
 ACHADOS ABERTOS: Crítico <n> | Alto <n> | Médio <n> | Baixo <n>
 EXCEÇÕES VIGENTES: <EXC-NNN | nenhuma>
-DECISÃO RECOMENDADA: <APROVADO / APROVADO COM EXCEÇÕES / REPROVADO / BLOQUEADO> (regra <n>)
+PASS CONTADOS À PARTE: <por amostragem n | com evidência fornecida pelo usuário n | com revisão não independente n>
+DECISÃO RECOMENDADA: <APROVADO / APROVADO COM EXCEÇÕES / REPROVADO / BLOQUEADO> (regra <n> do algoritmo de gates.md seção 2)
+DECISÃO DE RISCO: <nenhuma | se a organização prosseguir apesar de REPROVADO: EXC-NNN, aprovador, itens cobertos e itens NÃO cobertos>
 PARA DESBLOQUEAR: <...>
 LIMITAÇÕES: <...>
 ```
@@ -94,7 +97,7 @@ Este relatório não é certificação nem garantia de segurança. Reflete as ev
 
 ## Exemplo mínimo preenchido
 
-- Sumário: avaliação AH do `api.example.com` (HML), P2, ACT-3 sob AUT-001. 1 Alto, 2 Médios; gate G5 recomendado `REPROVADO` (regra 1).
+- Sumário: avaliação AH do `api.example.com` (HML), P2, ACT-3 sob AUT-001. 1 Alto, 2 Médios; gate G5 recomendado `REPROVADO` (regra 2: Alto sem exceção vigente).
 - F-001 — Acesso a pedido de outro tenant. Alto, confiança Alta, `CONFIRMADO`. Ativo A-001. Evidência EV-002 (E3, dados redigidos). Requisito: autorização por objeto (M06). Recomendação: validar tenant no servidor. Corrigir com ACT-4, depois ACT-5 e ACT-6.
 - Cobertura: 12 de 40 endpoints; os demais `NOT_TESTED`.
 

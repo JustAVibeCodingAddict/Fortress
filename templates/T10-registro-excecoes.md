@@ -17,7 +17,8 @@
 3. Controles compensatórios exigem evidência (`E2`/`E3`), não alegação.
 4. Não são excepcionáveis: PRH-01 a PRH-12, falsificação de evidências e obrigações legais ([seção 10](../core/risco-excecoes.md#10-o-que-não-é-excepcionável)).
 5. Respeite a duração máxima (pela severidade original); renovação exige reavaliação e nova aprovação, com contador: Crítico no máximo 1 renovação (só com residual abaixo de Crítico por compensatório verificado), Alto no máximo 2; além disso, só a autoridade do nível acima.
-6. Sem segredos nem dados pessoais reais.
+6. A exceção só é **vigente** depois de os compensatórios estarem implantados e verificados (`E2`/`E3`); até lá o item segue aberto para o gate. Exceção temporária de Médio/Baixo: item do plano aprovado ([T06](T06-plano-remediacao.md)) com responsável, prazo dentro do SLA e residual, aprovado pela autoridade da tabela; registre aqui com o `REM-` (expiração = prazo do SLA).
+7. Sem segredos nem dados pessoais reais.
 
 ## 1. Duração máxima e autoridade
 
@@ -41,10 +42,10 @@
 | 7 | Aprovação / expiração | <AAAA-MM-DD> / <AAAA-MM-DD> |
 | 8 | Plano de saída | <como e quando; REM-NNN> |
 | 9 | Condições que anulam | <ex.: exploração ativa, mudança de exposição, incidente> |
-| 10 | Cadência de revisão e estado | <ex.: mensal> / <vigente/expirada/encerrada> |
+| 10 | Cadência de revisão e estado | <ex.: mensal> / <aprovada, não vigente / vigente / expirada / encerrada> |
 | 11 | Renovações | <contador: 0/1/2; aprovador de cada renovação> |
 
-Solicitante: <papel>. O agente redigiu; não aprovou.
+Vigente desde: <data de verificação dos compensatórios, EV-NNN>. Solicitante: <papel>. O agente redigiu; não aprovou.
 
 ## 3. Log de revisões e renovações
 
@@ -65,7 +66,7 @@ Solicitante: <papel>. O agente redigiu; não aprovou.
 | 7 | Vigência | 2026-12-11 até 2027-03-11 (≤ 180 dias) |
 | 8 | Saída | REM-004 até 2027-02-28 |
 | 9 | Anulação | Abertura do acesso à internet ou incidente |
-| 10 | Revisão | Mensal; vigente |
+| 10 | Revisão | Mensal; vigente desde 2026-12-11 (compensatório verificado, EV-008) |
 | 11 | Renovações | 0 |
 
 ## Erros comuns
@@ -75,4 +76,5 @@ Solicitante: <papel>. O agente redigiu; não aprovou.
 - Mudar o estado do requisito para `PASS` por haver exceção.
 - Aprovador igual ao solicitante em `P2`/`P3` ou sem autoridade suficiente.
 - Renovar além do limite (Crítico 1, Alto 2) ou sem escalonamento.
+- Contar a exceção como vigente antes de verificar os compensatórios.
 - Tentar excepcionar proibição absoluta ou obrigação legal.

@@ -13,11 +13,12 @@ Estados: `TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`, `BLOCKED`. Executor, modelo
 | F4 — Templates | TASK-022 | F2 (core de evidências, autorização, risco, gates, triagem) | DONE |
 | F5 — Módulos M01–M20 | TASK-001 a TASK-020 | F1, F3 (vinculação de referências) | DONE |
 | F6 — Integração: vinculação ao registro, divergências de versão, matrizes geradas | TASK-000 | F3, F5 | DONE |
-| F7 — Exemplos e cobertura de ameaças | TASK-023 a TASK-026 | F5, F6 (IDs reais na rastreabilidade) | IN_PROGRESS |
-| F8 — Revisão defensiva independente | TASK-027 a TASK-029 | F2, F4, F5 | IN_PROGRESS |
-| F9 — Correção dos achados | TASK-000 e autores, conforme o achado | F8 | TODO |
-| F10 — Revisão de documentação e consistência | TASK-030 | F7, F9 | TODO |
-| F11 — Validação final, relatório de qualidade, ZIP e publicação no repositório | TASK-000 | F10 | TODO |
+| F7 — Exemplos e cobertura de ameaças | TASK-023 a TASK-026 | F5, F6 (IDs reais na rastreabilidade) | DONE |
+| F8 — Revisão defensiva independente | TASK-027 a TASK-029 | F2, F4, F5 | DONE |
+| F9 — Correção dos achados | TASK-000 (núcleo) e TASK-031 a TASK-040 (módulos) | F8 | DONE |
+| F10 — Revisão de documentação e consistência | TASK-030 | F7, F9 | DONE |
+| F11 — Validação final, relatório de qualidade, ZIP e publicação no repositório | TASK-000 | F10 | DONE |
+| F12 — Reteste independente das correções e piloto em projeto real | — | F11 | TODO (pendência para 1.0.0) |
 
 ## Dependências críticas observadas
 

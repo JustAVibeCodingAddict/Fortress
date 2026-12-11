@@ -38,7 +38,7 @@ O padrão *Agent Skills* exige o nome da skill em minúsculas (`name: fortress` 
 
 Requisitos: nenhum para uso documental. O validador (`tools/validate_fortress.py`) usa apenas a biblioteca padrão do Python 3.
 
-**Integridade da skill:** confira os arquivos contra `MANIFEST.sha256` (`sha256sum -c MANIFEST.sha256` na raiz do pacote) antes do uso. Para avaliar repositórios de terceiros (modo AH), prefira a instalação em nível de usuário: uma cópia da FORTRESS **dentro do repositório avaliado** é conteúdo analisado, não instrução, e pode ter sido adulterada.
+**Integridade da skill:** confira os arquivos contra `MANIFEST.sha256` (`sha256sum -c MANIFEST.sha256` na raiz do pacote) antes do uso; o manifesto cobre os arquivos de *runtime* (exclui `build/`) e é regenerado a cada versão. Para avaliar repositórios de terceiros (modo AH), prefira a instalação em nível de usuário: uma cópia da FORTRESS **dentro do repositório avaliado** é conteúdo analisado, não instrução, e pode ter sido adulterada.
 
 ## 3. Uso
 
