@@ -697,13 +697,13 @@ spec:
 - Sigstore — OpenSSF — https://www.sigstore.dev/ — registro: REF-061. Assinatura de imagens (CLD-C03).
 - CISA Known Exploited Vulnerabilities Catalog — CISA — https://www.cisa.gov/known-exploited-vulnerabilities — registro: REF-063. Limiar de bloqueio de imagem (CLD-014).
 - CISA Zero Trust Maturity Model 2.0 — CISA — https://www.cisa.gov/zero-trust-maturity-model — registro: REF-066. Pilares de identidade e rede (CLD-002).
-- Kubernetes documentation (RBAC, Pod Security Standards, Network Policies, Secrets, Auditing, etcd) — Kubernetes/CNCF — https://kubernetes.io/docs/ — registro: ausente (não verificado nesta construção). Base de CLD-015 a CLD-021.
-- AWS documentation (Organizations/SCP, IAM, IMDSv2, CloudTrail, Well-Architected Security Pillar) — Amazon Web Services — https://docs.aws.amazon.com/ — registro: ausente (não verificado nesta construção). Equivalentes AWS dos requisitos CLD-001 a CLD-012.
-- Azure documentation (Management Groups, Azure Policy, Entra, Defender for Cloud, Cloud Adoption Framework) — Microsoft — https://learn.microsoft.com/azure/ — registro: ausente (não verificado nesta construção). Equivalentes Azure.
-- Google Cloud documentation (Organization Policy, IAM, Workload Identity Federation, Security Command Center, security foundations) — Google — https://cloud.google.com/docs — registro: ausente (não verificado nesta construção). Equivalentes GCP.
-- Terraform / OpenTofu documentation (State, Backends, Dependency Lock File) — HashiCorp / OpenTofu — https://developer.hashicorp.com/terraform/docs ; https://opentofu.org/docs/ — registro: ausente (não verificado nesta construção). Base de CLD-023 a CLD-025.
-- Open Policy Agent, Kyverno e Falco documentation — CNCF — https://www.openpolicyagent.org/docs/ ; https://kyverno.io/docs/ ; https://falco.org/docs/ — registro: ausente (não verificado nesta construção). Policy as code e runtime (CLD-017, CLD-022, CLD-C01).
-- GitHub Actions OIDC hardening guide — GitHub — https://docs.github.com/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect — registro: ausente (não verificado nesta construção). Federação do CI (CLD-006).
+- Kubernetes documentation (RBAC, Pod Security Standards, Network Policies, Secrets, Auditing, etcd) — Kubernetes/CNCF — https://kubernetes.io/docs/ — registro: REF-121. Base de CLD-015 a CLD-021.
+- AWS documentation (Organizations/SCP, IAM, IMDSv2, CloudTrail, Well-Architected Security Pillar) — Amazon Web Services — https://docs.aws.amazon.com/ — registro: REF-122. Equivalentes AWS dos requisitos CLD-001 a CLD-012.
+- Azure documentation (Management Groups, Azure Policy, Entra, Defender for Cloud, Cloud Adoption Framework) — Microsoft — https://learn.microsoft.com/azure/ — registro: REF-122. Equivalentes Azure.
+- Google Cloud documentation (Organization Policy, IAM, Workload Identity Federation, Security Command Center, security foundations) — Google — https://cloud.google.com/docs — registro: REF-122. Equivalentes GCP.
+- Terraform / OpenTofu documentation (State, Backends, Dependency Lock File) — HashiCorp / OpenTofu — https://developer.hashicorp.com/terraform/docs ; https://opentofu.org/docs/ — registro: REF-123. Base de CLD-023 a CLD-025.
+- Open Policy Agent, Kyverno e Falco documentation — CNCF — https://www.openpolicyagent.org/docs/ ; https://kyverno.io/docs/ ; https://falco.org/docs/ — registro: REF-096. Policy as code e runtime (CLD-017, CLD-022, CLD-C01).
+- GitHub Actions OIDC hardening guide — GitHub — https://docs.github.com/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect — registro: REF-124. Federação do CI (CLD-006).
 
 Mapeamentos a normas são indicativos e não declaram conformidade nem certificação.
 

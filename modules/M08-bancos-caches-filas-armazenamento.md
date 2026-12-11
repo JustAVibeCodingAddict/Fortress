@@ -550,7 +550,7 @@ user app on >EXAMPLE_ONLY_NOT_A_SECRET ~app:* +@read +@write -@dangerous -@admin
 - NIST SP 800-88 Rev. 2 (sanitização) — NIST — https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf — registro: REF-015. Descarte de volumes e mídia de armazenamentos.
 - MITRE ATT&CK v20 — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnicas de acesso e exfiltração (Valid Accounts, Exploit Public-Facing Application).
 - MITRE CWE — MITRE — https://cwe.mitre.org/ — registro: REF-051. CWE-250, CWE-306, CWE-732, CWE-1392 citados.
-- Documentação oficial de Firebase Security Rules, Supabase RLS, PostgreSQL RLS, Redis Security/ACL, Apache Kafka Security, RabbitMQ e de bloqueio de acesso público/URLs pré-assinadas dos provedores — fornecedores — URLs raiz oficiais de cada fornecedor — registro: ausente (não verificado nesta construção). Detalhes de configuração por tecnologia.
+- Documentação oficial de Firebase Security Rules, Supabase RLS, PostgreSQL RLS, Redis Security/ACL, Apache Kafka Security, RabbitMQ e de bloqueio de acesso público/URLs pré-assinadas dos provedores — fornecedores — URLs raiz oficiais de cada fornecedor — registro: REF-111. Detalhes de configuração por tecnologia.
 
 ## 15. Relações com outros módulos
 

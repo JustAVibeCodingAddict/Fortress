@@ -513,8 +513,8 @@ IDs REF-NNN do registro central ([REFERENCIAS.md](../references/REFERENCIAS.md))
 - NIS2, Diretiva (UE) 2022/2555 — União Europeia — https://eur-lex.europa.eu/eli/dir/2022/2555/oj — registro: REF-079. Governança e gestão de risco de entidades essenciais e importantes (GOV-009).
 - DORA, Regulamento (UE) 2022/2554 — União Europeia — https://eur-lex.europa.eu/eli/reg/2022/2554/oj — registro: REF-080. Resiliência operacional no setor financeiro da UE (GOV-009).
 - EU AI Act, Regulamento (UE) 2024/1689 — União Europeia — https://eur-lex.europa.eu/eli/reg/2024/1689/oj — registro: REF-081. Obrigações de IA, tratadas em M18 (GOV-009).
-- ISO/IEC 29147, Vulnerability disclosure — ISO/IEC — https://www.iso.org/ — registro: ausente (não verificado nesta construção). Prática de recebimento e divulgação de vulnerabilidades (GOV-014, GOV-C06); verificar edição.
-- NIST SP 800-55 (medição de segurança) e ISO/IEC 27005 (gestão de riscos) — NIST/ISO — https://csrc.nist.gov/ ; https://www.iso.org/ — registro: ausente (não verificado nesta construção). Apoio a indicadores e riscos (GOV-011, GOV-C01); verificar edições.
+- ISO/IEC 29147, Vulnerability disclosure — ISO/IEC — https://www.iso.org/ — registro: REF-086. Prática de recebimento e divulgação de vulnerabilidades (GOV-014, GOV-C06); verificar edição.
+- NIST SP 800-55 (medição de segurança) e ISO/IEC 27005 (gestão de riscos) — NIST/ISO — https://csrc.nist.gov/ ; https://www.iso.org/ — registro: REF-087. Apoio a indicadores e riscos (GOV-011, GOV-C01); verificar edições.
 - PCI DSS v4.0.1 — PCI Security Standards Council — https://www.pcisecuritystandards.org/ — registro: REF-084. Obrigação contratual em pagamentos com cartão (GOV-009).
 
 ## 15. Relações com outros módulos

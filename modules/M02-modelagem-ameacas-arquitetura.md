@@ -549,7 +549,7 @@ Contexto: pedido de revisão de um SaaS existente (`AH`), perfil assumido `P2`, 
 
 ## 14. Referências oficiais
 
-O registro central `references/REFERENCIAS.md` ainda não existia na construção deste módulo; as linhas usam as versões e URLs do catálogo do contrato. Estado de verificação mora apenas no registro central.
+Cada linha termina com o ID do registro central [references/REFERENCIAS.md](../references/REFERENCIAS.md), onde ficam versão, URL e estado de verificação.
 
 - NIST SP 800-207, Zero Trust Architecture — NIST — https://csrc.nist.gov/pubs/sp/800/207/final — registro: REF-008. Base de TMA-006 e TMA-C06 (ponto de decisão e de aplicação, confiança não baseada em rede).
 - CISA Zero Trust Maturity Model 2.0 — CISA — https://www.cisa.gov/zero-trust-maturity-model — registro: REF-066. Pilares e estágios usados em TMA-006 e TMA-C06.
@@ -572,11 +572,11 @@ O registro central `references/REFERENCIAS.md` ainda não existia na construçã
 - CIS Critical Security Controls v8.1 — CIS — https://www.cisecurity.org/controls — registro: REF-046. Inventário, configuração segura e proteção de dados.
 - CSA Cloud Controls Matrix v4 — CSA — https://cloudsecurityalliance.org/research/cloud-controls-matrix — registro: REF-056. Isolamento multi-tenant e controles cloud (TMA-013).
 - LGPD, Lei 13.709/2018 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Dados pessoais no DFD (TMA-C04).
-- Threat Modeling Manifesto — comunidade — https://www.threatmodelingmanifesto.org/ — registro: ausente (não verificado nesta construção). Valores e princípios de modelagem como atividade contínua.
-- CISA Secure by Design — CISA — https://www.cisa.gov/ — registro: ausente (não verificado nesta construção). URL raiz; princípios *secure by default* (TMA-009).
-- AWS SaaS Lens (AWS Well-Architected) e orientações de multi-tenancy de Azure e Google Cloud — provedores — https://docs.aws.amazon.com/ — registro: ausente (não verificado nesta construção). URL raiz; modelos *silo*/*pool*/*bridge* (TMA-013, TMA-C01).
-- RFC 8693, OAuth 2.0 Token Exchange — IETF — https://www.rfc-editor.org/ — registro: ausente (não verificado nesta construção). URL raiz; padrão de troca de *token* (TMA-C02).
-- LINDDUN, OWASP pytm, Threagile, OWASP Threat Dragon — projetos — https://linddun.org/ — registro: ausente (não verificado nesta construção). URL raiz; ferramentas e método de privacidade (TMA-C04, TMA-C05).
+- Threat Modeling Manifesto — comunidade — https://www.threatmodelingmanifesto.org/ — registro: REF-088. Valores e princípios de modelagem como atividade contínua.
+- CISA Secure by Design — CISA — https://www.cisa.gov/ — registro: REF-089. URL raiz; princípios *secure by default* (TMA-009).
+- AWS SaaS Lens (AWS Well-Architected) e orientações de multi-tenancy de Azure e Google Cloud — provedores — https://docs.aws.amazon.com/ — registro: REF-090. URL raiz; modelos *silo*/*pool*/*bridge* (TMA-013, TMA-C01).
+- RFC 8693, OAuth 2.0 Token Exchange — IETF — https://www.rfc-editor.org/ — registro: REF-091. URL raiz; padrão de troca de *token* (TMA-C02).
+- LINDDUN, OWASP pytm, Threagile, OWASP Threat Dragon — projetos — https://linddun.org/ — registro: REF-092. URL raiz; ferramentas e método de privacidade (TMA-C04, TMA-C05).
 
 Nenhum mapeamento deste módulo implica conformidade ou certificação.
 

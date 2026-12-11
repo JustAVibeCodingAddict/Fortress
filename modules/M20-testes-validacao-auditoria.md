@@ -620,7 +620,7 @@ Exemplo de linha de matriz de autorização (fictício):
 - OWASP Top 10 for LLM Applications 2026 — OWASP GenAI — https://genai.owasp.org/ — registro: REF-039. Casos de IA a coordenar com M18 (TST-C08).
 - NIST AI 600-1 — Generative AI Profile — NIST — https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence — registro: REF-024. Teste de sistemas generativos (TST-C08).
 - PCI DSS v4.0.1 — PCI SSC — https://www.pcisecuritystandards.org/ — registro: REF-084. Requisito 11.4 de pentest, quando aplicável (TST-014).
-- ISO/IEC 29147 e ISO/IEC 30111 — ISO/IEC — https://www.iso.org/ — registro: ausente (não verificado nesta construção). Divulgação e tratamento de vulnerabilidades (TST-020).
+- ISO/IEC 29147 e ISO/IEC 30111 — ISO/IEC — https://www.iso.org/ — registro: REF-086. Divulgação e tratamento de vulnerabilidades (TST-020).
 
 ## 15. Relações com outros módulos
 

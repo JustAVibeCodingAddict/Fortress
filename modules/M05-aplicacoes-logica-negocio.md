@@ -645,10 +645,10 @@ new BrowserWindow({ webPreferences: { contextIsolation: true, nodeIntegration: f
 - MITRE CWE — MITRE — https://cwe.mitre.org/ — registro: REF-051. Classificação de fraquezas citadas.
 - NIST SSDF SP 800-218 v1.1 — NIST — https://csrc.nist.gov/pubs/sp/800/218/final — registro: REF-002. Práticas PW.7/PW.8 de revisão e testes de código (APP-023).
 - NIST SP 800-115 (Technical Guide to Information Security Testing and Assessment) — NIST — https://csrc.nist.gov/pubs/sp/800/115/final — registro: REF-017. Planejamento de testes ativos em ACT-3.
-- OWASP Secure Headers Project (fora do catálogo do contrato) — OWASP — https://owasp.org/www-project-secure-headers/ — registro: ausente (não verificado nesta construção). Valores de cabeçalhos de APP-006 e APP-C02.
-- OWASP Automated Threats to Web Applications (fora do catálogo do contrato) — OWASP — https://owasp.org/www-project-automated-threats-to-web-applications/ — registro: ausente (não verificado nesta construção). Abuso de funcionalidades (APP-017, APP-C07).
-- W3C Content Security Policy Level 3 e Trusted Types (fora do catálogo do contrato) — W3C — https://www.w3.org/TR/CSP3/ — registro: ausente (não verificado nesta construção). Diretivas de APP-005 e APP-C01.
-- Electron Security (fora do catálogo do contrato) — OpenJS Foundation/Electron — https://www.electronjs.org/docs/latest/tutorial/security — registro: ausente (não verificado nesta construção). Lista de verificação de APP-021.
+- OWASP Secure Headers Project — OWASP — https://owasp.org/www-project-secure-headers/ — registro: REF-098. Valores de cabeçalhos de APP-006 e APP-C02.
+- OWASP Automated Threats to Web Applications — OWASP — https://owasp.org/www-project-automated-threats-to-web-applications/ — registro: REF-099. Abuso de funcionalidades (APP-017, APP-C07).
+- W3C Content Security Policy Level 3 e Trusted Types — W3C — https://www.w3.org/TR/CSP3/ — registro: REF-100. Diretivas de APP-005 e APP-C01.
+- Electron Security — OpenJS Foundation/Electron — https://www.electronjs.org/docs/latest/tutorial/security — registro: REF-101. Lista de verificação de APP-021.
 
 ## 15. Relações com outros módulos
 

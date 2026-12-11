@@ -597,8 +597,8 @@ Contexto fictício: empresa SaaS B2B (`P2` por dados de clientes), AD híbrido, 
 - CISA Zero Trust Maturity Model 2.0 — CISA — https://www.cisa.gov/zero-trust-maturity-model — registro: REF-066. Pilar Identity (PAM-005, PAM-C04).
 - LGPD (Lei 13.709/2018) — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Finalidade, necessidade e transparência no monitoramento e na triagem (PAM-018, PAM-019); exige validação jurídica.
 - GDPR (Regulamento (UE) 2016/679) — União Europeia — https://eur-lex.europa.eu/eli/reg/2016/679/oj — registro: REF-078. Referência comparativa para monitoramento de empregados na UE.
-- Microsoft Enterprise Access Model e Privileged Access Strategy (PAW, tiering) — Microsoft — https://learn.microsoft.com/security/privileged-access-workstations/ — registro: ausente (não verificado nesta construção). URL raiz; sustenta PAM-002, PAM-007 a PAM-009.
-- Microsoft Entra — contas de acesso de emergência — Microsoft — https://learn.microsoft.com/entra/ — registro: ausente (não verificado nesta construção). URL raiz; sustenta PAM-006.
+- Microsoft Enterprise Access Model e Privileged Access Strategy (PAW, tiering) — Microsoft — https://learn.microsoft.com/security/privileged-access-workstations/ — registro: REF-097. URL raiz; sustenta PAM-002, PAM-007 a PAM-009.
+- Microsoft Entra — contas de acesso de emergência — Microsoft — https://learn.microsoft.com/entra/ — registro: REF-097. URL raiz; sustenta PAM-006.
 
 ## 15. Relações com outros módulos
 

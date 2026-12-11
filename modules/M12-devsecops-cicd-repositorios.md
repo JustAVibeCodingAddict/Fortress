@@ -570,7 +570,7 @@ jobs:
 - NIST SP 800-61 Rev. 3 — Incident Response — NIST — https://csrc.nist.gov/pubs/sp/800/61/r3/final — registro: REF-010. Resposta a vazamento (DSO-020).
 - OWASP Top 10 for LLM Applications 2026 — OWASP GenAI Security Project — https://genai.owasp.org/top-10-for-llm-applications-2026/ — registro: REF-039. Excesso de agência em assistentes de CI (DSO-C02).
 - MITRE ATT&CK v20 — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnicas citadas na seção 2.
-- Documentação de endurecimento de GitHub Actions e de CI do GitLab — GitHub/GitLab — https://docs.github.com/actions/security-guides ; https://docs.gitlab.com/ee/ci/ — registro: ausente (não verificado nesta construção). Orientação de fornecedor para DSO-008 e DSO-009.
+- Documentação de endurecimento de GitHub Actions e de CI do GitLab — GitHub/GitLab — https://docs.github.com/actions/security-guides ; https://docs.gitlab.com/ee/ci/ — registro: REF-124. Orientação de fornecedor para DSO-008 e DSO-009.
 
 ## 15. Relações com outros módulos
 

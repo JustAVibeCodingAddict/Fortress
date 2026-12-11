@@ -512,8 +512,8 @@ Artefatos: T02 atualizado, T04 com os riscos, solicitação de CAIQ e SOC 2, lis
 - DORA, Reg. (UE) 2022/2554 — União Europeia — https://eur-lex.europa.eu/eli/reg/2022/2554/oj — registro: REF-080. Terceiros ICT, registro e estratégia de saída.
 - EU Cyber Resilience Act, Reg. (UE) 2024/2847 (obrigações principais a partir de 2027-12-11) — União Europeia — https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act — registro: REF-083. Obrigações de fabricantes de produtos digitais fornecidos.
 - MITRE ATT&CK v20 (Trusted Relationship, Supply Chain Compromise) — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnicas de ameaça da seção 2.
-- AICPA SOC 2 (critérios de serviço confiáveis) — AICPA — https://www.aicpa-cima.com/ — registro: ausente (não verificado nesta construção)
-- ISO/IEC 27017 (controles de nuvem) — ISO/IEC — https://www.iso.org/standard/43757.html — registro: ausente (não verificado nesta construção)
+- AICPA SOC 2 (critérios de serviço confiáveis) — AICPA — https://www.aicpa-cima.com/ — registro: REF-131
+- ISO/IEC 27017 (controles de nuvem) — ISO/IEC — https://www.iso.org/standard/43757.html — registro: REF-132
 
 ## 15. Relações com outros módulos
 

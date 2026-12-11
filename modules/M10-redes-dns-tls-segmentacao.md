@@ -332,3 +332,255 @@ Este módulo define como segmentar redes, controlar tráfego de entrada e saída
 - **Gates:** G5, G6, G7
 - **Referências:** NIST SP 800-92; NIST SP 800-53 Rev. 5 (AU-2, SI-4); CIS Controls v8.1 (8, 13)
 
+## 5. Recomendações condicionais
+
+#### NET-C01 — HSTS e *preload* de HSTS
+- **Nível:** CONDICIONAL
+- **Perfis:** P1, P2, P3
+- **Aplicabilidade:** Sites web servidos por HTTPS; o *preload* só se aplica quando todos os subdomínios atuais e futuros servem HTTPS de forma permanente.
+- **Requisito:** Enviar `Strict-Transport-Security` em todas as respostas HTTPS, começando com `max-age` curto (ex.: 300 s), elevando em etapas até ≥ 31536000 após validação, e só adicionar `includeSubDomains` e `preload` e submeter à lista de *preload* depois de inventariar todos os subdomínios e obter aprovação humana, pois a remoção da lista é lenta e difícil de reverter.
+- **Verificação:** ACT-2 (com autorização, endpoints próprios): consultar o cabeçalho com `curl -sI`; ACT-1: inspecionar o inventário de subdomínios e a aprovação do *preload*.
+- **Evidência:** Resposta de cabeçalho redigida (E2); decisão registrada de *preload* (E1).
+- **PASS:** HSTS ativo com `max-age` adequado e *preload* somente com inventário e aprovação.
+- **FAIL:** *Preload* submetido sem inventário de subdomínios, ou HSTS ausente em site HTTPS. PARTIAL quando `max-age` é inferior a 6 meses sem plano.
+- **Gates:** G5, G6
+- **Referências:** RFC 6797 (HSTS); OWASP Cheat Sheet Series (HTTP Strict Transport Security); NIST SP 800-52 Rev. 2
+
+#### NET-C02 — DNSSEC
+- **Nível:** CONDICIONAL
+- **Perfis:** P2, P3
+- **Aplicabilidade:** Zonas de domínios críticos cujo registrador/TLD e provedor de DNS suportem DNSSEC e que a equipe consiga operar a rotação de chaves; obrigatório se contrato ou regulação exigir.
+- **Requisito:** Assinar a zona com DNSSEC gerenciado pelo provedor de DNS, publicar o registro DS no registrador, monitorar a validade das assinaturas e rotacionar chaves por procedimento documentado; antes de ativar, ⛔ obter aprovação (erro de DS derruba a resolução do domínio) e ter plano para remover o DS.
+- **Verificação:** ACT-1: inspecionar o procedimento e o alerta de expiração de assinatura; ACT-2: `delv` ou `dig +dnssec` contra o domínio próprio, confirmando validação.
+- **Evidência:** Saída de `delv` com data (E2); procedimento de rotação (E1).
+- **PASS:** Cadeia validada e monitoramento ativo.
+- **FAIL:** DNSSEC ativado com cadeia quebrada (Alto, indisponibilidade). PARTIAL quando assinado sem monitoramento.
+- **Gates:** G6, G7
+- **Referências:** RFC 4033 a 4035 (DNSSEC); NIST SP 800-81 Rev. 3; NIST SP 800-53 Rev. 5 (SC-20)
+
+#### NET-C03 — MTA-STS e TLS-RPT
+- **Nível:** CONDICIONAL
+- **Perfis:** P2, P3
+- **Aplicabilidade:** Domínios que recebem e-mail em servidores próprios ou de provedor que suporte TLS e certificado válido.
+- **Requisito:** Publicar MTA-STS em modo `testing`, analisar relatórios de TLS-RPT por ≥ 30 dias e só então passar a `enforce`, mantendo certificado válido nos MX; em domínios que não recebem e-mail, declarar MX nulo.
+- **Verificação:** ACT-2: consultar `_mta-sts` e `_smtp._tls` e a política HTTPS; ACT-1: inspecionar relatórios.
+- **Evidência:** Registros e política (E2); relatórios TLS-RPT (E2).
+- **PASS:** Política em `enforce` com relatórios analisados.
+- **FAIL:** `enforce` com MX sem certificado válido (perda de e-mail). PARTIAL quando permanece em `testing` além de 90 dias sem decisão.
+- **Gates:** G6, G7
+- **Referências:** RFC 8461 (MTA-STS); RFC 8460 (TLS-RPT); NIST SP 800-177 Rev. 1
+
+#### NET-C04 — PKI privada para mTLS interno
+- **Nível:** CONDICIONAL
+- **Perfis:** P2, P3
+- **Aplicabilidade:** Serviços internos com mTLS, malha de serviços ou autenticação de dispositivos por certificado.
+- **Requisito:** Operar CA raiz offline e CA emissora online com chaves em HSM/KMS (M07), certificados de curta duração (≤ 90 dias, ≤ 24 h em malha) com renovação automática, política de revogação ou expiração curta, inventário e monitoramento de expiração e restrição de nomes da CA emissora.
+- **Verificação:** ACT-1: inspecionar a hierarquia, as políticas e o inventário; ACT-3 (com T12, em homologação): apresentar certificado revogado ou expirado e confirmar a recusa.
+- **Evidência:** Documento da PKI e inventário (E1/E2); registro do teste negativo (E3).
+- **PASS:** Hierarquia protegida, certificados curtos e certificado inválido recusado.
+- **FAIL:** Chave da CA emissora fora de HSM/KMS ou sem controle de acesso. PARTIAL quando a renovação é manual.
+- **Gates:** G1, G4, G6, G7
+- **Referências:** NIST SP 800-57 Part 1 Rev. 5; NIST SP 800-207; RFC 5280
+
+#### NET-C05 — NAC e autenticação de dispositivos na rede
+- **Nível:** CONDICIONAL
+- **Perfis:** P3
+- **Aplicabilidade:** Redes com portas físicas acessíveis, grande parque de dispositivos ou exigência regulatória; recomendado em `P2` com informação de alto valor.
+- **Requisito:** Aplicar 802.1X ou NAC para admitir apenas dispositivos autenticados e conformes, com VLAN dinâmica por perfil (corporativo, convidado, quarentena, IoT), tratar exceções por MAC como EXC e iniciar em modo de monitoramento antes do bloqueio.
+- **Verificação:** ACT-1: inspecionar políticas e exceções; ACT-3 (com T12, em ambiente próprio): conectar dispositivo não autorizado e confirmar quarentena.
+- **Evidência:** Política NAC (E2); registro do teste (E3).
+- **PASS:** Dispositivo não autorizado isolado e exceções registradas.
+- **FAIL:** Porta ou SSID aceita qualquer dispositivo na rede corporativa. PARTIAL quando em monitoramento além do cronograma.
+- **Gates:** G4, G6, G7
+- **Referências:** CIS Controls v8.1 (1, 12); NIST SP 800-53 Rev. 5 (AC-18, IA-3); IEEE 802.1X
+
+#### NET-C06 — IDS/IPS em pontos de passagem
+- **Nível:** CONDICIONAL
+- **Perfis:** P3
+- **Aplicabilidade:** Ambientes `P3` ou com requisito regulatório de inspeção; em `P2` quando houver equipe para tratar alertas.
+- **Requisito:** Instalar IDS/IPS ou inspeção equivalente nos pontos de passagem entre internet, DMZ e zonas internas, iniciar em modo de detecção, ajustar assinaturas por 30 dias e só então habilitar bloqueio nas assinaturas de alta confiança, enviando alertas a M14.
+- **Verificação:** ACT-1: inspecionar modo, versão de assinaturas e envio de alertas; ACT-3 (com T12, em homologação): gerar tráfego de teste inofensivo que acione uma assinatura e confirmar o alerta.
+- **Evidência:** Configuração (E2); registro do teste (E3).
+- **PASS:** Assinaturas atualizadas e alerta de teste recebido.
+- **FAIL:** Modo de bloqueio ativado sem ajuste que causa indisponibilidade, ou assinaturas desatualizadas há mais de 30 dias. PARTIAL quando só detecta, sem destino de alertas.
+- **Gates:** G5, G6, G7
+- **Referências:** NIST SP 800-94; NIST SP 800-53 Rev. 5 (SI-4); CIS Controls v8.1 (13)
+
+## 6. Procedimentos passo a passo
+
+### 6.1 Secure Build
+
+1. **Levantar fluxos e dados** do sistema (DFD de M02) e propor zonas e matriz de fluxos (NET-001). `ACT-0`; artefato: diagrama e matriz.
+2. **Definir regras como código** (IaC, M11): *default deny*, regras com dono e expiração, paridade IPv6 e *egress* allowlist (NET-002 a NET-006). `ACT-4`; revisão em G4.
+3. **Definir domínio e DNS:** registrador com MFA e bloqueio, CAA, zonas em IaC (NET-011, NET-012). `ACT-4`.
+4. **Definir e-mail:** SPF, DKIM e DMARC iniciando em `p=none` com relatórios e cronograma até `p=reject` (NET-014, NET-015). `ACT-4`. ⛔ PARE: elevação de DMARC para `quarantine`/`reject` exige análise dos relatórios e aprovação do dono do domínio.
+5. **Definir TLS e certificados:** perfil TLS 1.2+/1.3, ACME e alertas, CT (NET-016, NET-017). `ACT-4`.
+6. **Acesso remoto e gestão:** VPN/ZTNA com MFA, plano de gestão isolado, interfaces administrativas privadas (NET-007, NET-008, NET-018). `ACT-4`.
+7. **Proteção de borda:** WAF em modo de observação e depois bloqueio, DDoS, origem restrita (NET-009, NET-010). `ACT-5`.
+8. **Validar em homologação:** testes positivos e negativos de bloqueio leste-oeste, saída, WAF, DNS e TLS (NET-004, NET-006, NET-009, NET-016). `ACT-3` com T12; artefato: T09/T11.
+9. **Implantar (G6):** T07 e T08 (rollback de regras e de DNS). ⛔ PARE: qualquer alteração de regras de *firewall*, DNS ou certificado em produção (`ACT-6`) exige T07 aprovado por pessoa autorizada, janela e plano de reversão; HSTS *preload* e DNSSEC exigem aprovação específica.
+10. **Operar (G7):** revisão de regras, expirações, CT, *dangling* DNS, EASM e relatórios DMARC com periodicidade definida.
+
+### 6.2 Assess & Harden
+
+1. **Escopo e autorização (G0):** listar domínios, intervalos IP, redes e provedores; registrar autorização do proprietário e T12 para qualquer `ACT-3`. Nunca incluir ativos de terceiros. `ACT-1`.
+2. **Descobrir passivamente:** exports de regras, zonas DNS, inventário de certificados, CT, registros WHOIS/RDAP e relatórios de nuvem. `ACT-1`.
+3. **Verificar configuração externa de forma leve:** TLS (`testssl.sh`/`sslyze`), cabeçalhos, SPF/DKIM/DMARC, CAA e *dangling* DNS nos ativos próprios. `ACT-2`.
+4. **Avaliar regras:** buscar `any/any`, portas administrativas abertas, regras sem dono, IPv6 sem paridade, falta de *egress*. `ACT-1`; artefato: T05 com `F-NNN`.
+5. **Testes de comportamento autorizados:** bloqueio leste-oeste, saída, WAF, DNS e MFA da VPN, em homologação e com T12; varredura ativa de portas só em intervalos próprios, janela e taxa limitada. `ACT-3`. ⛔ PARE: sem T12 aprovado, estes testes ficam `NOT_TESTED`/`BLOCKED`.
+6. **Priorizar** pelo risco (exposição à internet, administrativo, dados) e pelos prazos de `core/risco-excecoes.md`; contenção imediata de exposição crítica. Artefato: T06.
+7. **Corrigir em ondas:** primeiro itens reversíveis e sem impacto (CAA, relatórios DMARC, alertas), depois regras de *firewall*, TLS e DMARC. ⛔ PARE: mudança de regras de *firewall*, desativação de protocolos TLS, política DMARC mais rígida e remoção de registros DNS em produção exigem T07/T08.
+8. **Revalidar** com as mesmas ferramentas e registrar estados honestos; artefato: T11.
+9. **Sustentar (G7).**
+
+## 7. Ferramentas de verificação possíveis
+
+| Categoria | Exemplos (sem endosso) | Classe de ação | Observações e limites |
+|---|---|---|---|
+| Configuração TLS | testssl.sh, sslyze, SSL Labs (somente alvos próprios) | `ACT-2` | Poucas requisições; resultados dependem de SNI e de balanceador. |
+| DNS | `dig`, `delv`, `dnsx` em zonas próprias, listagem de zona do provedor | `ACT-1`/`ACT-2` | Transferência de zona (AXFR) só com autorização no próprio servidor. |
+| E-mail | checkdmarc, `dig` TXT, ferramentas de relatório DMARC | `ACT-1`/`ACT-2` | Relatórios agregados contêm IPs; redigir. |
+| Certificados e CT | Monitor de CT (crt.sh e similares), alertas do provedor, inventário de ACME | `ACT-1`/`ACT-2` | Consulta pública; verificar apenas domínios próprios. |
+| Regras e topologia | Export de firewall/NSG/SG, analisadores de regras, IaC scanners (M11) | `ACT-1` | Alguns analisadores exigem acesso privilegiado de leitura. |
+| Superfície externa | EASM comercial, `nmap` (ativos próprios autorizados) | `ACT-2`/`ACT-3` | Varredura ativa exige T12, janela e taxa limitada; nunca de terceiros. |
+| Dangling DNS | Scripts de resolução de CNAME, ferramentas de detecção de *takeover* | `ACT-2` | Verificar propriedade do alvo antes de agir. |
+| Telemetria | *Flow logs*, logs de WAF/DNS/VPN no SIEM (M14) | `ACT-1` | Depende de habilitação prévia. |
+| Wi-Fi | Controlador sem fio, inspeção de SSIDs | `ACT-1`/`ACT-3` | Teste de isolamento só em rede própria e com T12. |
+
+## 8. Evidências esperadas
+
+| Evidência | Força mínima (E1–E3) | Como coletar | Cuidados de redação |
+|---|---|---|---|
+| Diagrama de zonas e matriz de fluxos | E1 | Documento versionado | Sem IPs internos em canais externos |
+| Export de regras de *firewall* e SG | E2 | Console/API de leitura | Redigir IPs, nomes e *tags* internos |
+| Relatório de regras temporárias | E2 | Filtro por TTL/tag | Sem dados de pessoas |
+| Teste de bloqueio leste-oeste, saída, WAF, DNS, VPN | E3 | Registro com origem, destino, resultado positivo e negativo | Sem *payload* armado |
+| Configuração do registrador e do DNS | E2 | Captura redigida | Sem códigos de autorização de transferência |
+| Registros SPF/DKIM/DMARC e relatórios | E2 | `dig`, relatórios agregados | Redigir IPs de remetentes se compartilhado |
+| Varredura TLS | E2 | Saída de `testssl.sh`/`sslyze` com data | Alvos próprios apenas |
+| Inventário de certificados e relatório de CT | E2 | Inventário e consulta pública | Nunca chaves privadas |
+| Relatório de superfície externa e T12 | E2/E1 | EASM e autorização | Escopo e janela explícitos |
+
+## 9. Critérios PASS/FAIL
+
+**Agregação:** o domínio NET é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` ou `NOT_APPLICABLE` justificado; `FAIL` gera `F-NNN`; `PARTIAL` e `NOT_TESTED` contam como falha para o gate. Controles de comportamento em `P2`/`P3` exigem E3.
+
+**Falhas tipicamente Crítico/Alto (orientação):**
+- Porta de gestão, banco ou *cache* aberta à internet (Crítico) — NET-002, NET-007.
+- Conta do registrador sem MFA ou domínio sem bloqueio de transferência (Alto/Crítico) — NET-011.
+- *Subdomain takeover* possível (Alto; Crítico se no domínio principal) — NET-012.
+- Servidor de produção com saída irrestrita (Alto) — NET-006.
+- Certificado expirado em produção (Alto) ou TLS 1.0/1.1 em endpoint público (Alto) — NET-016, NET-017.
+- Domínio sem DMARC e sujeito a *spoofing* (Médio/Alto conforme uso de e-mail) — NET-014.
+- VPN/ZTNA sem MFA (Alto/Crítico) — NET-008.
+- Dispositivo de rede exposto com credencial padrão (Crítico) — NET-018.
+
+## 10. Exceções e escalonamento
+
+- **Pode ser excepcionado (EXC com compensação):** regra ampla temporária em migração, TLS 1.2 com suíte CBC para cliente legado em segmento isolado, DMARC em `quarantine` por parceiro que não alinha, equipamento de rede em fim de vida isolado (com M09). Duração máxima conforme `core/risco-excecoes.md` (Crítico 30 dias; Alto 90; Médio 180; Baixo 365).
+- **Não pode ser excepcionado:** administração exposta à internet sem MFA e sem restrição, conta de registrador sem MFA, bloqueio de testes ou varreduras fora do escopo autorizado, execução de teste de estresse/DDoS em produção, desativar validação de certificado em cliente de produção.
+- **Quem aprova:** dono do sistema com liderança de segurança em Alto/Crítico; responsável de rede/DNS para mudanças.
+- **Escalar:** ao executivo responsável quando houver exposição Crítica aberta, comprometimento suspeito do domínio ou da conta do registrador (acionar M14 e o registrador imediatamente), ou certificado emitido indevidamente confirmado (revogar e acionar a CA).
+
+## 11. Riscos de implementação e rollback
+
+| Mudança | Risco operacional | Mitigação | Estratégia de rollback |
+|---|---|---|---|
+| Ativar *default deny* leste-oeste | Quebra de fluxos legítimos não mapeados | Modo de registro (*log-only*) primeiro, matriz validada, por camada | Reverter regra via IaC (RB) ou voltar ao modo *log-only* |
+| Restringir *egress* | Falha de atualização ou integração com terceiro | Observar destinos 14 dias, *allowlist* gradual | Reabrir destino específico com regra temporária expirável |
+| WAF em bloqueio | Falsos positivos que bloqueiam clientes | Observação, exclusões por regra, canal de reporte | Voltar à regra em modo de detecção |
+| DMARC `quarantine`/`reject` | Perda de e-mail legítimo de fontes não mapeadas | Relatórios por ≥ 30 dias, `pct` gradual | Reduzir `p` e `pct`; TTL baixo antes da mudança |
+| Desabilitar TLS antigo | Cliente legado deixa de conectar | Medir uso por *logs*, comunicar | Reativar perfil anterior por EXC e segmento isolado |
+| HSTS *preload* | Subdomínio sem HTTPS fica inacessível; remoção lenta | Inventário, `max-age` gradual, aprovação | Remoção da lista é lenta; por isso só com decisão humana |
+| Ativar DNSSEC | Erro de DS derruba resolução | Teste em zona de baixo risco, TTL baixo | Remover DS no registrador e aguardar TTL |
+| Renovação ACME/trocar CA | Falha de renovação gera expiração | Alertas, renovação antecipada, testes em homologação | Emitir certificado manual de contingência |
+| Remover registro DNS | Quebra de serviço dependente | Verificar consultas por *log* | Restaurar o registro do *backup* da zona |
+| Isolar gestão de rede | Perda de acesso aos equipamentos | Acesso de console fora de banda | Restaurar configuração anterior do *backup* |
+
+## 12. Exemplos seguros e anti-padrões
+
+| Faça | Não faça |
+|---|---|
+| Regras com dono, finalidade e expiração em IaC | Regras `any/any` "temporárias" sem data |
+| DMARC `p=none` com relatórios, depois `quarantine` e `reject` por critério | Publicar `p=reject` sem ter mapeado as fontes de e-mail |
+| Remover o CNAME antes de excluir o recurso de nuvem | Excluir o recurso e deixar o CNAME apontando para ele |
+| Painel administrativo atrás de ZTNA com MFA | Painel em IP público "protegido" por senha |
+| HSTS com `max-age` crescente e *preload* só com inventário e aprovação | Submeter ao *preload* com subdomínios sem HTTPS |
+| WAF como camada adicional e correção no prazo | Tratar o WAF como motivo para adiar a correção |
+
+Exemplos fictícios (domínios `example.com`, IPs de documentação):
+
+```
+; DNS (exemplo)
+example.com.        IN CAA   0 issue "letsencrypt.org"
+_dmarc.example.com. IN TXT   "v=DMARC1; p=none; rua=mailto:dmarc@example.com; adkim=s; aspf=s"
+example.com.        IN TXT   "v=spf1 ip4:192.0.2.0/24 include:_spf.mail.example -all"
+```
+
+```
+# Regra de firewall em pseudo-IaC (exemplo)
+allow  src=app-zone dst=db-zone proto=tcp port=5432 owner=equipe-dados expires=none review=2027-06-30
+deny   src=any      dst=db-zone proto=any            # default deny
+```
+
+Verificação de TLS (somente leitura, alvo próprio autorizado, `ACT-2`): `testssl.sh --quiet example.com:443`.
+
+## 13. Exemplo de atuação do agente
+
+**Usuário:** "Faça uma revisão de rede e DNS do domínio example.com e feche o que estiver aberto."
+
+**Agente (triagem):** Modo `AH`, perfil `P2` (premissa registrada). Em `ACT-1` já posso revisar exports de regras e a zona. Para qualquer verificação em endpoints em execução preciso da autorização do proprietário (`ACT-2`) e, para varredura de portas ou teste de bloqueio, de T12 (`ACT-3`).
+
+**Estado inicial (honesto):**
+- NET-014 SPF/DKIM/DMARC: `PARTIAL` — SPF e DKIM presentes; DMARC em `p=none` há 14 meses sem plano (NET-015 `FAIL`, `F-001`, Médio).
+- NET-012 CAA e *dangling* DNS: `FAIL` — CNAME `old.example.com` aponta para recurso inexistente (`F-002`, Alto, indício de *takeover*; confiança Média: não confirmada por consulta ao provedor).
+- NET-016 TLS: `NOT_TESTED` — falta autorização `ACT-2` para a varredura.
+- NET-002 *default deny*: `PASS` com E2 (export de regras), exceto uma regra `0.0.0.0/0` na porta 22 (`F-003`, Crítico se confirmada alcançável; **contenção recomendada em ≤ 24 h**).
+- NET-011: `BLOCKED` — sem acesso de leitura ao registrador.
+- NET-019 Wi-Fi: `NOT_APPLICABLE` — operação 100% remota (inventário de ativos confirma).
+
+**Artefatos produzidos:** T05 com `F-001` a `F-003`, T06 com ondas (itens reversíveis primeiro), rascunho de T07/T08 para remover o CNAME e restringir a regra da porta 22.
+
+**⛔ PARE:** "Para remover o CNAME e restringir a regra da porta 22 em produção (`ACT-6`), preciso do T07 aprovado por pessoa autorizada, da janela e do plano de reversão (cópia da zona e da regra). Não elevarei o DMARC a `reject` sem os relatórios agregados dos últimos 30 dias. A varredura TLS e de portas aguarda a sua autorização (`ACT-2`/`ACT-3` com T12)."
+
+## 14. Referências oficiais
+
+- NIST SP 800-52 Rev. 2 — Guidelines for TLS Implementations — NIST — https://csrc.nist.gov/pubs/sp/800/52/r2/final — registro: REF-013. Base de NET-016, NET-017 e NET-C01.
+- NIST SP 800-207 — Zero Trust Architecture — NIST — https://csrc.nist.gov/pubs/sp/800/207/final — registro: REF-008. Segmentação, ZTNA e microssegmentação (NET-001, NET-004, NET-008).
+- CISA Zero Trust Maturity Model — CISA — https://www.cisa.gov/zero-trust-maturity-model — registro: REF-066. Pilar de redes.
+- CIS Critical Security Controls v8.1 — CIS — https://www.cisecurity.org/controls/v8-1 — registro: REF-046. Controles 12 (infraestrutura de rede), 13, 9 e 4.
+- CIS Benchmarks (por tecnologia) — CIS — https://www.cisecurity.org/cis-benchmarks — registro: REF-047. *Hardening* de dispositivos de rede (NET-018).
+- NIST SP 800-53 Rev. 5 — Security and Privacy Controls — NIST — https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final — registro: REF-005. Famílias SC, AC, CM, SI, AU.
+- NIST Cybersecurity Framework 2.0 — NIST — https://www.nist.gov/cyberframework — registro: REF-001. Mapeamento indicativo (PR.IR).
+- NIST SP 800-92 — Guide to Computer Security Log Management — NIST — https://csrc.nist.gov/pubs/sp/800/92/r1/ipd — registro: REF-016. Telemetria de rede (NET-021).
+- NIST SP 800-40 Rev. 4 — Patch Management — NIST — https://csrc.nist.gov/pubs/sp/800/40/r4/final — registro: REF-012. Correção de *firmware* de dispositivos de rede (NET-018).
+- NIST SP 800-57 Part 1 Rev. 5 — Key Management — NIST — https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final — registro: REF-014. Chaves de CA e de certificados (NET-C04).
+- CISA Known Exploited Vulnerabilities (KEV) Catalog — CISA — https://www.cisa.gov/known-exploited-vulnerabilities — registro: REF-063. Priorização de *gateways* e dispositivos de borda vulneráveis.
+- OWASP Cheat Sheet Series — OWASP — https://cheatsheetseries.owasp.org/ — registro: REF-036. TLS, HSTS e proteção de transporte.
+- OWASP Top 10:2025 — OWASP — https://owasp.org/Top10/2025/ — registro: REF-037. *Security Misconfiguration* e contexto de WAF.
+- OWASP API Security Top 10 2023 — OWASP — https://owasp.org/API-Security/ — registro: REF-034. Contexto de WAF para APIs (NET-009).
+- NIST SP 800-115 — Technical Guide to Information Security Testing and Assessment — NIST — https://csrc.nist.gov/pubs/sp/800/115/final — registro: REF-017. Varredura autorizada de superfície externa (NET-020).
+- NIST SP 800-81 Rev. 3 (Secure DNS), SP 800-177 Rev. 1 (e-mail), SP 800-94 (IDS/IPS), SP 800-153 e SP 800-97 (redes sem fio) — NIST — https://csrc.nist.gov/publications/sp — registro: REF-117. Confirmar revisões vigentes antes de citar seção.
+- IETF RFCs: 7208 (SPF), 6376 (DKIM), 7489 (DMARC), 8461 (MTA-STS), 8460 (TLS-RPT), 8659 (CAA), 6797 (HSTS), 8555 (ACME), 8446 (TLS 1.3), 4033 a 4035 (DNSSEC), 5280 (X.509), 9162 (CT 2.0) — IETF — https://www.rfc-editor.org/ — registro: REF-118. Apenas a URL raiz; não há URLs profundas verificadas.
+- Mozilla Server Side TLS e CA/Browser Forum Baseline Requirements — Mozilla / CA/B Forum — https://wiki.mozilla.org/Security/Server_Side_TLS ; https://cabforum.org/ — registro: REF-119. Perfis de TLS e requisitos de emissão.
+- M3AAWG, Wi-Fi Alliance (WPA3) e IEEE 802.1X — M3AAWG / Wi-Fi Alliance / IEEE — https://www.m3aawg.org/ ; https://www.wi-fi.org/ ; https://www.ieee802.org/1/ — registro: REF-120. Práticas de e-mail, WPA3 e controle de acesso à rede.
+
+## 15. Relações com outros módulos
+
+| Módulo | Relação | Requisitos relacionados |
+|---|---|---|
+| M02 (Ameaças e arquitetura) | Zero Trust, fronteiras de confiança e DFD que originam as zonas | NET-001, NET-004 |
+| M03 (Identidade) | MFA da VPN/ZTNA e do registrador | NET-008, NET-011 |
+| M04 (PAM) | Bastion e PAW para o plano de gestão | NET-007, NET-018 |
+| M06 (APIs) | Gateways, CORS e limitação de taxa de aplicação; WAF para APIs | NET-009 |
+| M07 (Dados e criptografia) | Política de algoritmos, chaves de CA e certificados | NET-016, NET-017, NET-C04 |
+| M09 (Sistemas operacionais) | Firewall de host, SSH/RDP, isolamento de IoT e legado, tempo | NET-001, NET-006, NET-018, NET-019 |
+| M11 (Cloud/IaC) | Redes em nuvem, *security groups* e *network policies* como código | NET-002, NET-004, NET-005 |
+| M14 (Detecção) | Coleta, SIEM, detecção, retenção e resposta | NET-021, NET-C06 |
+| M20 (Testes) | Programa de varredura de vulnerabilidades e reteste | NET-016, NET-020 |
+
+## 16. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Cloud & Infrastructure Security — instância Plataforma e Rede | Versão inicial |

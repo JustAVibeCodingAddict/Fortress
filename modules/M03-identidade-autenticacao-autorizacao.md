@@ -551,7 +551,7 @@ Achados criados: `F-001` (MFA administrativa, Alto, confiança Alta), `F-002` (p
 
 ## 14. Referências oficiais
 
-O registro central [references/REFERENCIAS.md](../references/REFERENCIAS.md) ainda não existia nesta construção; cada linha termina com "registro: pendente". Versões e URLs seguem o catálogo do contrato. Itens fora do catálogo usam apenas a URL raiz do publicador e devem ser incluídos no registro pelo agente principal.
+Cada linha termina com o ID do registro central [references/REFERENCIAS.md](../references/REFERENCIAS.md), onde ficam versão, URL e estado de verificação.
 
 - NIST SP 800-63-4 Digital Identity Guidelines (63, 63A, 63B, 63C; IAL/AAL/FAL) — NIST — https://pages.nist.gov/800-63-4/ — registro: REF-007. Base de garantia, senhas, MFA, recuperação e federação (IAM-001 a IAM-010).
 - NIST SP 800-53 Rev. 5 (AC-2, AC-6, IA-5, AU-2) — NIST — https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final — registro: REF-005. Controles de gestão de contas, autenticadores e auditoria.
@@ -567,12 +567,12 @@ O registro central [references/REFERENCIAS.md](../references/REFERENCIAS.md) ain
 - MITRE ATT&CK (versão vigente a verificar) — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnicas de acesso a credenciais e contas válidas.
 - MITRE CWE — MITRE — https://cwe.mitre.org/ — registro: REF-051. Classificação de fraquezas (CWE-384, CWE-613, CWE-916, CWE-640, CWE-284, CWE-862).
 - ISO/IEC 27002:2022 — ISO — https://www.iso.org/standard/75652.html — registro: REF-053. Controles de identidade e direitos de acesso (parafraseado).
-- RFC 9700 OAuth 2.0 Security Best Current Practice; RFC 6749; RFC 7636 (PKCE); RFC 9449 (DPoP); RFC 8705 (mTLS); RFC 7519 e RFC 8725 (JWT); RFC 7644 (SCIM); RFC 6265bis (cookies) — IETF — https://www.rfc-editor.org/ — registro: ausente (não verificado nesta construção). Padrões de OAuth, *tokens*, SCIM e cookies.
-- OpenID Connect Core 1.0 — OpenID Foundation — https://openid.net/developers/specs/ — registro: ausente (não verificado nesta construção). Validação do ID token (IAM-008).
-- SAML 2.0 — OASIS — https://www.oasis-open.org/ — registro: ausente (não verificado nesta construção). Asserções e perfil Web SSO (IAM-009).
-- W3C Web Authentication (WebAuthn) e FIDO Alliance (passkeys) — W3C / FIDO Alliance — https://www.w3.org/TR/webauthn-3/ ; https://fidoalliance.org/ — registro: ausente (não verificado nesta construção). Autenticadores resistentes a *phishing*.
-- NIST SP 800-162 Guide to ABAC — NIST — https://csrc.nist.gov/ — registro: ausente (não verificado nesta construção). Modelo ABAC (IAM-013, IAM-C02).
-- Documentação oficial de OPA e Cedar — Open Policy Agent / AWS — https://www.openpolicyagent.org/ ; https://www.cedarpolicy.com/ — registro: ausente (não verificado nesta construção). Política como código (IAM-C02).
+- RFC 9700 OAuth 2.0 Security Best Current Practice; RFC 6749; RFC 7636 (PKCE); RFC 9449 (DPoP); RFC 8705 (mTLS); RFC 7519 e RFC 8725 (JWT); RFC 7644 (SCIM); RFC 6265bis (cookies) — IETF — https://www.rfc-editor.org/ — registro: REF-069. Padrões de OAuth, *tokens*, SCIM e cookies.
+- OpenID Connect Core 1.0 — OpenID Foundation — https://openid.net/developers/specs/ — registro: REF-093. Validação do ID token (IAM-008).
+- SAML 2.0 — OASIS — https://www.oasis-open.org/ — registro: REF-094. Asserções e perfil Web SSO (IAM-009).
+- W3C Web Authentication (WebAuthn) e FIDO Alliance (passkeys) — W3C / FIDO Alliance — https://www.w3.org/TR/webauthn-3/ ; https://fidoalliance.org/ — registro: REF-071. Autenticadores resistentes a *phishing*.
+- NIST SP 800-162 Guide to ABAC — NIST — https://csrc.nist.gov/ — registro: REF-095. Modelo ABAC (IAM-013, IAM-C02).
+- Documentação oficial de OPA e Cedar — Open Policy Agent / AWS — https://www.openpolicyagent.org/ ; https://www.cedarpolicy.com/ — registro: REF-096. Política como código (IAM-C02).
 
 ## 15. Relações com outros módulos
 

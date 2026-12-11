@@ -581,13 +581,13 @@ UsuarioAtualizar:
 - NIST SP 800-52 Rev. 2, TLS Guidelines — NIST — https://csrc.nist.gov/pubs/sp/800/52/r2/final — registro: REF-013. TLS em APIs e gRPC (API-C02).
 - MITRE CWE — versão vigente — MITRE — https://cwe.mitre.org/ — registro: REF-051. Classificação de BOLA, *mass assignment* e SSRF.
 - CIS Critical Security Controls v8.1 — CIS — https://www.cisecurity.org/controls — registro: REF-046. Mapeamento indicativo para segmentação e inventário.
-- OpenAPI Specification — OpenAPI Initiative — https://spec.openapis.org/ — registro: ausente (não verificado nesta construção). Fonte de verdade do contrato (API-001).
-- AsyncAPI Specification — AsyncAPI Initiative — https://www.asyncapi.com/ — registro: ausente (não verificado nesta construção). Contrato de canais (API-C06).
-- RFC 9457, Problem Details for HTTP APIs; RFC 6455, WebSocket Protocol; RFC 2104, HMAC — IETF — https://www.rfc-editor.org/ — registro: ausente (não verificado nesta construção). Erros padronizados, WebSockets e assinatura de *webhooks*.
-- SPIFFE — CNCF — https://spiffe.io/ — registro: ausente (não verificado nesta construção). Identidade de *workload* (API-017).
-- GraphQL Specification — GraphQL Foundation — https://graphql.org/ — registro: ausente (não verificado nesta construção). Introspecção e execução (API-C01).
-- gRPC Authentication Guide — gRPC Authors — https://grpc.io/ — registro: ausente (não verificado nesta construção). Autenticação e TLS (API-C02).
-- WHATWG Fetch Standard (protocolo CORS) — WHATWG — https://fetch.spec.whatwg.org/ — registro: ausente (não verificado nesta construção). Semântica de CORS (API-015).
+- OpenAPI Specification — OpenAPI Initiative — https://spec.openapis.org/ — registro: REF-102. Fonte de verdade do contrato (API-001).
+- AsyncAPI Specification — AsyncAPI Initiative — https://www.asyncapi.com/ — registro: REF-103. Contrato de canais (API-C06).
+- RFC 9457, Problem Details for HTTP APIs; RFC 6455, WebSocket Protocol; RFC 2104, HMAC — IETF — https://www.rfc-editor.org/ — registro: REF-104. Erros padronizados, WebSockets e assinatura de *webhooks*.
+- SPIFFE — CNCF — https://spiffe.io/ — registro: REF-105. Identidade de *workload* (API-017).
+- GraphQL Specification — GraphQL Foundation — https://graphql.org/ — registro: REF-106. Introspecção e execução (API-C01).
+- gRPC Authentication Guide — gRPC Authors — https://grpc.io/ — registro: REF-107. Autenticação e TLS (API-C02).
+- WHATWG Fetch Standard (protocolo CORS) — WHATWG — https://fetch.spec.whatwg.org/ — registro: REF-108. Semântica de CORS (API-015).
 
 ## 15. Relações com outros módulos
 

@@ -591,9 +591,9 @@ level: high
 - LGPD — Lei 13.709/2018 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Base de DET-003 e DET-022.
 - Resolução CD/ANPD nº 15/2024 — ANPD — https://www.gov.br/anpd/ — registro: REF-073. Prazos de comunicação de incidente (DET-022; confirmar com jurídico).
 - Marco Civil da Internet — Lei 12.965/2014 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm — registro: REF-076. Arts. 13 e 15 em DET-007 (a confirmar com jurídico).
-- NIST SP 800-86 — Guide to Integrating Forensic Techniques into Incident Response — NIST — https://csrc.nist.gov/pubs/sp/800/86/final — registro: ausente (não verificado nesta construção). Apoia DET-020 e DET-C04.
-- ISO/IEC 27037 — diretrizes para identificação, coleta e preservação de evidência digital — ISO/IEC — https://www.iso.org/ — registro: ausente (não verificado nesta construção). Apoia DET-020.
-- Sigma — formato aberto de regras de detecção — projeto Sigma — https://github.com/SigmaHQ/sigma — registro: ausente (não verificado nesta construção). Apoia DET-011.
+- NIST SP 800-86 — Guide to Integrating Forensic Techniques into Incident Response — NIST — https://csrc.nist.gov/pubs/sp/800/86/final — registro: REF-126. Apoia DET-020 e DET-C04.
+- ISO/IEC 27037 — diretrizes para identificação, coleta e preservação de evidência digital — ISO/IEC — https://www.iso.org/ — registro: REF-127. Apoia DET-020.
+- Sigma — formato aberto de regras de detecção — projeto Sigma — https://github.com/SigmaHQ/sigma — registro: REF-128. Apoia DET-011.
 
 ## 15. Relações com outros módulos
 

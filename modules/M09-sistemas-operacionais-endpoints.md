@@ -510,11 +510,11 @@ Exemplo de verificação somente leitura: `sshd -T | grep -Ei 'permitrootlogin|p
 - NIST SP 800-92 — Guide to Computer Security Log Management — NIST — https://csrc.nist.gov/pubs/sp/800/92/r1/ipd — registro: REF-016. Agente de *log* e tempo (SYS-015).
 - NIST SP 800-190 — Application Container Security Guide — NIST — https://csrc.nist.gov/pubs/sp/800/190/final — registro: REF-019. Imutabilidade e imagens (SYS-003, SYS-C04).
 - CISA Zero Trust Maturity Model — CISA — https://www.cisa.gov/zero-trust-maturity-model — registro: REF-066. Pilar de dispositivos (SYS-018).
-- DISA STIGs — DISA — https://public.cyber.mil/stigs/ — registro: ausente (não verificado nesta construção). Baseline alternativo em SYS-001.
-- NIST SP 800-193, 800-111, 800-124 Rev. 2, 800-125/125A, 800-128, 800-167 e 800-147 — NIST — https://csrc.nist.gov/publications/sp — registro: ausente (não verificado nesta construção). *Firmware*, criptografia de disco, mobilidade, virtualização, gestão de configuração e *allowlisting*; confirmar revisões vigentes antes de citar seção.
-- NIST IR 8259 (série) e ETSI EN 303 645 — NIST / ETSI — https://csrc.nist.gov/publications/ir ; https://www.etsi.org/ — registro: ausente (não verificado nesta construção). Requisitos básicos de IoT (SYS-017).
-- NIST SP 800-82 Rev. 3 e ISA/IEC 62443 — NIST / ISA — https://csrc.nist.gov/pubs/sp/800/82/r3/final ; https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards — registro: ausente (não verificado nesta construção). Remissão para OT/ICS, fora do escopo.
-- Microsoft Windows LAPS e OpenSSH (`sshd_config`) — Microsoft / OpenBSD — https://learn.microsoft.com/windows-server/identity/laps/laps-overview ; https://www.openssh.com/manual.html — registro: ausente (não verificado nesta construção). Documentação de produto para SYS-009 e SYS-013.
+- DISA STIGs — DISA — https://public.cyber.mil/stigs/ — registro: REF-112. Baseline alternativo em SYS-001.
+- NIST SP 800-193, 800-111, 800-124 Rev. 2, 800-125/125A, 800-128, 800-167 e 800-147 — NIST — https://csrc.nist.gov/publications/sp — registro: REF-113. *Firmware*, criptografia de disco, mobilidade, virtualização, gestão de configuração e *allowlisting*; confirmar revisões vigentes antes de citar seção.
+- NIST IR 8259 (série) e ETSI EN 303 645 — NIST / ETSI — https://csrc.nist.gov/publications/ir ; https://www.etsi.org/ — registro: REF-114. Requisitos básicos de IoT (SYS-017).
+- NIST SP 800-82 Rev. 3 e ISA/IEC 62443 — NIST / ISA — https://csrc.nist.gov/pubs/sp/800/82/r3/final ; https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards — registro: REF-115. Remissão para OT/ICS, fora do escopo.
+- Microsoft Windows LAPS e OpenSSH (`sshd_config`) — Microsoft / OpenBSD — https://learn.microsoft.com/windows-server/identity/laps/laps-overview ; https://www.openssh.com/manual.html — registro: REF-116. Documentação de produto para SYS-009 e SYS-013.
 
 ## 15. Relações com outros módulos
 

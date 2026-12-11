@@ -305,3 +305,152 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **FAIL:** Mídia de backup com dados em claro fora do local, ou inventário divergente.
 - **Gates:** G1, G7
 - **Referências:** ISO/IEC 27002:2022 (7.10, 8.13); NIST SP 800-53 Rev. 5 (MP-5, CP-9); NIST SP 800-34 Rev. 1
+
+## 6. Procedimentos passo a passo
+
+### 6.1 Secure Build
+
+1. **Determinar aplicabilidade (`ACT-0`/`ACT-1`).** Listar instalações e ativos físicos no T01 e T02; aplicar PHY-001 e registrar `NOT_APPLICABLE` justificado para ambientes 100% cloud/SaaS, com a atestação do provedor (TPR-004). Gate G1.
+2. **Escolher o local e o provedor (`ACT-1`).** Preferir colocation ou cloud com atestação de escopo adequado (PHY-011). ⛔ PARE: contrato e escolha de instalação são decisões humanas (jurídico, compras).
+3. **Projetar controles (`ACT-4`).** Definir zonas, lista de acesso, CFTV, energia e refrigeração, supressão de incêndio, racks e custódia (PHY-002 a PHY-009) com o responsável predial. Artefato: T02, T04.
+4. **Implantar o equipamento.** Receber com conferência de série e lacre (PHY-009); instalar em rack trancado e desativar portas livres (PHY-008). Mudança em instalação existente em operação é `ACT-6` (T07, T08).
+5. **Definir descarte e resposta (`ACT-0`).** Registrar PHY-010 e PHY-012, com contatos e exercício anual.
+6. **Teste de aceite.** Testes de alarme, energia e acesso apenas com janela e aprovação da administração predial. Testes físicos de segurança (`ACT-3`) exigem T12, parecer jurídico e autorização predial (PHY-014). ⛔ PARE antes de qualquer teste físico.
+7. **Gate G1.** Registrar estado por requisito; ausência de evidência permanece `NOT_TESTED`.
+
+### 6.2 Assess & Harden
+
+1. **Descobrir instalações (`ACT-1`).** Reconciliar lista de equipamentos de rede e servidores com o inventário de instalações (PHY-001), incluindo filiais e armários esquecidos. Artefato: T02.
+2. **Revisar documentos (`ACT-1`).** Ler listas de acesso, registros de visitantes, políticas de CFTV, laudos ambientais, certificados de descarte e atestações de colocation (PHY-002, 003, 005, 007, 010, 011).
+3. **Inspecionar (`ACT-2`).** Com autorização do responsável, acompanhado: observar portas, racks, portas de rede livres e sensores por amostra (PHY-008, PHY-007) e consultar painéis de energia e temperatura somente em leitura. Fotografias sem pessoas e com dados redigidos.
+4. **Registrar achados.** Cada FAIL vira `F-NNN` (T05) com severidade por [risco-excecoes.md](../core/risco-excecoes.md); consolidar em T06.
+5. **Aprovar correções.** ⛔ PARE: mudança de fechaduras, de controle de acesso, energia ou refrigeração em operação exige T07 aprovado, janela e T08; é `ACT-6` quando afeta produção.
+6. **Testes físicos (se solicitados).** ⛔ PARE: sem T12, parecer jurídico e autorização predial e do operador de colocation, o estado é `NOT_TESTED` (PHY-014).
+7. **Revalidar e fechar (G7).** Repetir inspeção por amostra, atualizar estados e o inventário.
+
+## 7. Ferramentas de verificação possíveis
+
+| Categoria | Exemplos (sem endosso) | Classe de ação | Observações e limites |
+|---|---|---|---|
+| Checklists de inspeção física | Roteiro próprio por instalação, formulários com foto | ACT-2 | Exige autorização e acompanhante; não abre portas nem violar trancas |
+| Controle de acesso | Exportação de eventos de crachás, listas por área | ACT-1/ACT-2 | Dados pessoais de funcionários: redigir e minimizar |
+| CFTV | Consoles de gravação, verificação de retenção | ACT-2 | Não copiar imagens sem finalidade; seguir política de privacidade |
+| Monitoramento ambiental | Sensores de temperatura, umidade, água, painéis de UPS/PDU | ACT-2 | Somente leitura; não alterar limiares |
+| Consulta de rede | Estado de portas de *switch*, inventário de dispositivos conectados | ACT-2 | Consulta *read-only* autorizada; descobrir dispositivo desconhecido |
+| Atestações de operadores | ISO/IEC 27001, SOC 2 Tipo II, relatórios de colocation | ACT-1 | Ver TPR-004; atestação é `E1` sobre o operador |
+| Gestão de ativos | CMDB, planilhas de série e lacre | ACT-1 | Qualidade depende da reconciliação |
+| Testes físicos de penetração | Equipe especializada contratada | ACT-3 | Somente T12, parecer jurídico e autorização predial; fora do alcance do agente sem aprovações |
+
+## 8. Evidências esperadas
+
+| Evidência | Força mínima (E1–E3) | Como coletar | Cuidados de redação |
+|---|---|---|---|
+| Inventário de instalações | E1 | Exportar PHY-001 com data | Endereços completos só em canal restrito |
+| Lista de acesso e revisão | E1 | Exportar por área e registro da revisão | Mascarar nomes e matrículas quando compartilhar |
+| Registro de eventos de acesso | E2 | Exportação do sistema de crachás | Minimizar dados pessoais |
+| Registro de visitantes | E1 | Amostra de 10 entradas | Redigir documentos de identidade |
+| Gravação de CFTV de teste | E2 | Captura com carimbo de tempo | Sem rostos; usar cena de teste |
+| Laudos ambientais e de testes | E1 | Anexar laudos e certificados vigentes | Sem planta detalhada em canal aberto |
+| Inspeção física por amostra | E2 | Relatório com fotos de racks e portas | Remover credenciais e etiquetas sensíveis |
+| Cadeia de custódia e descarte | E1 | Formulários e certificados | Número de série permitido; sem dados do conteúdo |
+| Teste físico autorizado | E3 | T12 e relatório com positivos e negativos | Sem instruções de contorno detalhadas |
+
+## 9. Critérios PASS/FAIL
+
+**Regra de agregação.** O módulo é `PASS` por instalação quando todos os requisitos obrigatórios aplicáveis ao perfil e à instalação são `PASS` ou `NOT_APPLICABLE` justificado. FAIL ou PARTIAL em requisito obrigatório impede `APROVADO` sem exceção (T10). `NOT_TESTED`, `BLOCKED` e `E0` nunca contam como `PASS`. Atestação de provedor (`E1`) cobre apenas as camadas que o provedor opera.
+
+**Falhas tipicamente Críticas ou Altas:**
+- Sala de servidores ou rack com dados sem controle de acesso, ou aberto (PHY-002, PHY-008).
+- Equipamento com dados vendido ou devolvido sem sanitização (PHY-010).
+- Mídia com dados em claro perdida ou em trânsito sem custódia (PHY-009).
+- Ausência de UPS, detecção de incêndio ou de água em sala crítica (PHY-006, PHY-007).
+- Rack em colocation fora do escopo da atestação sem decisão (PHY-011).
+- Teste físico sem T12 e autorização predial (PHY-014).
+- Falta de segundo fator em data center de `P3` (PHY-004).
+
+## 10. Exceções e escalonamento
+
+**Pode ser excepcionado (T10, prazo máximo de 6 meses, com controles compensatórios):** ausência de gerador quando o RTO tolera a perda (compensar com procedimento de desligamento ordenado e carga reduzida); CFTV ausente em sala pequena de `P1` (compensar com lacres, registro de chaves e revisão semanal); controle de acesso por chave em vez de crachá (compensar com registro nominal e troca de fechadura em saída de portador); refrigeração sem redundância (compensar com monitoramento de temperatura e plano de desligamento).
+
+**Não pode ser excepcionado:** descarte sem sanitização comprovada; equipamento com dados em instalação sem controle algum de acesso; teste físico sem T12 e autorizações; acesso desacompanhado de visitantes em sala crítica sem aprovação.
+
+**Aprovação:** responsável de infraestrutura e responsável de segurança para exceções médias; autoridade de risco (executivo) para exceção em data center ou em sala com dados críticos. **Escalar:** evento físico com suspeita de comprometimento aciona PHY-012, M14 e jurídico; riscos à segurança de pessoas têm prioridade absoluta e vão aos responsáveis de segurança patrimonial e às autoridades.
+
+## 11. Riscos de implementação e rollback
+
+| Mudança | Risco operacional | Mitigação | Estratégia de rollback |
+|---|---|---|---|
+| Troca de fechaduras ou de sistema de crachás | Bloqueio de pessoal técnico e de emergência | Fase paralela; chave mestra sob guarda; janela | Reativar sistema anterior por T08 e reemitir credenciais |
+| Retirar acesso de portadores antigos | Interromper manutenção programada | Confirmar ordens de serviço antes | Reconceder por prazo curto com aprovação |
+| Teste de gerador ou UPS sob carga | Falha provoca queda de energia | Janela, aprovação predial, backup recente, equipe em plantão | Retornar à rede elétrica e à carga original |
+| Desativar portas livres de *switch* | Impede conexões legítimas | Inventário prévio; processo para reativar | Reativar a porta por T07 simples |
+| Instalar CFTV e retenção | Passivo de privacidade e armazenamento | Avaliação com M16; sinalização; limitar áreas | Desligar câmeras fora de política |
+| Mover equipamento entre locais | Perda, dano ou adulteração | Custódia, lacre, cifra, transporte rastreável | Cancelar a movimentação e restaurar de backup |
+| Sanitizar mídia | Perda irreversível de dados | Confirmar cópia e retenção legal antes (⛔ PARE) | Irreversível: não há rollback; exigir T07 antes |
+
+## 12. Exemplos seguros e anti-padrões
+
+| Faça | Não faça |
+|---|---|
+| Exigir ordem de serviço aprovada e escolta para técnico de fornecedor na sala | Deixar o técnico sozinho porque "ele é de confiança" |
+| Manter racks trancados e com portas livres de *switch* desativadas | Deixar portas de rede em corredor ativas na VLAN corporativa |
+| Registrar série, método e data de sanitização antes da baixa do ativo | Vender servidores usados "formatados" sem prova |
+| Reter imagens de CFTV por prazo definido e com acesso restrito | Guardar gravações indefinidamente em pasta compartilhada |
+| Conferir o escopo da atestação do operador para o endereço do rack | Aceitar "somos ISO 27001" sem ler o certificado |
+| Planejar teste físico com T12, jurídico e administração predial | Enviar alguém a tentar entrar "para ver se passa" |
+
+Exemplo (fictício) de formulário de custódia, com dados de exemplo:
+
+```text
+movimentacao: MV-0042 | origem: sala tecnica filial (example) | destino: matriz
+ativo: servidor serie EXAMPLE-SN-1234 | discos cifrados: sim | lacre: EXAMPLE-LC-777
+envio: 2026-12-01 10:00Z responsavel: coordenador de infraestrutura
+recebimento: 2026-12-02 14:30Z lacre conferido: sim | serie conferida: sim
+```
+
+## 13. Exemplo de atuação do agente
+
+**Usuário:** "Temos um armário de rede no escritório e backup em fitas na casa do diretor. Está tudo seguro?"
+
+**Agente (FORTRESS, modo `AH`, assumindo `P2`; premissa registrada):** "Não posso afirmar que está tudo seguro; posso dizer o que verifiquei e o que não. Estados:
+- PHY-001: `PARTIAL`: o armário de rede está listado, mas a residência do diretor não consta no inventário de instalações.
+- PHY-002 e PHY-008: `NOT_TESTED`: preciso ver a fechadura e a lista de chaves em inspeção autorizada.
+- PHY-004 e PHY-C04: `FAIL`: backup em fita fora do local, sem cifra confirmada nem cofre ou controle de acesso, é `E0` (alegação); tratamento prioritário.
+- PHY-010: `NOT_TESTED`: sem registros de sanitização.
+Artefatos: T02 atualizado, achado F-001 (mídias de backup sem controle, severidade Alto, confiança Média) e T06 com ações: cifrar as fitas (M07), definir cofre ou instalação adequada, registrar custódia. ⛔ PARE: mover as fitas ou alterar o armazenamento exige aprovação (T07) do responsável pelo backup; uma inspeção in loco depende da sua autorização e do acompanhamento do responsável pelo escritório. Não executarei testes físicos; se quiser testar a entrada, precisaremos de T12, parecer jurídico e autorização da administração predial."
+
+## 14. Referências oficiais
+
+- NIST SP 800-53 Rev. 5 (família PE, MP, SR) — NIST — https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final — registro: REF-005. Controles de proteção física e ambiental.
+- NIST SP 800-88 Rev. 2 (sanitização de mídia) — NIST — https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf — registro: REF-015. Base do descarte e da prova de sanitização.
+- NIST SP 800-34 Rev. 1 (planejamento de contingência) — NIST — https://www.nist.gov/publications/contingency-planning-guide-federal-information-systems — registro: REF-011. Metas de energia e refrigeração ligadas a RTO.
+- NIST SP 800-61 Rev. 3 (resposta a incidentes) — NIST — https://csrc.nist.gov/pubs/sp/800/61/r3/final — registro: REF-010. Resposta a incidentes físicos.
+- NIST SP 800-115 (testes de segurança) — NIST — https://csrc.nist.gov/pubs/sp/800/115/final — registro: REF-017. Planejamento de testes físicos autorizados.
+- NIST SP 800-161 Rev. 1 Update 1 (C-SCRM) — NIST — https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final — registro: REF-018. Integridade da cadeia de entrega de equipamentos.
+- ISO/IEC 27001:2022 — ISO/IEC — https://www.iso.org/standard/27001 — registro: REF-052. Leitura do escopo de certificados de operadores.
+- ISO/IEC 27002:2022 (tema 7, controles físicos) — ISO/IEC — https://www.iso.org/standard/75652.html — registro: REF-053. Estrutura de perímetro, equipamentos e descarte.
+- CIS Controls v8.1 — CIS — https://www.cisecurity.org/controls/v8-1 — registro: REF-046. Inventário e controle de acesso.
+- CSA Cloud Controls Matrix v4.1 — Cloud Security Alliance — https://cloudsecurityalliance.org/artifacts/cloud-controls-matrix-v4-1 — registro: REF-056. Garantia de provedores cloud e colocation.
+- PCI DSS v4.0.1 (Requisito 9) — PCI Security Standards Council — https://www.pcisecuritystandards.org/document_library/ — registro: REF-084. Controle de acesso físico quando há dados de cartão.
+- LGPD, Lei 13.709/2018 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Finalidade e necessidade em CFTV e crachás.
+- MITRE ATT&CK v20 — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnicas de acesso físico e hardware adicionado na seção 2.
+
+## 15. Relações com outros módulos
+
+| Módulo | Relação | Requisitos relacionados |
+|---|---|---|
+| M01 Governança | Política física e papéis de responsabilidade | PHY-001, PHY-013 |
+| M07 Dados | Método de sanitização e destruição, cifra de mídias | PHY-009, PHY-010, PHY-C04 |
+| M09 Sistemas | Dispositivos finais, bloqueio de tela, USB, *secure boot* | PHY-008, PHY-013, PHY-C01 |
+| M10 Redes | Desativação de portas livres e controle de acesso à rede | PHY-008 |
+| M14 Detecção e resposta | Registros de acesso, incidentes físicos | PHY-004, PHY-012 |
+| M15 Resiliência | RTO, energia, backup externo | PHY-006, PHY-C03, PHY-C04 |
+| M16 Privacidade | Base legal e retenção de CFTV, crachás e visitantes | PHY-003, PHY-005 |
+| M17 Terceiros | Atestação do operador, mãos remotas, autorização de testes | PHY-011, PHY-014 |
+| M20 Testes | Regras de teste físico, T12 e evidências | PHY-014 |
+
+## 16. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-11 | Subagente Enterprise & Insider Risk — Terceiros e Física | Versão inicial |

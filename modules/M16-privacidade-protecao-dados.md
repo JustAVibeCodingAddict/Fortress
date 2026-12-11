@@ -564,14 +564,14 @@ IDs REF-NNN do registro central ([REFERENCIAS.md](../references/REFERENCIAS.md))
 - Marco Civil da Internet, Lei 12.965/2014 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm — registro: REF-076. Guarda de registros e privacidade na internet (PRV-011).
 - GDPR, Regulamento (UE) 2016/679 — União Europeia — https://eur-lex.europa.eu/eli/reg/2016/679/oj — registro: REF-078. Arts. 5, 6, 7, 9, 12 a 22, 25, 28, 30, 33 a 35, 37 a 39 e 44 a 49.
 - NIST Privacy Framework 1.0 — NIST — https://www.nist.gov/privacy-framework — registro: REF-027. Estrutura de gestão de riscos de privacidade; a versão 1.1 está em rascunho.
-- NIST AI RMF 1.0 e NIST AI 600-1 — NIST — https://www.nist.gov/itl/ai-risk-management-framework — registro: ausente (verificar IDs no registro central). Riscos de IA relacionados à privacidade (PRV-021).
+- NIST AI RMF 1.0 e NIST AI 600-1 — NIST — https://www.nist.gov/itl/ai-risk-management-framework — registro: REF-024. Riscos de IA relacionados à privacidade (PRV-021).
 - EU AI Act, Regulamento (UE) 2024/1689 — União Europeia — https://eur-lex.europa.eu/eli/reg/2024/1689/oj — registro: REF-081. Obrigações de IA com dado pessoal (PRV-021); validar aplicabilidade e marcos.
-- NIST SP 800-61 Rev. 3 — NIST — https://csrc.nist.gov/pubs/sp/800/61/r3/final — registro: ausente (conferir ID no registro central). Apoio à resposta a incidentes (PRV-015).
+- NIST SP 800-61 Rev. 3 — NIST — https://csrc.nist.gov/pubs/sp/800/61/r3/final — registro: REF-010. Apoio à resposta a incidentes (PRV-015).
 - NIST SP 800-88 Rev. 2, Media Sanitization — NIST — https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf — registro: REF-015. Eliminação segura (PRV-011, PRV-020).
 - OWASP Cheat Sheet Series — OWASP — https://cheatsheetseries.owasp.org/ — registro: REF-036. Orientações de *logging* sem dados sensíveis (PRV-019).
-- Directiva 2002/58/CE (e-Privacy) — União Europeia — https://eur-lex.europa.eu/ — registro: ausente (não verificado nesta construção). Consentimento para cookies (PRV-010); validar transposição nacional.
-- LINDDUN, metodologia de modelagem de ameaças de privacidade — KU Leuven DistriNet — https://linddun.org/ — registro: ausente (não verificado nesta construção). Método de PRV-001 e PRV-C01.
-- ISO/IEC 27701 (gestão de informações de privacidade) — ISO/IEC — https://www.iso.org/ — registro: ausente (não verificado nesta construção). Apoio ao programa de privacidade (PRV-C06); verificar edição vigente.
+- Directiva 2002/58/CE (e-Privacy) — União Europeia — https://eur-lex.europa.eu/ — registro: REF-129. Consentimento para cookies (PRV-010); validar transposição nacional.
+- LINDDUN, metodologia de modelagem de ameaças de privacidade — KU Leuven DistriNet — https://linddun.org/ — registro: REF-092. Método de PRV-001 e PRV-C01.
+- ISO/IEC 27701 (gestão de informações de privacidade) — ISO/IEC — https://www.iso.org/ — registro: REF-130. Apoio ao programa de privacidade (PRV-C06); verificar edição vigente.
 
 ## 15. Relações com outros módulos
 

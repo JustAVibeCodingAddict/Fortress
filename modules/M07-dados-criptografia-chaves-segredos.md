@@ -552,8 +552,8 @@ Não testei se a credencial ainda funciona (isso é proibido). Recomendo acionar
 - LGPD (Lei 13.709/2018) — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Retenção e eliminação de dados pessoais (com M16).
 - MITRE CWE — MITRE — https://cwe.mitre.org/ — registro: REF-051. CWE-327, CWE-330, CWE-798 citados.
 - PCI DSS v4.0.1 — PCI SSC — https://www.pcisecuritystandards.org/document_library/ — registro: REF-084. Referência condicional para dados de cartão (DAT-014).
-- FIPS 140-3 e NIST CMVP — NIST — https://csrc.nist.gov/projects/cryptographic-module-validation-program — registro: ausente (não verificado nesta construção). Base de DAT-C02.
-- FIPS 186-5 (assinaturas digitais) — NIST — https://csrc.nist.gov/pubs/fips/186-5/final — registro: ausente (não verificado nesta construção). Assinaturas aprovadas em DAT-005/DAT-016.
+- FIPS 140-3 e NIST CMVP — NIST — https://csrc.nist.gov/projects/cryptographic-module-validation-program — registro: REF-109. Base de DAT-C02.
+- FIPS 186-5 (assinaturas digitais) — NIST — https://csrc.nist.gov/pubs/fips/186-5/final — registro: REF-110. Assinaturas aprovadas em DAT-005/DAT-016.
 
 ## 15. Relações com outros módulos
 

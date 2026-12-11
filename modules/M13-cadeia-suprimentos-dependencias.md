@@ -396,3 +396,182 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Gates:** G1, G6, G7
 - **Referências:** EU Cyber Resilience Act (Regulamento (UE) 2024/2847); NIST SP 800-161 Rev. 1; NIST SSDF SP 800-218
 
+## 6. Procedimentos passo a passo
+
+### 6.1 Secure Build
+
+1. **Triagem** (ACT-0): registrar perfil, ecossistemas, registries, artefatos implantados e se o produto é distribuído a terceiros ou ao mercado da UE. Artefato: `T01`, `T02`.
+2. **Política de dependências** (ACT-0): definir critérios de SCM-001, política de atualização (SCM-010, SCM-C02), lista de licenças (SCM-C05) e prazos de SCM-017. Artefato: política anexa ao `T01`.
+3. **Fundação do repositório** (ACT-4): criar manifestos com versões fixadas, *lockfile* com hashes e instalação estrita (SCM-004, SCM-005), scripts de instalação desativados (SCM-008). Artefato: PR revisado.
+4. **Registry/proxy** (ACT-4): configurar escopos e prioridade de índices e, em `P2`/`P3`, o *proxy* com bloqueio de nomes internos e de pacotes muito novos (SCM-006, SCM-007). ⛔ PARE antes de alterar o registry compartilhado da organização (impacto em outros times).
+5. **Adicionar dependências com avaliação** (ACT-4): para cada pacote novo, verificar existência, reputação e idade e registrar a avaliação no PR (SCM-001, SCM-007), inclusive quando sugerido por IA. Artefato: registro no PR.
+6. **SCA e pacotes maliciosos no pipeline** (ACT-4/ACT-2): integrar SCA, verificação de pacotes maliciosos e varredura agendada (SCM-003, SCM-009) com limiares versionados (M12, DSO-016).
+7. **Build com SBOM, proveniência e assinatura** (ACT-4): gerar SBOM, proveniência no nível do perfil e assinatura (SCM-013, SCM-014, SCM-015); imagens base por *digest* (SCM-016). Artefato: `EV-NNN`.
+8. **Verificação no deploy** (ACT-5): configurar a verificação de identidade do assinante e da proveniência (admission control em M11) e testar com artefato não assinado em homologação (ACT-3, `T12`). ⛔ PARE antes de ativar a política em modo de bloqueio em produção (ACT-6, `T07`/`T08`).
+9. **Resposta** (ACT-0): documentar e exercitar SCM-018. Artefato: `T09`, `T11`.
+10. **Gate** (G2/G3/G6): preparar o pacote de evidências; em `P2`/`P3` a decisão de G6 é humana.
+
+### 6.2 Assess & Harden
+
+1. **Escopo e autorização** (ACT-1): confirmar escopo e acesso somente leitura a repositórios, registries e pipelines. Artefato: `T01` (G0).
+2. **Inventariar** (ACT-2): gerar SBOM/inventário de cada sistema e imagem a partir de manifestos, *lockfiles* e artefatos (somente leitura); localizar `vendor/`, binários e submódulos. Artefato: `T02`.
+3. **Avaliar** (ACT-2): executar SCA, verificação de pacotes maliciosos, Scorecard das dependências diretas críticas, verificação de colisão de nomes internos, análise de `FROM` e de configuração de índices; verificar proveniência e assinatura de artefatos existentes. O que não puder ser verificado fica `NOT_TESTED`.
+4. **Achados** (ACT-0): registrar `F-NNN`; priorizar: pacote malicioso instalado, exposição a *dependency confusion*, vulnerabilidade Crítica/Alta no KEV, deploy sem verificação de assinatura, componentes EOL. Pacote malicioso confirmado aciona SCM-018 imediatamente. Artefato: `T05`, `T04`.
+5. **Plano** (ACT-0): montar `T06` com dono e prazos de SCM-017 e plano de adoção gradual (lockfile e SBOM primeiro, depois assinatura e verificação).
+6. **⛔ PARE — aprovação:** obter aprovação explícita antes de: ativar bloqueio de pacotes no *proxy* compartilhado, tornar a verificação de assinatura bloqueante em produção, atualizar dependências major em produção, reescrever histórico ou revogar tokens de CI. Mudanças em produção exigem `T07` e `T08`.
+7. **Corrigir em etapas** (ACT-4 em dev/ACT-5 em homologação): modo de aviso antes do bloqueio; atualizações em lotes pequenos com testes; manter caminho de reversão.
+8. **Revalidar** (ACT-2/ACT-3 com `T12` em homologação): repetir verificações e testes negativos; atualizar achados e SBOM. Artefato: `T11`.
+9. **Operação contínua** (G7): SCA agendado, revisão trimestral de EOL e de exceções, exercício anual de SCM-018.
+
+## 7. Ferramentas de verificação possíveis
+
+| Categoria | Exemplos (sem endosso) | Classe de ação | Observações e limites |
+|---|---|---|---|
+| SCA e advisories | OSV-Scanner, Grype, Trivy, Dependabot alerts, `npm audit`, `pip-audit` | ACT-2 | Bases divergem; registrar versão e data. Ausência de achado não prova ausência de vulnerabilidade. |
+| Geração de SBOM | Syft, Trivy, cdxgen, ferramentas nativas do ecossistema | ACT-2 | Qualidade varia por ecossistema; comparar com *lockfile* e imagem. |
+| Gestão de SBOM/VEX | Dependency-Track, GUAC | ACT-2 | Exigem armazenamento seguro de SBOMs; informações do inventário são sensíveis. |
+| Reputação e pacotes maliciosos | OpenSSF Scorecard, OSV (`MAL-`), Socket, feeds do registry | ACT-2 | Detecção é probabilística; falso negativo possível. Consultas a APIs públicas enviam nomes de pacotes a terceiros: evitar nomes internos. |
+| Atualização automática | Renovate, Dependabot | ACT-4 | Sem revisão, torna-se vetor de entrada; combinar com SCM-010 e SCM-C02. |
+| Assinatura e proveniência | cosign, Sigstore, slsa-verifier, `gh attestation`, in-toto | ACT-2 | Verificar identidade e emissor, não apenas presença. Registro de transparência público expõe metadados de identidade. |
+| Proxy/registry | Artifactory, Nexus, GitLab/GitHub Packages, CodeArtifact, Azure Artifacts | ACT-1/ACT-4 | Alteração de registry compartilhado exige aprovação. |
+| Licenças | ScanCode, `license-checker`, relatório do Dependency-Track | ACT-2 | Resultado é triagem; decisão é jurídica. |
+| Ciclo de vida | endoflife.date, advisories do fornecedor | ACT-2 | Dados externos; confirmar com o fornecedor. |
+| Imagens | Trivy, Grype, Hadolint, crane/skopeo (digest) | ACT-2 | Escopo de runtime em M11. |
+
+Verificar disponibilidade e autorização antes de usar; não instalar nem executar nada fora do escopo.
+
+## 8. Evidências esperadas
+
+| Evidência | Força mínima (E1–E3) | Como coletar | Cuidados de redação |
+|---|---|---|---|
+| Avaliação de dependências novas | E1 | Registro no PR/decisão | Sem dados pessoais de mantenedores além do identificador público. |
+| Inventário/SBOM por release | E2 | Geração no build, armazenamento por *digest* | SBOM revela superfície de ataque: restringir acesso conforme política. |
+| Relatório de SCA com versão de base | E2 | Execução da ferramenta | Sem credenciais de registry. |
+| Configuração de índices, escopos e *proxy* | E2 | Arquivos e export de regras | Remover tokens de `.npmrc`/`pip.conf`. |
+| Teste negativo (lockfile, nome interno, pacote novo, assinatura) | E3 | Execução com `T12` em ambiente de teste | Usar nomes fictícios; sem pacotes maliciosos reais. |
+| Proveniência e verificação | E2 | `slsa-verifier`/`cosign verify` com identidade | Manter identidade e emissor esperados. |
+| Assinatura rejeitada no deploy | E3 | Tentativa de deploy de artefato não assinado em homologação | Registrar ambiente e data. |
+| Achados com datas e prazos | E2 | Export da ferramenta/ticket | Sem detalhes exploráveis em relatórios amplos. |
+| VEX e relatório de licenças | E2 | Geração e validação de esquema | Revisão jurídica registrada à parte. |
+| Procedimento e exercício de SCM-018 | E1/E2 | Documento e registro do exercício | Sem segredos. |
+
+## 9. Critérios PASS/FAIL
+
+**Agregação.** O domínio SCM é `PASS` quando todos os requisitos obrigatórios aplicáveis ao perfil estão `PASS` ou `NOT_APPLICABLE` justificado. `FAIL` Crítico/Alto de requisito aplicável a `P2`/`P3` torna G3 ou G6 `REPROVADO` salvo exceção aprovada; `PARTIAL` conta como falha para fins de gate; `NOT_TESTED` impede `PASS`. O nível SLSA reportado é o menor nível comprovado, nunca o pretendido.
+
+**Falhas que tipicamente são Crítico/Alto** (orientação; a severidade segue `risco-excecoes.md`):
+- Pacote malicioso instalado em build ou ambiente com acesso a segredos (Crítico).
+- Nome de pacote interno resolvível do registry público por terceiros (Alto/Crítico).
+- Vulnerabilidade Crítica/Alta em dependência explorável, no KEV ou exposta à internet fora dos prazos de SCM-017.
+- Deploy de produção aceita artefato sem assinatura ou com identidade não esperada (Alto em `P2`/`P3`).
+- Build que resolve dependências em tempo de execução sem *lockfile* em produção (Alto).
+- Imagem base por tag mutável de origem desconhecida em produção (Alto).
+- Scripts de instalação de terceiros executando com segredos de CI (Alto).
+- Ausência de capacidade de localizar sistemas afetados por componente comprometido (Alto).
+
+## 10. Exceções e escalonamento
+
+- **Podem ser excepcionados** (`EXC-NNN`, com prazo conforme `risco-excecoes.md`): componente EOL ou sem correção, com mitigação e isolamento; SLSA Build L3 para artefatos não críticos de `P3`; hashes no *lockfile* em ecossistemas sem suporte (compensar com *proxy* e fixação de versão); período de espera de SCM-C02 para correção Crítica (com revisão do *diff*); scripts de instalação necessários por pacote (lista revisada).
+- **Não podem ser excepcionados:** manter pacote malicioso confirmado; confiar em assinatura sem verificar identidade; instalação com scripts de terceiros em job com segredos de produção; expor nome interno a *dependency confusion* sem mitigação; desativar o SCA para fazer o build passar.
+- **Aprovação:** dono do sistema (Médio/Baixo); dono do sistema com liderança de segurança (Alto); executivo responsável com liderança de segurança (Crítico).
+- **Escalonar imediatamente** à segurança e abrir fluxo de incidente (M14): pacote malicioso instalado, componente crítico com exploração ativa (KEV), adulteração de artefato, suspeita de comprometimento de conta de publicação.
+
+## 11. Riscos de implementação e rollback
+
+| Mudança | Risco operacional | Mitigação | Estratégia de rollback |
+|---|---|---|---|
+| Instalação estrita por *lockfile* com hashes | Builds quebram por divergência ou hash desatualizado | Introduzir em ramo, regenerar *lockfile* com revisão | Reverter o *commit* de configuração e o *lockfile* anterior |
+| Desativar scripts de instalação | Pacotes nativos deixam de compilar | Lista de exceções revisada; testar em CI | Permitir temporariamente o pacote específico, registrando o motivo |
+| *Proxy* com bloqueio de pacotes novos | Atraso em correções legítimas | Exceção rápida com revisão para correções de segurança | Desativar a regra por pacote e registrar |
+| Mudança de índice/escopo de pacotes | Falha de resolução em todos os projetos | Teste em um projeto piloto, depois ampliação; ⛔ PARE antes de alterar registry compartilhado | Restaurar a configuração anterior do gerenciador |
+| Verificação de assinatura bloqueante no deploy | Deploys bloqueados por falha de verificação ou de serviço de transparência | Modo de auditoria antes do bloqueio; lista de identidades revisada; plano para indisponibilidade do serviço | Voltar ao modo de auditoria por `T07` e EXC com prazo |
+| Fixar imagem por *digest* | Perda de correções automáticas da base | Renovate/Dependabot para *digest* e reconstrução mensal | Voltar ao *digest* anterior conhecido |
+| Atualização em lote de dependências | Regressões funcionais | PRs pequenos, testes, *canary* | Reverter o PR e o *lockfile*; reimplantar o *digest* anterior |
+| Remover/substituir componente EOL | Mudança de comportamento | Testes de regressão e *feature flag* | Reativar a versão anterior isolada, com EXC |
+
+## 12. Exemplos seguros e anti-padrões
+
+**Faça (exemplos):**
+
+```text
+# npm: instalação estrita e sem scripts de terceiros
+npm ci --ignore-scripts
+
+# pip: apenas hashes do lockfile e um único índice
+pip install --require-hashes --index-url https://pypi.example.com/simple -r requirements.txt
+
+# Dockerfile: base por digest, tag de versão como comentário
+FROM registry.example.com/base/runtime@sha256:<DIGEST_EXAMPLE_ONLY>  # runtime 1.2.3
+
+# Verificação de assinatura por identidade (não só presença)
+cosign verify registry.example.com/app@sha256:<DIGEST_EXAMPLE_ONLY> \
+  --certificate-identity-regexp '^https://github.com/ORG/REPO/.github/workflows/release.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+**Faça:** antes de aceitar uma sugestão de IA com `pip install <nome>`, confirmar o nome no registry, o repositório oficial, a idade e o número de versões do pacote.
+
+**Não faça (anti-padrões):**
+- `pip install --extra-index-url` com pacote interno de mesmo nome no índice público.
+- `npm install` no CI sem *lockfile* ou com `^`/`latest` em produção.
+- Instalar pacote sugerido por assistente de IA sem confirmar que existe e é o esperado.
+- `curl https://example.com/install.sh | sh` no build sem versão e hash.
+- Assinar artefatos e verificar apenas se "existe alguma assinatura".
+- `FROM image:latest` em produção; copiar binários de terceiros para `vendor/` sem origem.
+- Considerar a vulnerabilidade "inacessível" sem evidência e fechar o achado.
+- Gerar SBOM uma vez e nunca reavaliá-lo contra novas vulnerabilidades.
+
+## 13. Exemplo de atuação do agente
+
+**Usuário:** "Vamos adicionar uma biblioteca de relatórios que o Copilot sugeriu. Pode instalar e subir?"
+
+**Agente (modo `SB`, perfil assumido `P2`; premissa registrada):**
+> Antes de instalar, verifiquei o nome sugerido (`ACT-2`, consulta somente leitura ao registry oficial, `E2`):
+> - SCM-007: o pacote `report-lib-pro` **não existe** no registry; há um `reportlib-pro` criado há 6 dias, 1 versão, 40 downloads e sem repositório de origem. Sinais de *slopsquatting*/*typosquatting*: **não instalo**.
+> - Alternativa: `reportlab` (mantido, última release recente, licença compatível, Scorecard 6,1/10; baixo em Code-Review). Registrei a avaliação (SCM-001) no PR; licença a confirmar com o jurídico (SCM-C05): `NOT_TESTED`.
+> - Preparei o PR com versão fixada, *lockfile* com hashes e instalação com `--ignore-scripts` (SCM-004, SCM-005, SCM-008), sem mesclar.
+>
+> Estados: SCM-001 `PASS` (E1/E2); SCM-007 `PASS` para a alternativa; SCM-003 `PARTIAL` (SCA do PR passa, varredura agendada ainda não configurada); SCM-013/SCM-014/SCM-015 `NOT_TESTED` (pipeline fora do meu acesso).
+> Artefatos: avaliação no PR, `T05` com 1 achado informativo.
+>
+> ⛔ **PARE:** a mesclagem e qualquer deploy passam por G2 (revisão humana) e G6. Confirma a troca para `reportlab`, ou prefere outra biblioteca?
+
+## 14. Referências oficiais
+
+- NIST SP 800-218 — Secure Software Development Framework (SSDF) v1.1 (v1.2 em draft) — NIST — https://csrc.nist.gov/pubs/sp/800/218/final — registro: REF-002. Práticas PS, PW e RV aplicadas a dependências, artefatos e vulnerabilidades.
+- NIST SP 800-161 Rev. 1 Update 1 — Cybersecurity Supply Chain Risk Management Practices — NIST — https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final — registro: REF-018. Contexto de C-SCRM (SCM-001, SCM-C06, SCM-C07).
+- NIST SP 800-204D — Software Supply Chain Security in DevSecOps CI/CD Pipelines — NIST — https://csrc.nist.gov/pubs/sp/800/204/d/final — registro: REF-020. Estratégias de integridade do build e dos artefatos.
+- SLSA v1.2 (Build L0–L3 e Source L1–L4) — OpenSSF — https://slsa.dev/spec/v1.2/ — registro: REF-058. Níveis de proveniência (SCM-014).
+- CycloneDX 1.7 (ECMA-424, 2ª edição) — OWASP CycloneDX / Ecma International — https://cyclonedx.org/specification/overview/ — registro: REF-059. Formato de SBOM e VEX (SCM-013, SCM-C04).
+- SPDX — Linux Foundation — https://spdx.dev/ — registro: REF-060. Formato alternativo de SBOM e identificadores de licença.
+- Sigstore — OpenSSF — https://www.sigstore.dev/ — registro: REF-061. Assinatura e verificação por identidade (SCM-015).
+- OpenSSF Scorecard — OpenSSF — https://scorecard.dev/ — registro: REF-062. Sinais de manutenção e postura (SCM-001, SCM-005).
+- CISA Known Exploited Vulnerabilities (KEV) Catalog — CISA — https://www.cisa.gov/known-exploited-vulnerabilities — registro: REF-063. Priorização em SCM-017.
+- FIRST EPSS — FIRST — https://www.first.org/epss/ — registro: REF-068. Probabilidade de exploração como insumo de priorização.
+- NIST SP 800-61 Rev. 3 — Incident Response Recommendations — NIST — https://csrc.nist.gov/pubs/sp/800/61/r3/final — registro: REF-010. Resposta a componente comprometido (SCM-018).
+- NIST SP 800-190 — Application Container Security Guide — NIST — https://csrc.nist.gov/pubs/sp/800/190/final — registro: REF-019. Imagens base (SCM-016).
+- NIST SP 800-40 Rev. 4 — Enterprise Patch Management Planning — NIST — https://csrc.nist.gov/pubs/sp/800/40/r4/final — registro: REF-012. Princípios de priorização de correções.
+- OWASP Top 10 CI/CD Security Risks — OWASP — https://owasp.org/www-project-top-10-ci-cd-security-risks/ — registro: REF-042. Riscos de dependências e pipeline.
+- OWASP Top 10 for LLM Applications 2026 — OWASP GenAI Security Project — https://genai.owasp.org/top-10-for-llm-applications-2026/ — registro: REF-039. Pacotes sugeridos por IA e cadeia de suprimentos.
+- CIS Critical Security Controls v8.1 — CIS — https://www.cisecurity.org/controls/v8-1 — registro: REF-046. Inventário e gestão de software de terceiros.
+- OWASP SAMM v2 — OWASP — https://owaspsamm.org/ — registro: REF-045. Maturidade de práticas de dependências.
+- MITRE ATT&CK v20 — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnica Supply Chain Compromise.
+- EU Cyber Resilience Act — Regulamento (UE) 2024/2847 — União Europeia — https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act — registro: REF-083. Obrigações de fabricantes (SCM-C07).
+- OSV (Open Source Vulnerabilities) e in-toto — OpenSSF / CNCF — https://osv.dev/ ; https://in-toto.io/ — registro: REF-125. Base de advisories e formato de atestações.
+
+## 15. Relações com outros módulos
+
+| Módulo | Relação | Requisitos relacionados |
+|---|---|---|
+| M11 — Cloud, containers e IaC | Enforcement de assinatura/proveniência por admission control; varredura de runtime e de IaC | SCM-015, SCM-016 |
+| M12 — DevSecOps e CI/CD | Pipeline, *runners*, registries, ações fixadas e *checks* obrigatórios que executam os controles de SCM | SCM-003, SCM-004, SCM-005, SCM-014 |
+| M14 — Logging e resposta | Fluxo de incidente para pacote malicioso e comprometimento | SCM-018 |
+| M17 — Terceiros e fornecedores | *Due diligence* e cláusulas; M13 consome o SBOM/VEX técnico | SCM-C06 |
+| M18 — IA/LLM e agentes | Pacotes sugeridos por IA e cadeia de suprimentos de modelos | SCM-007 |
+| M20 — Testes e auditoria | Programa de varredura contínua e verificação de correções | SCM-003, SCM-017 |
+
+## 16. Histórico de alterações
+
+| Versão | Data | Autor | Mudança |
+|---|---|---|---|
+| 1.0.0-rc.1 | 2026-12-11 | Subagente DevSecOps & Supply Chain (construção 2026-12-11) | Versão inicial |
