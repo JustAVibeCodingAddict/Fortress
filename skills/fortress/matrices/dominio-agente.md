@@ -2,7 +2,7 @@
 
 Versão preenchida, para a construção deste pacote, da matriz exigida por [AGENT_ORCHESTRATION.md](../AGENT_ORCHESTRATION.md#14-matriz-domínio--agente): domínio, agente responsável, agente revisor, entregável, evidência e status. Para uso em projetos reais, copie a tabela de atribuição padrão daquele arquivo e o cartão/quadro do [T14](../templates/T14-delegacao-quadro-tarefas.md).
 
-Evidência estrutural: `python3 -I tools/validate_fortress.py` (0 erros por módulo no momento da integração). Evidência de revisão: arquivos `build/reviews/REV-*.md` e a triagem em [build/ACHADOS_REVISAO.md](../build/ACHADOS_REVISAO.md). Detalhes de execução: [build/REGISTRO_DELEGACAO.md](../build/REGISTRO_DELEGACAO.md).
+Evidência estrutural: `python3 -I tools/validate_fortress.py` (0 erros por módulo no momento da integração). Evidência de revisão: arquivos `build/reviews/REV-*.md` e a triagem em [build/ACHADOS_REVISAO.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/ACHADOS_REVISAO.md). Detalhes de execução: [build/REGISTRO_DELEGACAO.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/REGISTRO_DELEGACAO.md).
 
 | Domínio | Responsável (tarefa) | Revisor (tarefa) | Entregável | Evidência | Status |
 |---|---|---|---|---|---|

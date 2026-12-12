@@ -5,7 +5,7 @@
 | Versão do pacote | 1.0.0-rc.1 |
 | Data | 2026-12-11 |
 | Responsável | Chief Security Architect (agente principal) |
-| Base | Especificação em [build/spec/](build/spec/PROMPT_CLAUDE.md), decisões em [build/DECISOES_PREMISSAS.md](build/DECISOES_PREMISSAS.md), revisões em [build/ACHADOS_REVISAO.md](build/ACHADOS_REVISAO.md) |
+| Base | Especificação em [build/spec/](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/spec/PROMPT_CLAUDE.md), decisões em [build/DECISOES_PREMISSAS.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/DECISOES_PREMISSAS.md), revisões em [build/ACHADOS_REVISAO.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/ACHADOS_REVISAO.md) |
 
 ## Sumário
 1. [Resultado](#1-resultado)
@@ -30,7 +30,7 @@ O pacote cobre os 20 domínios da especificação com 511 requisitos testáveis,
 ## Árvore de arquivos
 
 ```text
-FORTRESS/
+skills/fortress/
 ├── AGENT_ORCHESTRATION.md
 ├── CHANGELOG.md
 ├── GLOSSARIO.md
@@ -38,23 +38,6 @@ FORTRESS/
 ├── README.md
 ├── RELATORIO_QUALIDADE.md
 ├── SKILL.md
-├── build/
-│   ├── ACHADOS_REVISAO.md
-│   ├── DECISOES_PREMISSAS.md
-│   ├── QUADRO_TAREFAS.md
-│   ├── REGISTRO_DELEGACAO.md
-│   ├── briefs/
-│   │   └── BRIEF_COMUM_AUTORES.md
-│   ├── reviews/
-│   │   ├── REV-A.md
-│   │   ├── REV-B.md
-│   │   ├── REV-C.md
-│   │   └── REV-D.md
-│   └── spec/
-│       ├── AGENT_ORCHESTRATION_original.md
-│       ├── FORTRESS_SPEC.md
-│       ├── KIT_README.md
-│       └── PROMPT_CLAUDE.md
 ├── checklists/
 │   ├── README.md
 │   ├── assess-harden.md
@@ -133,7 +116,7 @@ FORTRESS/
     └── validate_fortress.py
 ```
 
-`build/` reúne o registro da construção (especificação original, *briefs*, decisões, quadro de tarefas, delegações, revisões) e não é necessário em *runtime*.
+O registro da construção (especificação original, *briefs*, decisões, quadro de tarefas, delegações, revisões) fica fora da skill, em `docs/build/` do repositório, e não é necessário em *runtime*.
 
 ## 3. Conteúdo entregue
 
@@ -189,7 +172,7 @@ Cobertura do escopo universal da especificação (§3) — todos os itens têm m
 
 ## 4. Agentes utilizados e tarefas delegadas
 
-Execução real com a ferramenta de subagentes da plataforma; nenhuma execução foi simulada. O detalhamento por tarefa (executor, modelo, tentativas, revisor) está em [build/REGISTRO_DELEGACAO.md](build/REGISTRO_DELEGACAO.md) e o quadro de dependências em [build/QUADRO_TAREFAS.md](build/QUADRO_TAREFAS.md).
+Execução real com a ferramenta de subagentes da plataforma; nenhuma execução foi simulada. O detalhamento por tarefa (executor, modelo, tentativas, revisor) está em [build/REGISTRO_DELEGACAO.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/REGISTRO_DELEGACAO.md) e o quadro de dependências em [build/QUADRO_TAREFAS.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/QUADRO_TAREFAS.md).
 
 | Grupo | Tarefas | Papéis | Executor |
 |---|---|---|---|
@@ -242,7 +225,7 @@ Estados no vocabulário da FORTRESS; evidência entre parênteses.
 | 9 | Modelo de orquestração multiagente utilizável | PASS | [AGENT_ORCHESTRATION.md](AGENT_ORCHESTRATION.md), T14 e exemplos EX02/EX03; o modelo foi aplicado na própria construção do pacote (E2). Não testado em projeto de terceiros |
 | 10 | Instruções de *fallback* sem agentes ou ferramentas | PASS | `SKILL.md` §11 e `AGENT_ORCHESTRATION.md` §13 (E1) |
 | 11 | Não há promessas de invulnerabilidade | PASS | Varredura de linguagem absoluta do validador sem ocorrências; nenhuma apontada pelos revisores (E2). A varredura usa padrões, não semântica |
-| 12 | Limitações, premissas e itens não verificados declarados | PASS | [Seção 9](#9-limitações-premissas-e-pendências), [DECISOES_PREMISSAS](build/DECISOES_PREMISSAS.md), estados do registro de referências (E1) |
+| 12 | Limitações, premissas e itens não verificados declarados | PASS | [Seção 9](#9-limitações-premissas-e-pendências), [DECISOES_PREMISSAS](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/DECISOES_PREMISSAS.md), estados do registro de referências (E1) |
 
 Critério de qualidade por módulo (14 itens do prompt): PASS — o validador confirma as 16 seções obrigatórias, na ordem, nos 20 módulos.
 
@@ -255,7 +238,7 @@ Critério de qualidade por módulo (14 itens do prompt): PASS — o validador co
 | Unicidade de IDs de requisito e referências a IDs inexistentes | Sem duplicatas; nenhuma referência a requisito inexistente em todo o pacote |
 | Vinculação de referências | Toda linha da seção 14 dos módulos aponta para um `REF-NNN` existente; nenhuma "pendente" ou "ausente" |
 | Coerência de prazos (SLA) com o núcleo | Verificação dirigida por expressão regular nos módulos; divergências encontradas foram tratadas pela remediação (DEC-027) |
-| Integridade do pacote | `MANIFEST.sha256` gerado sobre os arquivos de *runtime* (sem `build/`); conferível com `sha256sum -c MANIFEST.sha256` |
+| Integridade do pacote | `MANIFEST.sha256` gerado sobre os arquivos da skill (`skills/fortress/`); conferível com `sha256sum -c MANIFEST.sha256` |
 
 O validador verifica estrutura e consistência. Ele não verifica a correção técnica do conteúdo, que depende de revisão especializada.
 
@@ -269,7 +252,7 @@ O validador verifica estrutura e consistência. Ele não verifica a correção t
 | REV-D | Consistência do pacote (exemplos, templates, terminologia) | 54 | 10 | 43 corrigidos pelo revisor; 11 relatados e corrigidos pelo agente principal |
 | Agentes de templates e exemplos | Núcleo (uso prático) | 14 | — | 13 corrigidos, 1 aceito |
 
-Triagem completa e decisões: [build/ACHADOS_REVISAO.md](build/ACHADOS_REVISAO.md). Nenhum achado Crítico foi encontrado; os 16 Altos das revisões A–C e os 10 da revisão D foram corrigidos. As correções não passaram por reteste independente (pendência 1 da seção 9).
+Triagem completa e decisões: [build/ACHADOS_REVISAO.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/ACHADOS_REVISAO.md). Nenhum achado Crítico foi encontrado; os 16 Altos das revisões A–C e os 10 da revisão D foram corrigidos. As correções não passaram por reteste independente (pendência 1 da seção 9).
 
 ## 9. Limitações, premissas e pendências
 
@@ -285,7 +268,7 @@ Triagem completa e decisões: [build/ACHADOS_REVISAO.md](build/ACHADOS_REVISAO.m
 9. **Mapeamento para normas é indicativo**: não equivale a conformidade nem certificação.
 10. **Idioma:** apenas português do Brasil.
 
-**Premissas** (detalhe em [build/DECISOES_PREMISSAS.md](build/DECISOES_PREMISSAS.md)): público principal são agentes de codificação e equipes que os supervisionam; exemplos regulatórios priorizam o Brasil; nenhum sistema real foi testado na construção; datas de referência entre 2026-12-05 e 2026-12-11.
+**Premissas** (detalhe em [build/DECISOES_PREMISSAS.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/DECISOES_PREMISSAS.md)): público principal são agentes de codificação e equipes que os supervisionam; exemplos regulatórios priorizam o Brasil; nenhum sistema real foi testado na construção; datas de referência entre 2026-12-05 e 2026-12-11.
 
 **Pendências para a versão 1.0.0**
 1. Reteste independente das correções das revisões A, B e C **e da remoção do conteúdo jurídico (DEC-038)**, que foi feita depois das revisões e verificada apenas pelo validador e por varredura de termos.
@@ -300,9 +283,10 @@ Triagem completa e decisões: [build/ACHADOS_REVISAO.md](build/ACHADOS_REVISAO.m
 
 | Item | Caminho |
 |---|---|
-| Diretório do pacote no *workspace* | `/home/user/FORTRESS/` |
-| Arquivo compactado | `/home/user/FORTRESS-1.0.0-rc.1.zip` (contém o diretório `FORTRESS/` completo, inclusive `build/`) |
-| Repositório | `https://github.com/JustAVibeCodingAddict/fortress`, ramo `main` (conteúdo do pacote na raiz do repositório) |
-| Manifesto de integridade | `MANIFEST.sha256` (arquivos de *runtime*, sem `build/`) |
+| Diretório da skill no repositório | `skills/fortress/` (o que é instalado) |
+| Registros da construção | `docs/build/` (fora da skill; não necessários em *runtime*) |
+| Repositório | `https://github.com/JustAVibeCodingAddict/Fortress`, ramo `main` |
+| Pacote pronto para instalar | `fortress.zip` anexado à *release* do GitHub (contém a pasta `fortress/` com o `SKILL.md`) |
+| Manifesto de integridade | `MANIFEST.sha256` (arquivos da skill) |
 
 Instalação: ver [README §2](README.md#2-instalação).

@@ -8,7 +8,7 @@
 | Última atualização | 2026-12-11 |
 | Escopo | Como um agente principal decompõe, delega, integra e revisa trabalho de segurança com subagentes; segurança dos próprios agentes; *fallbacks* quando não há subagentes ou ferramentas |
 | Dependências | [SKILL.md](SKILL.md), [core/autorizacao-mudancas.md](core/autorizacao-mudancas.md), [core/evidencias-estados.md](core/evidencias-estados.md), [core/protocolo-respostas.md](core/protocolo-respostas.md), [T14](templates/T14-delegacao-quadro-tarefas.md), [M18](modules/M18-ia-llm-agentes.md) |
-| Origem | Amplia o requisito inicial em [build/spec/AGENT_ORCHESTRATION_original.md](build/spec/AGENT_ORCHESTRATION_original.md) sem reduzir seu escopo |
+| Origem | Amplia o requisito inicial em [build/spec/AGENT_ORCHESTRATION_original.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/main/docs/build/spec/AGENT_ORCHESTRATION_original.md) sem reduzir seu escopo |
 
 ## Sumário
 1. [Objetivo e princípios](#1-objetivo-e-princípios)

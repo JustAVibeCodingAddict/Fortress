@@ -1,0 +1,12 @@
+{
+  "name": "fortress",
+  "owner": { "name": "JustAVibeCodingAddict" },
+  "description": "Marketplace da skill FORTRESS (segurança de software e infraestrutura baseada em evidência).",
+  "plugins": [
+    {
+      "name": "fortress",
+      "source": "./",
+      "description": "Skill FORTRESS: triagem, autorização por classe de ação, gates G0-G7 e 20 módulos de segurança."
+    }
+  ]
+}

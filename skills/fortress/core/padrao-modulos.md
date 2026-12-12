@@ -27,7 +27,7 @@
 
 ## 1. Propósito
 
-Este documento é o **contrato** que mantém os 20 módulos consistentes entre si, mesmo quando escritos por agentes diferentes em paralelo. Ele define vocabulário, identificadores, estrutura, formato de requisito e fronteiras de tópicos. Em caso de conflito entre um módulo e este documento, **este documento prevalece** até que o agente principal registre uma decisão em contrário em `build/DECISOES_PREMISSAS.md`.
+Este documento é o **contrato** que mantém os 20 módulos consistentes entre si, mesmo quando escritos por agentes diferentes em paralelo. Ele define vocabulário, identificadores, estrutura, formato de requisito e fronteiras de tópicos. Em caso de conflito entre um módulo e este documento, **este documento prevalece** até que o agente principal registre uma decisão em contrário no registro de decisões do projeto (`docs/build/DECISOES_PREMISSAS.md` no repositório).
 
 As definições completas e as regras operacionais ficam nos demais arquivos de `core/`. Este arquivo traz o resumo canônico necessário para escrever módulos sem ambiguidade.
 
