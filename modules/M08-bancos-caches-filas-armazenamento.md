@@ -319,7 +319,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 #### DBS-C02 — Monitoramento de atividade de banco (DAM) e mascaramento dinâmico
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
-- **Aplicabilidade:** Bancos com dados `Restrito` em escala, exigência regulatória de monitoramento de atividade ou administradores de banco como ameaça considerada.
+- **Aplicabilidade:** Bancos com dados `Restrito` em escala, requisito de monitoramento de atividade ou administradores de banco como ameaça considerada.
 - **Requisito:** Implantar monitoramento de atividade de banco (agente/proxy/serviço do provedor) com regras para consultas anômalas (volume, horário, tabelas sensíveis, `SELECT *` em tabelas `Restrito`, exportações), alerta ao SIEM (M14) e retenção do registro fora do controle do DBA; aplicar mascaramento dinâmico a contas de suporte e analistas. Declarar limites: o DAM não substitui o menor privilégio e pode ser contornado por acesso ao armazenamento subjacente.
 - **Verificação:** ACT-1: ler regras, cobertura e destino dos logs; ACT-3 (com T12, em homologação): executar consulta de teste anômala e confirmar alerta e mascaramento.
 - **Evidência:** Regras e cobertura (E2); alerta e consulta de teste (E3).
@@ -331,8 +331,8 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 #### DBS-C03 — Imutabilidade e *object lock* para dados e logs críticos
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Logs de auditoria, evidências, registros regulatórios ou dados cujo apagamento por invasor/ransomware cause impacto alto; exigência de retenção imutável.
-- **Requisito:** Habilitar versionamento e *object lock*/retenção imutável (modo *compliance* ou *governance* conforme o risco) em *buckets* críticos, com administração separada (conta distinta) e proibição de desativar a proteção sem aprovação dupla; coordenar prazos com M15 e M16. Registrar o risco de armazenar dado pessoal imutável além do prazo e o procedimento de exclusão legal (*crypto-shredding*, M07).
+- **Aplicabilidade:** Logs de auditoria, evidências, registros críticos ou dados cujo apagamento por invasor/ransomware cause impacto alto; necessidade de retenção imutável.
+- **Requisito:** Habilitar versionamento e *object lock*/retenção imutável (modo *compliance* ou *governance* conforme o risco) em *buckets* críticos, com administração separada (conta distinta) e proibição de desativar a proteção sem aprovação dupla; coordenar prazos técnicos com M15 e M16. Registrar o risco de armazenar dado pessoal imutável além do prazo e o procedimento técnico de exclusão (*crypto-shredding*, M07).
 - **Verificação:** ACT-2: consultar configuração de versionamento, *lock* e período; ACT-3 (com T12, em *bucket* de teste): tentar apagar objeto bloqueado e confirmar recusa.
 - **Evidência:** Configuração do *lock* (E2); teste de exclusão negado (E3).
 - **PASS:** *Lock* ativo, período definido e exclusão negada durante a retenção.
@@ -454,7 +454,7 @@ As regras de redação seguem [evidencias-estados.md](../core/evidencias-estados
 
 **Não pode ser excepcionado:** acesso público/anônimo a serviço com dado `Confidencial`/`Restrito`; credencial padrão em serviço exposto; chave de serviço de BaaS em código cliente; regra de BaaS aberta com dados reais; aplicação como superusuário em *tenant* compartilhado; acesso de produção com credencial compartilhada permanente.
 
-**Aprovação:** autoridade mínima conforme a tabela de [risco-excecoes.md](../core/risco-excecoes.md) §8 (por severidade residual e perfil). Este módulo acrescenta: o responsável técnico do serviço é consultado e, quando houver dado pessoal, o encarregado (DPO); o agente redige a exceção e nunca a aprova.
+**Aprovação:** autoridade mínima conforme a tabela de [risco-excecoes.md](../core/risco-excecoes.md) §8 (por severidade residual e perfil). Este módulo acrescenta: o responsável técnico do serviço é consultado; o agente redige a exceção e nunca a aprova.
 
 **Escalonar** imediatamente ao responsável pelo sistema e ao Chief Security Architect, com acionamento de M14: serviço de dados exposto sem autenticação com dados reais (possível comprometimento prévio), indício de exfiltração, credencial de BaaS/administração exposta (com M07 para revogação), perda de isolamento entre *tenants* (com M16 para avaliação de notificação).
 

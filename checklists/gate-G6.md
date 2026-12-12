@@ -170,8 +170,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [SCM-018](../modules/M13-cadeia-suprimentos-dependencias.md#scm-018--resposta-a-componente-ou-pacote-comprometido) | Resposta a componente ou pacote comprometido | OBRIG. | P1, P2, P3 |  |  |  |
 | [SCM-019](../modules/M13-cadeia-suprimentos-dependencias.md#scm-019--publicação-segura-em-registries-públicos-contas-tokens-e-proveniência) | Publicação segura em registries públicos (contas, tokens e proveniência) | OBRIG. | P2, P3 |  |  |  |
 | [SCM-C03](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c03--builds-reproduzíveis) | Builds reproduzíveis | COND. | P3 |  |  |  |
-| [SCM-C05](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c05--conformidade-de-licenças-oss) | Conformidade de licenças OSS | COND. | P2, P3 |  |  |  |
-| [SCM-C07](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c07--requisitos-de-fabricante-sob-o-eu-cyber-resilience-act) | Requisitos de fabricante sob o EU Cyber Resilience Act | COND. | P2, P3 |  |  |  |
+| [SCM-C05](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c05--inventário-técnico-de-licenças-oss) | Inventário técnico de licenças OSS | COND. | P2, P3 |  |  |  |
 
 ## M14 — DET
 
@@ -183,7 +182,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [DET-019](../modules/M14-logging-deteccao-resposta.md#det-019--playbooks-por-cenário) | Playbooks por cenário | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-020](../modules/M14-logging-deteccao-resposta.md#det-020--preservação-de-evidências-e-cadeia-de-custódia) | Preservação de evidências e cadeia de custódia | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-021](../modules/M14-logging-deteccao-resposta.md#det-021--contenção-autorizada-e-papel-do-agente-de-ia) | Contenção autorizada e papel do agente de IA | OBRIG. | P1, P2, P3 |  |  |  |
-| [DET-022](../modules/M14-logging-deteccao-resposta.md#det-022--comunicação-e-notificação-de-incidentes) | Comunicação e notificação de incidentes | OBRIG. | P1, P2, P3 |  |  |  |
+| [DET-022](../modules/M14-logging-deteccao-resposta.md#det-022--comunicação-de-incidentes) | Comunicação de incidentes | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-C02](../modules/M14-logging-deteccao-resposta.md#det-c02--cobertura-24x7-por-equipe-interna-ou-mssp) | Cobertura 24x7 por equipe interna ou MSSP | COND. | P2, P3 |  |  |  |
 | [DET-C04](../modules/M14-logging-deteccao-resposta.md#det-c04--capacidade-forense-pré-autorizada) | Capacidade forense pré-autorizada | COND. | P2, P3 |  |  |  |
 | [DET-C05](../modules/M14-logging-deteccao-resposta.md#det-c05--automação-de-resposta-soar) | Automação de resposta (SOAR) | COND. | P2, P3 |  |  |  |

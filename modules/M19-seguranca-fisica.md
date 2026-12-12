@@ -48,12 +48,12 @@
 - Hardening, cifra de disco e gestão de laptops, celulares e demais *endpoints*: M09.
 - Técnica de sanitização e destruição de mídia (método, verificação): M07. Aqui só a exigência de decisão, custódia e prova.
 - Backup, continuidade e recuperação de desastres: M15. Logs, detecção e resposta (mecanismo): M14.
-- Avaliação geral de fornecedores e contratos: M17 (aqui só a garantia específica de colocation e instalações).
-- Base legal do tratamento de imagens de CFTV e dados de crachá: M16.
+- Avaliação técnica geral de fornecedores: M17 (aqui só a garantia específica de colocation e instalações).
+- Aspectos jurídicos de CFTV e dados de crachá: fora do escopo da skill. Minimização técnica de dados pessoais: M16.
 
 **Sistemas abrangidos:** salas de servidores, armários de rede, sites de borda e filiais, *colocation*, escritórios com equipamentos de rede ou de telefonia, infraestrutura de OT/IoT instalada fisicamente e unidades de armazenamento de mídias.
 
-**Aviso de limite.** Esta FORTRESS não oferece parecer jurídico. Instalações físicas envolvem leis de trabalho, privacidade (CFTV, biometria), prevenção de incêndio e contratos com administração predial. Testes físicos reais não são executados pelo agente sem T12 e aprovação jurídica e predial.
+**Aviso de limite.** Esta FORTRESS cobre somente segurança técnica; temas jurídicos (trabalho, privacidade, contratos prediais) estão fora do escopo da skill. Testes físicos reais não são executados pelo agente sem T12 e aprovação predial.
 
 ## 2. Ameaças e riscos cobertos
 
@@ -116,7 +116,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Instalações com áreas técnicas que recebam visitantes, prestadores, entregadores e técnicos de fornecedores.
-- **Requisito:** Registrar todo visitante e prestador que entre em área técnica (nome, empresa, anfitrião, motivo, hora de entrada e saída, documento conferido conforme a lei), emitir identificação visível e temporária e escoltar o tempo todo por colaborador autorizado. Proibir acesso desacompanhado de prestador sem autorização por escrito do responsável e prazo. Manter o registro por 12 meses no mínimo, ou o prazo definido pelo M16.
+- **Requisito:** Registrar todo visitante e prestador que entre em área técnica (nome, empresa, anfitrião, motivo, hora de entrada e saída, documento conferido), emitir identificação visível e temporária e escoltar o tempo todo por colaborador autorizado. Proibir acesso desacompanhado de prestador sem autorização por escrito do responsável e prazo. Manter o registro por 12 meses no mínimo, ou o prazo definido pela organização.
 - **Verificação:** ACT-1: ler o registro de visitantes de 3 meses e confirmar anfitrião e saída em uma amostra de 10 entradas; verificar política de escolta.
 - **Evidência:** Registro de visitantes, redigido (E1); política de escolta (E1).
 - **PASS:** Toda entrada amostrada tem registro completo, escolta registrada, e prestadores autorizados por escrito.
@@ -140,13 +140,13 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Entradas de data centers, salas técnicas e áreas de equipamentos críticos, nas instalações sob controle da organização.
-- **Requisito:** Instalar câmeras que cubram as entradas e os corredores de acesso às áreas técnicas, com visão sem pontos cegos óbvios para as portas, registrando em armazenamento com acesso restrito. Definir retenção por finalidade (referência inicial: 30 a 90 dias, ajustada pelo jurídico e pelo M16), sinalização de monitoramento, acesso às imagens por papel nomeado e preservação por *hold* quando houver incidente. Sincronizar relógios com a fonte de tempo corporativa e testar a gravação mensalmente. Não instalar câmeras em áreas de privacidade.
+- **Requisito:** Instalar câmeras que cubram as entradas e os corredores de acesso às áreas técnicas, com visão sem pontos cegos óbvios para as portas, registrando em armazenamento com acesso restrito. Definir retenção por finalidade (referência inicial: 30 a 90 dias, ajustada pela necessidade da organização e pelo M16), sinalização de monitoramento, acesso às imagens por papel nomeado e preservação para investigação quando houver incidente. Sincronizar relógios com a fonte de tempo corporativa e testar a gravação mensalmente. Não instalar câmeras em áreas de privacidade.
 - **Verificação:** ACT-1: ler a política de CFTV, a retenção e a lista de acessos; ACT-2: observar uma gravação de teste e a data mais antiga disponível, conferindo a retenção definida.
-- **Evidência:** Política e base legal registradas com o M16 (E1); captura de gravação recente com carimbo de tempo, redigida (E2).
-- **PASS:** Câmeras cobrem as entradas, gravação dentro da retenção definida, acesso restrito e política aprovada pelo jurídico.
+- **Evidência:** Política de CFTV (E1); captura de gravação recente com carimbo de tempo, redigida (E2).
+- **PASS:** Câmeras cobrem as entradas, gravação dentro da retenção definida, acesso restrito e política aprovada pelo responsável.
 - **FAIL:** Entrada sem cobertura, gravação inexistente ou retenção fora da política, ou câmera em área de privacidade. PARTIAL quando a gravação existe mas o teste mensal não é feito.
 - **Gates:** G1, G7
-- **Referências:** ISO/IEC 27002:2022 (7.4); NIST SP 800-53 Rev. 5 (PE-6); LGPD (princípios de finalidade e necessidade)
+- **Referências:** ISO/IEC 27002:2022 (7.4); NIST SP 800-53 Rev. 5 (PE-6)
 
 #### PHY-006 — Energia, UPS, geradores e refrigeração
 - **Nível:** OBRIGATÓRIO
@@ -212,10 +212,10 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Equipamento da organização em colocation, *hosting* dedicado, sala de terceiros ou edifício compartilhado, e uso de provedor cloud (garantia por atestação).
-- **Requisito:** Obter e conferir a atestação de segurança física do operador (ISO/IEC 27001 com escopo da instalação específica, SOC 2 Tipo II com critérios aplicáveis, ou relatório equivalente), verificando escopo, período e exceções conforme TPR-004; contratar e registrar: controle de acesso por cliente (gaiola ou rack trancado), lista de pessoas autorizadas com revisão, registro de entradas e acesso a imagens quando houver incidente, notificação de incidentes físicos (prazo conforme TPR-006), regras de "mãos remotas" (*remote hands*) com ordem de serviço escrita, e devolução ou destruição na saída. Visitas de auditoria às instalações exigem autorização do operador (TPR-018).
-- **Verificação:** ACT-1: ler atestação, contrato e lista de pessoas autorizadas; comparar o endereço do rack ao escopo da atestação.
-- **Evidência:** Atestação com escopo conferido (E1); contrato e lista autorizada (E1).
-- **PASS:** Atestação vigente com escopo da instalação, cláusulas de acesso e notificação contratadas, lista de pessoas revisada.
+- **Requisito:** Obter e conferir a atestação de segurança física do operador (ISO/IEC 27001 com escopo da instalação específica, SOC 2 Tipo II com critérios aplicáveis, ou relatório equivalente), verificando escopo, período e exceções conforme TPR-004; exigir e registrar: controle de acesso por cliente (gaiola ou rack trancado), lista de pessoas autorizadas com revisão, registro de entradas e acesso a imagens quando houver incidente, notificação de incidentes físicos (prazo conforme TPR-006), regras de "mãos remotas" (*remote hands*) com ordem de serviço escrita, e devolução ou destruição na saída. Visitas de auditoria às instalações exigem autorização do operador (TPR-018).
+- **Verificação:** ACT-1: ler atestação, requisitos de acesso e lista de pessoas autorizadas; comparar o endereço do rack ao escopo da atestação.
+- **Evidência:** Atestação com escopo conferido (E1); requisitos de acesso e lista autorizada (E1).
+- **PASS:** Atestação vigente com escopo da instalação, requisitos de acesso e notificação acordados, lista de pessoas revisada.
 - **FAIL:** Rack em instalação fora do escopo da atestação sem decisão, ou ausência de lista de autorizados e de registro de acesso. PARTIAL quando a atestação existe mas com período vencido.
 - **Gates:** G1, G7
 - **Referências:** ISO/IEC 27002:2022 (5.22, 7.1); CSA CCM v4.1; NIST SP 800-161 Rev. 1
@@ -224,7 +224,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Qualquer instalação com ativos do escopo.
-- **Requisito:** Documentar procedimento para eventos físicos (acesso não autorizado, equipamento ou mídia desaparecido, lacre violado, dano ambiental, ameaça à segurança de pessoas), com: contatos e responsável 24x7, prioridade para a segurança de pessoas, preservação de imagens de CFTV e registros de acesso, isolamento de equipamento suspeito sem desligá-lo se possível, acionamento de polícia e seguradora por pessoa autorizada, avaliação de comprometimento de dados e acionamento do M14 e do M16 (notificação). Exercitar o procedimento a cada 12 meses (mesa ou simulação sem risco).
+- **Requisito:** Documentar procedimento para eventos físicos (acesso não autorizado, equipamento ou mídia desaparecido, lacre violado, dano ambiental, ameaça à segurança de pessoas), com: contatos e responsável 24x7, prioridade para a segurança de pessoas, preservação de imagens de CFTV e registros de acesso, isolamento de equipamento suspeito sem desligá-lo se possível, acionamento de polícia e seguradora por pessoa autorizada, avaliação de comprometimento de dados e acionamento do M14. Exercitar o procedimento a cada 12 meses (mesa ou simulação sem risco).
 - **Verificação:** ACT-1: ler o procedimento, contatos e o relatório do último exercício; confirmar que o evento físico é uma categoria do plano de resposta (M14).
 - **Evidência:** Procedimento com contatos válidos (E1); relatório do exercício (E1).
 - **PASS:** Procedimento e contatos vigentes, categoria no plano de incidentes e exercício dentro de 12 meses.
@@ -299,7 +299,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Backups em fita, discos removíveis ou cofres externos fora do local principal.
 - **Requisito:** Cifrar as mídias (M07), usar contêineres lacrados, inventariar por número de série, armazenar em cofre ou instalação com controle de acesso e ambiental equivalentes aos de PHY-002 a PHY-007, e restaurar uma amostra a cada 12 meses (M15). Registrar a cadeia de custódia conforme PHY-009.
-- **Verificação:** ACT-1: ler inventário de mídias, contrato do cofre e registros de restauração de amostra.
+- **Verificação:** ACT-1: ler inventário de mídias, acordo do cofre e registros de restauração de amostra.
 - **Evidência:** Inventário (E1); relatório de restauração (E3).
 - **PASS:** Mídias cifradas e inventariadas, local com controles verificados e amostra restaurada no prazo.
 - **FAIL:** Mídia de backup com dados em claro fora do local, ou inventário divergente.
@@ -311,7 +311,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 ### 6.1 Secure Build
 
 1. **Determinar aplicabilidade (`ACT-0`/`ACT-1`).** Listar instalações e ativos físicos no T01 e T02; aplicar PHY-001 e registrar `NOT_APPLICABLE` justificado para ambientes 100% cloud/SaaS, com a atestação do provedor (TPR-004). Gate G1.
-2. **Escolher o local e o provedor (`ACT-1`).** Preferir colocation ou cloud com atestação de escopo adequado (PHY-011). ⛔ PARE: contrato e escolha de instalação são decisões humanas (jurídico, compras).
+2. **Escolher o local e o provedor (`ACT-1`).** Preferir colocation ou cloud com atestação de escopo adequado (PHY-011). ⛔ PARE: contrato e escolha de instalação são decisões humanas (responsável e compras).
 3. **Projetar controles (`ACT-4`).** Definir zonas, lista de acesso, CFTV, energia e refrigeração, supressão de incêndio, racks e custódia (PHY-002 a PHY-009) com o responsável predial. Artefato: T02, T04.
 4. **Implantar o equipamento.** Receber com conferência de série e lacre (PHY-009); instalar em rack trancado e desativar portas livres (PHY-008). Mudança em instalação existente em operação é `ACT-6` (T07, T08).
 5. **Definir descarte e resposta (`ACT-0`).** Registrar PHY-010 e PHY-012, com contatos e exercício anual.
@@ -339,7 +339,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 | Consulta de rede | Estado de portas de *switch*, inventário de dispositivos conectados | ACT-2 | Consulta *read-only* autorizada; descobrir dispositivo desconhecido |
 | Atestações de operadores | ISO/IEC 27001, SOC 2 Tipo II, relatórios de colocation | ACT-1 | Ver TPR-004; atestação é `E1` sobre o operador |
 | Gestão de ativos | CMDB, planilhas de série e lacre | ACT-1 | Qualidade depende da reconciliação |
-| Testes físicos de penetração | Equipe especializada contratada | ACT-3 | Somente T12, parecer jurídico e autorização predial; fora do alcance do agente sem aprovações |
+| Testes físicos de penetração | Equipe especializada contratada | ACT-3 | Somente T12 e autorização predial; fora do alcance do agente sem aprovações |
 
 ## 8. Evidências esperadas
 
@@ -374,7 +374,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 
 **Não pode ser excepcionado:** descarte sem sanitização comprovada; equipamento com dados em instalação sem controle algum de acesso; teste físico sem T12 e autorizações; acesso desacompanhado de visitantes em sala crítica sem aprovação.
 
-**Aprovação:** conforme a tabela da seção 8 de core/risco-excecoes.md (severidade residual × perfil), sem reescrevê-la; pode ser mais restritivo (p. ex., autoridade de risco para data center ou sala com dados críticos). **Escalar:** evento físico com suspeita de comprometimento aciona PHY-012, M14 e jurídico; riscos à segurança de pessoas têm prioridade absoluta e vão aos responsáveis de segurança patrimonial e às autoridades.
+**Aprovação:** conforme a tabela da seção 8 de core/risco-excecoes.md (severidade residual × perfil), sem reescrevê-la; pode ser mais restritivo (p. ex., autoridade de risco para data center ou sala com dados críticos). **Escalar:** evento físico com suspeita de comprometimento aciona PHY-012, M14; riscos à segurança de pessoas têm prioridade absoluta e vão aos responsáveis de segurança patrimonial e às autoridades.
 
 ## 11. Riscos de implementação e rollback
 
@@ -386,7 +386,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 | Desativar portas livres de *switch* | Impede conexões legítimas | Inventário prévio; processo para reativar | Reativar a porta por T07 simples |
 | Instalar CFTV e retenção | Passivo de privacidade e armazenamento | Avaliação com M16; sinalização; limitar áreas | Desligar câmeras fora de política |
 | Mover equipamento entre locais | Perda, dano ou adulteração | Custódia, lacre, cifra, transporte rastreável | Cancelar a movimentação e restaurar de backup |
-| Sanitizar mídia | Perda irreversível de dados | Confirmar cópia e retenção legal antes (⛔ PARE) | Irreversível: não há rollback; exigir T07 antes |
+| Sanitizar mídia | Perda irreversível de dados | Confirmar cópia e retenção necessária antes (⛔ PARE) | Irreversível: não há rollback; exigir T07 antes |
 
 ## 12. Exemplos seguros e anti-padrões
 
@@ -432,7 +432,6 @@ Artefatos: T02 atualizado, hipótese F-001 (mídias de backup possivelmente sem 
 - CIS Controls v8.1 — CIS — https://www.cisecurity.org/controls/v8-1 — registro: REF-046. Inventário e controle de acesso.
 - CSA Cloud Controls Matrix v4.1 — Cloud Security Alliance — https://cloudsecurityalliance.org/artifacts/cloud-controls-matrix-v4-1 — registro: REF-056. Garantia de provedores cloud e colocation.
 - PCI DSS v4.0.1 (Requisito 9) — PCI Security Standards Council — https://www.pcisecuritystandards.org/document_library/ — registro: REF-084. Controle de acesso físico quando há dados de cartão.
-- LGPD, Lei 13.709/2018 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Finalidade e necessidade em CFTV e crachás.
 - MITRE ATT&CK v20 — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnicas de acesso físico e hardware adicionado na seção 2.
 
 ## 15. Relações com outros módulos
@@ -445,7 +444,7 @@ Artefatos: T02 atualizado, hipótese F-001 (mídias de backup possivelmente sem 
 | M10 Redes | Desativação de portas livres e controle de acesso à rede | PHY-008 |
 | M14 Detecção e resposta | Registros de acesso, incidentes físicos | PHY-004, PHY-012 |
 | M15 Resiliência | RTO, energia, backup externo | PHY-006, PHY-C03, PHY-C04 |
-| M16 Privacidade | Base legal e retenção de CFTV, crachás e visitantes | PHY-003, PHY-005 |
+| M16 Privacidade | Minimização e retenção técnica de CFTV, crachás e visitantes | PHY-003, PHY-005 |
 | M17 Terceiros | Atestação do operador, mãos remotas, autorização de testes | PHY-011, PHY-014 |
 | M20 Testes | Regras de teste físico, T12 e evidências | PHY-014 |
 

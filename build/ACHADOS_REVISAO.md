@@ -123,3 +123,14 @@ Pendência registrada: o prefixo `RB-` dos achados de revisão colide com o de p
 
 Após as correções: validação completa com 0 erros e 0 avisos.
 
+## 6. Mudança de escopo: segurança técnica apenas (DEC-038, 2026-12-12)
+
+Decisão do usuário: a skill não trata de questões jurídicas nem de conformidade legal. Executada por quatro agentes de edição (módulos M01/M16; M04, M14, M15, M17–M20; M02, M03, M05–M13; exemplos, templates, referências, glossário e matrizes), mais o agente principal no núcleo.
+
+- **Requisitos removidos (inteiramente jurídicos):** M01 GOV-009; M16 PRV-002, -004, -006, -007, -009, -014, -015, -C02, -C05; M13 SCM C07 (CRA); M17 TPR C01 (DORA). Os demais requisitos jurídicos foram reescritos como controles técnicos equivalentes (ex.: M16 PRV-004, localizar/exportar/excluir tecnicamente com propagação a *cache*, índices e *backups*).
+- **Renumeração** para eliminar buracos, com troca em duas fases em todo o pacote: GOV-010…016 → 009…015; PRV-003…021 → 002…014 (e condicionais C03, C04, C06 → C02, C03, C04); TPR-C02…C05 → C01…C04.
+- **Referências:** 14 entradas legais retiradas do registro (IDs não reaproveitados).
+- **Papel** "Privacy & Compliance" renomeado para "Data Protection & Governance".
+- Os arquivos `build/reviews/REV-*.md` e as seções anteriores deste documento citam os IDs da época e **não foram atualizados** (registro histórico).
+- Verificação: validador com 0 erros e 0 avisos (511 requisitos); varredura de termos jurídicos sem ocorrências fora das frases "fora do escopo da skill". Sem revisão independente desta mudança.
+

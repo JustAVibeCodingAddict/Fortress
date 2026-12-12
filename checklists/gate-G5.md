@@ -12,8 +12,8 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 |---|---|---|---|---|---|---|
 | [GOV-007](../modules/M01-governanca-risco-politicas.md#gov-007--processo-periódico-de-gestão-de-riscos-com-registro-t04) | Processo periódico de gestão de riscos com registro T04 | OBRIG. | P1, P2, P3 |  |  |  |
 | [GOV-008](../modules/M01-governanca-risco-politicas.md#gov-008--aceite-de-risco-e-exceções-com-autoridade-e-prazo) | Aceite de risco e exceções com autoridade e prazo | OBRIG. | P1, P2, P3 |  |  |  |
-| [GOV-014](../modules/M01-governanca-risco-politicas.md#gov-014--política-de-divulgação-de-vulnerabilidades-vdp-e-securitytxt) | Política de divulgação de vulnerabilidades (VDP) e security.txt | OBRIG. | P1, P2, P3 |  |  |  |
-| [GOV-015](../modules/M01-governanca-risco-politicas.md#gov-015--ligação-com-auditoria-e-acompanhamento-de-achados) | Ligação com auditoria e acompanhamento de achados | OBRIG. | P2, P3 |  |  |  |
+| [GOV-013](../modules/M01-governanca-risco-politicas.md#gov-013--política-de-divulgação-de-vulnerabilidades-vdp-e-securitytxt) | Política de divulgação de vulnerabilidades (VDP) e security.txt | OBRIG. | P1, P2, P3 |  |  |  |
+| [GOV-014](../modules/M01-governanca-risco-politicas.md#gov-014--ligação-com-auditoria-e-acompanhamento-de-achados) | Ligação com auditoria e acompanhamento de achados | OBRIG. | P2, P3 |  |  |  |
 | [GOV-C06](../modules/M01-governanca-risco-politicas.md#gov-c06--programa-de-recompensa-por-vulnerabilidades) | Programa de recompensa por vulnerabilidades | COND. | P3 |  |  |  |
 
 ## M02 — TMA
@@ -224,22 +224,17 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | ID | Requisito | Nível | Perfis | Estado | Evidência | Observações |
 |---|---|---|---|---|---|---|
 | [PRV-001](../modules/M16-privacidade-protecao-dados.md#prv-001--privacidade-por-concepção-e-por-padrão-com-linddun) | Privacidade por concepção e por padrão com LINDDUN | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-003](../modules/M16-privacidade-protecao-dados.md#prv-003--necessidade-e-minimização-de-dados) | Necessidade e minimização de dados | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-004](../modules/M16-privacidade-protecao-dados.md#prv-004--transparência-aviso-de-privacidade) | Transparência: aviso de privacidade | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-006](../modules/M16-privacidade-protecao-dados.md#prv-006--ripddpia-gatilhos-e-conteúdo-mínimo) | RIPD/DPIA: gatilhos e conteúdo mínimo | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-007](../modules/M16-privacidade-protecao-dados.md#prv-007--processo-de-atendimento-a-direitos-dos-titulares) | Processo de atendimento a direitos dos titulares | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-008](../modules/M16-privacidade-protecao-dados.md#prv-008--execução-técnica-dos-direitos-localizar-exportar-corrigir-e-excluir) | Execução técnica dos direitos: localizar, exportar, corrigir e excluir | OBRIG. | P2, P3 |  |  |  |
-| [PRV-009](../modules/M16-privacidade-protecao-dados.md#prv-009--consentimento-granular-informado-e-revogável) | Consentimento granular, informado e revogável | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-010](../modules/M16-privacidade-protecao-dados.md#prv-010--cookies-e-rastreadores) | Cookies e rastreadores | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-011](../modules/M16-privacidade-protecao-dados.md#prv-011--retenção-e-eliminação-de-dados-pessoais) | Retenção e eliminação de dados pessoais | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-012](../modules/M16-privacidade-protecao-dados.md#prv-012--anonimização-e-pseudonimização-decisão-e-risco-de-reidentificação) | Anonimização e pseudonimização: decisão e risco de reidentificação | OBRIG. | P2, P3 |  |  |  |
-| [PRV-017](../modules/M16-privacidade-protecao-dados.md#prv-017--dados-de-crianças-e-adolescentes) | Dados de crianças e adolescentes | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-018](../modules/M16-privacidade-protecao-dados.md#prv-018--dados-pessoais-sensíveis-e-categorias-especiais) | Dados pessoais sensíveis e categorias especiais | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-019](../modules/M16-privacidade-protecao-dados.md#prv-019--privacidade-em-logs-telemetria-e-analytics) | Privacidade em logs, telemetria e analytics | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-020](../modules/M16-privacidade-protecao-dados.md#prv-020--dados-pessoais-em-ambientes-de-teste-e-desenvolvimento) | Dados pessoais em ambientes de teste e desenvolvimento | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-021](../modules/M16-privacidade-protecao-dados.md#prv-021--privacidade-em-ia-base-legal-minimização-e-uso-de-dados-para-treinamento) | Privacidade em IA: base legal, minimização e uso de dados para treinamento | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-002](../modules/M16-privacidade-protecao-dados.md#prv-002--necessidade-e-minimização-de-dados) | Necessidade e minimização de dados | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-004](../modules/M16-privacidade-protecao-dados.md#prv-004--execução-técnica-de-localizar-exportar-corrigir-e-excluir-dados-de-um-titular) | Execução técnica de localizar, exportar, corrigir e excluir dados de um titular | OBRIG. | P2, P3 |  |  |  |
+| [PRV-005](../modules/M16-privacidade-protecao-dados.md#prv-005--inventário-e-controle-técnico-de-cookies-sdks-e-rastreadores) | Inventário e controle técnico de cookies, SDKs e rastreadores | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-006](../modules/M16-privacidade-protecao-dados.md#prv-006--retenção-e-exclusão-técnica-de-dados-pessoais) | Retenção e exclusão técnica de dados pessoais | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-007](../modules/M16-privacidade-protecao-dados.md#prv-007--anonimização-e-pseudonimização-avaliação-técnica-de-reidentificação) | Anonimização e pseudonimização: avaliação técnica de reidentificação | OBRIG. | P2, P3 |  |  |  |
+| [PRV-010](../modules/M16-privacidade-protecao-dados.md#prv-010--salvaguardas-técnicas-para-dados-de-menores) | Salvaguardas técnicas para dados de menores | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-011](../modules/M16-privacidade-protecao-dados.md#prv-011--controles-técnicos-para-dados-pessoais-sensíveis) | Controles técnicos para dados pessoais sensíveis | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-012](../modules/M16-privacidade-protecao-dados.md#prv-012--privacidade-em-logs-telemetria-e-analytics) | Privacidade em logs, telemetria e analytics | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-013](../modules/M16-privacidade-protecao-dados.md#prv-013--dados-pessoais-em-ambientes-de-teste-e-desenvolvimento) | Dados pessoais em ambientes de teste e desenvolvimento | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-014](../modules/M16-privacidade-protecao-dados.md#prv-014--privacidade-técnica-em-sistemas-de-ia) | Privacidade técnica em sistemas de IA | OBRIG. | P1, P2, P3 |  |  |  |
 | [PRV-C01](../modules/M16-privacidade-protecao-dados.md#prv-c01--linddun-aprofundado-para-sistemas-de-alto-risco) | LINDDUN aprofundado para sistemas de alto risco | COND. | P2, P3 |  |  |  |
-| [PRV-C02](../modules/M16-privacidade-protecao-dados.md#prv-c02--plataforma-de-gestão-de-consentimento-e-preferências) | Plataforma de gestão de consentimento e preferências | COND. | P2, P3 |  |  |  |
 
 ## M17 — TPR
 
@@ -262,7 +257,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [AIS-009](../modules/M18-ia-llm-agentes.md#ais-009--sandbox-para-execução-de-código-e-ferramentas-arriscadas) | Sandbox para execução de código e ferramentas arriscadas | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-010](../modules/M18-ia-llm-agentes.md#ais-010--segredos-nunca-em-prompts-system-prompt-não-é-segredo-nem-controle) | Segredos nunca em prompts; system prompt não é segredo nem controle | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-011](../modules/M18-ia-llm-agentes.md#ais-011--dados-sensíveis-em-prompts-logs-e-provedores) | Dados sensíveis em prompts, logs e provedores | OBRIG. | P1, P2, P3 |  |  |  |
-| [AIS-012](../modules/M18-ia-llm-agentes.md#ais-012--sem-treinamento-ou-ajuste-com-dados-de-clientes-sem-base-legal) | Sem treinamento ou ajuste com dados de clientes sem base legal | OBRIG. | P1, P2, P3 |  |  |  |
+| [AIS-012](../modules/M18-ia-llm-agentes.md#ais-012--sem-treinamento-ou-ajuste-com-dados-de-clientes-sem-decisão-registrada) | Sem treinamento ou ajuste com dados de clientes sem decisão registrada | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-013](../modules/M18-ia-llm-agentes.md#ais-013--rag-com-autorização-por-documento-aplicada-na-recuperação) | RAG com autorização por documento aplicada na recuperação | OBRIG. | P1, P2, P3 |  |  |  |
 | [AIS-014](../modules/M18-ia-llm-agentes.md#ais-014--isolamento-multi-tenant-e-integridade-de-índices-memórias-e-dados-de-ajuste) | Isolamento multi-tenant e integridade de índices, memórias e dados de ajuste | OBRIG. | P2, P3 |  |  |  |
 | [AIS-015](../modules/M18-ia-llm-agentes.md#ais-015--cadeia-de-suprimentos-de-modelos-proveniência-formato-seguro-e-versões-fixadas) | Cadeia de suprimentos de modelos: proveniência, formato seguro e versões fixadas | OBRIG. | P1, P2, P3 |  |  |  |

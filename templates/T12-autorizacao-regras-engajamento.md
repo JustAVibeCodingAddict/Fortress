@@ -7,7 +7,7 @@
 | Finalidade | Autorizar por escrito testes `ACT-3` (e `ACT-2` formal em `P3`) com alvos, limites, janela, contatos e critérios de parada |
 | Quando usar | Antes de qualquer teste intrusivo; `G0` (autorização), `G5`, `G7` (testes de restauração e detecção); `ACT-2` em `P2` aceita versão simplificada |
 | Quem preenche | Agente prepara; autorizador e executor completam (pode ser preenchido no chat, com todos os campos) |
-| Quem aprova | Autorizador com autoridade sobre o ativo; `P3`: também liderança de segurança e jurídico/RH quando aplicável |
+| Quem aprova | Autorizador com autoridade sobre o ativo; `P3`: também liderança de segurança |
 | Relacionados | [autorizacao-mudancas.md](../core/autorizacao-mudancas.md#5-validação-da-autorização-antes-de-agir), [proibições](../core/autorizacao-mudancas.md#4-proibições-absolutas), [T01](T01-intake-projeto.md), [T09](T09-plano-testes.md), [T13](T13-registro-incidente.md) |
 
 ## Instruções de preenchimento
@@ -67,7 +67,6 @@ Proibições absolutas: PRH-01 a PRH-12 de [autorizacao-mudancas.md](../core/aut
 | Contato de emergência (24 h na janela) | <papel/canal> |
 | Aviso ao SOC/MSSP | <feito em ...> |
 | Aviso a provedores / política de testes conferida | <provedor, política, data> |
-| Aprovação jurídica / RH (se aplicável) | <nome/papel, data / N-A: motivo> |
 
 ## 6. Critérios de parada, relatório e limpeza
 
@@ -84,7 +83,7 @@ Proibições absolutas: PRH-01 a PRH-12 de [autorizacao-mudancas.md](../core/aut
 |---|---|---|---|
 | Autorizador | <...> | <...> | <...> |
 | Executor | <...> | <...> | <...> |
-| Segurança / jurídico (P3) | <...> | <...> | <...> |
+| Segurança (P3) | <...> | <...> | <...> |
 
 ## Exemplo mínimo preenchido
 

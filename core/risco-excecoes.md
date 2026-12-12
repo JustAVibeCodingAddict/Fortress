@@ -176,7 +176,6 @@ Regras:
 
 - As proibições absolutas PRH-01 a PRH-12 de [autorizacao-mudancas.md](autorizacao-mudancas.md#4-proibições-absolutas).
 - Falsificar evidências, estados ou datas; apresentar `NOT_TESTED`/`BLOCKED` como `PASS`.
-- Obrigações legais e regulatórias (ex.: prazos legais de comunicação de incidentes): aprovação interna não as dispensa.
 
 ## 11. Risco residual
 

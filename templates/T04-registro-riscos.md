@@ -6,7 +6,7 @@
 | Versão | 1.0.0-rc.1 |
 | Finalidade | Registrar riscos com pontuação reproduzível, dono, tratamento, prazo, ciclo de vida, risco residual e vínculo a exceções |
 | Quando usar | Inicial no `G1`; atualizado em cada gate, achado, tratamento e revisão (`G5`, `G7`) |
-| Quem preenche | Agente (papéis Threat Modeling / Privacy & Compliance) propõe; dono do risco confirma |
+| Quem preenche | Agente (papéis Threat Modeling / Data Protection) propõe; dono do risco confirma |
 | Quem aprova | Dono do sistema; aceite de risco pela autoridade da [tabela de risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco) (decisão humana) |
 | Relacionados | [risco-excecoes.md](../core/risco-excecoes.md), [T03](T03-modelo-ameacas.md), [T05](T05-relatorio-auditoria.md), [T06](T06-plano-remediacao.md), [T10](T10-registro-excecoes.md), [M01](../modules/M01-governanca-risco-politicas.md) |
 

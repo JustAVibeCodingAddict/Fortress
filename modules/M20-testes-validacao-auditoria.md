@@ -52,7 +52,7 @@
 - Definição de controles de código seguro, lógica de negócio e cabeçalhos: M05; autorização de APIs: M06; modelo de autorização: M03. Este módulo define **como testá-los**, não o controle.
 - Integração de varreduras no pipeline e limiares de bloqueio como automação: M12 (aqui, o que testar, cobertura e triagem). Política de dependências, SBOM e VEX: M13.
 - Escaneamento de IaC como política, admission control e cluster: M11. Detecção, resposta e forense de incidentes: M14.
-- Conteúdo de *red teaming* de IA (técnicas, métricas): M18. Testes de segurança física: M19. Privacidade e RIPD: M16.
+- Conteúdo de *red teaming* de IA (técnicas, métricas): M18. Testes de segurança física: M19. Privacidade técnica: M16.
 - Pontuação de severidade, prazos e exceções: [risco-excecoes.md](../core/risco-excecoes.md) (core).
 
 **Sistemas abrangidos:** aplicações web, APIs, mobile, serviços e infraestrutura cloud/on-premises, pipelines, componentes de IA e instalações físicas (por coordenação), em modo `SB` ou `AH`.
@@ -62,9 +62,9 @@
 | Ameaça | Exemplo concreto | Impacto | Requisitos que mitigam |
 |---|---|---|---|
 | Falsa sensação de segurança | Relatório sem achados é lido como "sistema seguro"; módulos inteiros não foram varridos | Decisão de lançamento baseada em ausência de evidência | TST-001, TST-010, TST-012, TST-018 |
-| Teste ativo sem autorização ou fora do escopo | DAST ativo contra ativo de terceiros ou contra produção sem janela (ATT&CK: não aplicável ao defensor; risco legal e operacional) | Indisponibilidade, responsabilização legal | TST-002, TST-004 |
+| Teste ativo sem autorização ou fora do escopo | DAST ativo contra ativo de terceiros ou contra produção sem janela (ATT&CK: não aplicável ao defensor; risco operacional) | Indisponibilidade, dano a terceiro | TST-002, TST-004 |
 | Degradação causada pelo teste | *Fuzzing* ou varredura agressiva derruba serviço compartilhado | Indisponibilidade, perda de dados | TST-003, TST-004, TST-C02 |
-| Vazamento de dados reais pelo teste | Homologação com cópia de produção; evidência com dados pessoais em repositório aberto | Incidente de privacidade (LGPD) | TST-003, TST-004, TST-017 |
+| Vazamento de dados reais pelo teste | Homologação com cópia de produção; evidência com dados pessoais em repositório aberto | Exposição de dados pessoais | TST-003, TST-004, TST-017 |
 | Quebra de controle de acesso não detectada (OWASP Top 10:2025 — Broken Access Control; API1/API3/API5) | IDOR em endpoint crítico; ferramenta automática não entende o modelo de papéis | Acesso a dados de outros usuários | TST-008, TST-013 |
 | Falha de lógica de negócio | Cupom reutilizável, fluxo de pagamento fora de ordem | Fraude financeira | TST-009 |
 | Ferramenta mal configurada | SAST sem as regras da linguagem; DAST sem autenticação | Falsos negativos silenciosos | TST-005, TST-007, TST-010 |
@@ -316,8 +316,8 @@ Premissa sem informação: `P2`, registrada.
 #### TST-019 — Auditorias internas e externas: independência, escopo, amostragem e limitações
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
-- **Aplicabilidade:** `P2`: auditoria interna de segurança ao menos anual sobre os requisitos da FORTRESS aplicáveis; `P3`: auditoria interna independente ao menos anual e auditoria externa periódica conforme obrigação regulatória ou contratual.
-- **Requisito:** Definir para cada auditoria um plano com escopo, critérios (requisitos aplicáveis, normas contratuais), método, amostragem (tamanho e critério de seleção), calendário e limitações; designar auditor sem responsabilidade na implementação nem na operação dos controles auditados (independência por reporte e por função; em `P2` pode ser pessoa de outra equipe, em `P3` função de auditoria separada ou terceiro); registrar conflitos de interesse; produzir relatório T05 com achados, estados por requisito e limitações; acompanhar planos de ação [T06](../templates/T06-plano-remediacao.md) até o reteste (TST-015); não emitir declaração de conformidade ou certificação.
+- **Aplicabilidade:** `P2`: auditoria interna de segurança ao menos anual sobre os requisitos da FORTRESS aplicáveis; `P3`: auditoria interna independente ao menos anual e auditoria externa periódica conforme a necessidade da organização.
+- **Requisito:** Definir para cada auditoria um plano com escopo, critérios (requisitos aplicáveis, normas adotadas pela organização), método, amostragem (tamanho e critério de seleção), calendário e limitações; designar auditor sem responsabilidade na implementação nem na operação dos controles auditados (independência por reporte e por função; em `P2` pode ser pessoa de outra equipe, em `P3` função de auditoria separada ou terceiro); registrar conflitos de interesse; produzir relatório T05 com achados, estados por requisito e limitações; acompanhar planos de ação [T06](../templates/T06-plano-remediacao.md) até o reteste (TST-015); não emitir declaração de conformidade ou certificação.
 - **Verificação:** ACT-1: ler o plano de auditoria e o organograma ou a atribuição de papéis para verificar a independência; ACT-1: recalcular a amostra e verificar que o critério de seleção foi aplicado; ACT-1: conferir que cada achado tem plano de ação com prazo.
 - **Evidência:** Plano e relatório de auditoria (E1); declaração de independência e de conflito de interesses (E1); registro de amostras e evidências `EV-` (E2).
 - **PASS:** Auditoria executada na cadência, com auditor independente, amostragem documentada e plano de ação acompanhado.
@@ -342,8 +342,8 @@ Premissa sem informação: `P2`, registrada.
 #### TST-C01 — Red team e purple team com regras de engajamento
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
-- **Aplicabilidade:** `P3` com capacidade de detecção e resposta operacional (M14) e pentests anteriores sem achados Críticos abertos; ou obrigação regulatória de teste avançado de ameaças.
-- **Requisito:** Conduzir exercícios de red team (objetivo de ameaça, sem escopo de técnica) ou purple team (cenários ATT&CK v20 acordados com a equipe de detecção) ao menos anualmente, com T12 que defina objetivos, alvos, exclusões, técnicas permitidas, janela, "pessoa de controle" que conhece o exercício, contatos de emergência, regras de limpeza e critérios de parada; proibir DoS, exploração destrutiva, persistência não removível, uso de dados reais além do mínimo e engenharia social contra pessoas sem aprovação de RH/jurídico; registrar por técnica: executada, detectada, alertada, respondida; as lacunas de detecção alimentam o M14.
+- **Aplicabilidade:** `P3` com capacidade de detecção e resposta operacional (M14) e pentests anteriores sem achados Críticos abertos.
+- **Requisito:** Conduzir exercícios de red team (objetivo de ameaça, sem escopo de técnica) ou purple team (cenários ATT&CK v20 acordados com a equipe de detecção) ao menos anualmente, com T12 que defina objetivos, alvos, exclusões, técnicas permitidas, janela, "pessoa de controle" que conhece o exercício, contatos de emergência, regras de limpeza e critérios de parada; proibir DoS, exploração destrutiva, persistência não removível, uso de dados reais além do mínimo e engenharia social contra pessoas sem aprovação de RH e do responsável; registrar por técnica: executada, detectada, alertada, respondida; as lacunas de detecção alimentam o M14.
 - **Verificação:** ACT-1: ler T12 e relatório; ACT-3 (com T12, de preferência HML ou janela controlada): replicar uma técnica emulada de baixo risco e conferir o alerta; ACT-1: conferir remoção de artefatos.
 - **Evidência:** `AUT-NNN` com regras de engajamento (E1); matriz técnica × detecção (E2); registro de limpeza (E2).
 - **PASS:** Exercício executado com T12, matriz de detecção produzida, limpeza confirmada e lacunas com `F-`.
@@ -507,7 +507,7 @@ Disponibilidade e instalação dependem do escopo autorizado; o agente não inst
 **Regra de agregação.** Agregação por domínio e reprovação de gate seguem [gates.md](../core/gates.md) e [evidencias-estados.md](../core/evidencias-estados.md), sem redefinição neste módulo. Ausência de achados não equivale a `PASS`: o estado depende da cobertura (TST-012). Um relatório com cobertura omitida é `NOT_TESTED` para todos os requisitos que cita.
 
 **Falhas que tipicamente são `Crítico` ou `Alto` neste domínio** (orientação; a pontuação final segue [risco-excecoes.md](../core/risco-excecoes.md)):
-- Teste ativo executado sem T12, em alvo de terceiros ou em produção fora da autorização (processo: Alto/Crítico por impacto legal e operacional).
+- Teste ativo executado sem T12, em alvo de terceiros ou em produção fora da autorização (processo: Alto/Crítico por impacto operacional).
 - Dados pessoais reais em ambiente de teste ou em evidência compartilhada (Alto; Crítico em escala ou com dados sensíveis).
 - Teste continuado após degradação ou após acesso a dado real.
 - Matriz de autorização com acesso indevido a objeto ou *tenant* (Alto; Crítico com dados sensíveis).
@@ -520,11 +520,11 @@ Disponibilidade e instalação dependem do escopo autorizado; o agente não inst
 
 **Pode ser excepcionado** (T10, com controles compensatórios e prazo): cadência de pentest em `P2` por até 90 dias (compensação: DAST autenticado e revisão focada nas mudanças); independência do reteste em `P1`/equipes pequenas (compensação: revisão por par e registro da limitação); cobertura de rotas abaixo do limiar do DAST (compensação: matriz de autorização manual das rotas críticas); varredura autenticada por falta de credencial de leitura (compensação: varredura não autenticada mais inspeção de configuração); verdadeiro positivo suprimido por prazo maior que a triagem (somente como exceção T10, nas durações do core §9).
 
-**Não pode ser excepcionado:** teste ativo sem T12; teste de alvo de terceiros; uso de dados pessoais reais em testes sem base legal e aprovação do M16; desativar o critério de parada; apagar ou alterar evidência; auditoria sem independência por conflito declarado em `P3` sem aprovação do comitê; registrar `PASS` por inferência.
+**Não pode ser excepcionado:** teste ativo sem T12; teste de alvo de terceiros; uso de dados pessoais reais em testes sem aprovação do responsável e do M16; desativar o critério de parada; apagar ou alterar evidência; auditoria sem independência por conflito declarado em `P3` sem aprovação do comitê; registrar `PASS` por inferência.
 
 **Quem aprova (papel):** conforme a tabela da seção 8 de [risco-excecoes.md](../core/risco-excecoes.md) (severidade residual × perfil), sem reescrevê-la; duração máxima conforme a seção 9.
 
-**Quando escalar e para quem:** ao responsável do sistema, imediatamente, em degradação, dado real exposto ou comprometimento ativo (seguir o fluxo de incidente do M14); à liderança de segurança, em teste ativo sem T12 ou em dados reais em ambiente de teste; ao Privacy & Compliance (M16), quando dados pessoais reais forem descobertos; ao jurídico, em alvo de terceiros ou relato com ameaça legal.
+**Quando escalar e para quem:** ao responsável do sistema, imediatamente, em degradação, dado real exposto ou comprometimento ativo (seguir o fluxo de incidente do M14); à liderança de segurança, em teste ativo sem T12 ou em dados reais em ambiente de teste; ao responsável por privacidade técnica (M16), quando dados pessoais reais forem descobertos; à liderança de segurança, em alvo de terceiros.
 
 ## 11. Riscos de implementação e rollback
 

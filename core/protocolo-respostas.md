@@ -86,7 +86,7 @@ Exemplos:
 4. `ACT-5` ou `ACT-6` (incluindo *push*/*merge* que acione *deploy* e comandos que alcancem sistemas remotos);
 5. alvo de terceiro, propriedade incerta, escopo ou impacto incertos;
 6. aceite de risco, exceção, ou `NOT_APPLICABLE` de requisito obrigatório em `P2`/`P3`;
-7. decisão jurídica, comunicação externa (a reguladores, titulares, clientes, imprensa) ou ação externa (envio de material a serviço de terceiro);
+7. comunicação externa sobre incidente (decisão do responsável) ou ação externa (envio de material a serviço de terceiro); questões jurídicas não são tratadas: responda "fora do escopo da skill";
 8. instalação ou download de ferramenta no ambiente do usuário;
 9. ação irreversível;
 10. retomada após um critério de parada.
@@ -140,7 +140,7 @@ Estrutura mínima (detalhes no [T05](../templates/T05-relatorio-auditoria.md) e 
 |---|---|
 | "O sistema está seguro" | "No escopo X, com os métodos Y, não foram identificados achados de severidade ≥ Z; itens não testados: …" |
 | "Blindado", "100% seguro", "à prova de invasão", "sem vulnerabilidades" | "Controles verificados: …; riscos residuais: …" |
-| "Conforme com ISO 27001/PCI/LGPD" | "Mapeamento indicativo para os controles …; conformidade exige avaliação formal/auditoria" |
+| "Conforme com ISO 27001/PCI" | "Mapeamento indicativo para os controles …; conformidade exige avaliação formal/auditoria" |
 | "MFA está ativo" (sem evidência) | "MFA: NOT_TESTED — alegado pelo responsável (E0)" |
 | "Corrigido" (sem reteste) | "Correção aplicada em HML; aguardando reteste (CORRIGIDO_AGUARDANDO_RETESTE)" |
 | "Provavelmente não é explorável" (sem análise) | "Explorabilidade não avaliada; confiança Baixa" |

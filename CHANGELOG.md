@@ -10,7 +10,7 @@ Primeira versão candidata do pacote completo. Construída por orquestração mu
 - `SKILL.md` (ponto de entrada, < 500 linhas) com regras inegociáveis R1–R13, fluxo de triagem, modos, classes de ação, estados, severidade, gates, mapa de módulos e *fallbacks*.
 - `AGENT_ORCHESTRATION.md`: 16 papéis, ciclo O-1 a O-8, cartão de delegação, contrato de retorno, independência, resolução de conflitos (`DEC-`), segurança dos próprios agentes, veto do Safety & Change-Control, *fallbacks* e matriz domínio × agente.
 - `core/`: contrato de módulos e vocabulário canônico; triagem e perfis `P1`–`P3`; modos Secure Build e Assess & Harden; classes de ação `ACT-0`–`ACT-6` e proibições PRH-01–PRH-12; estados de verificação e força de evidência `E0`–`E3`; método de risco, prazos, exceções e risco residual; gates `G0`–`G7` com algoritmo de decisão; protocolo de respostas.
-- `modules/`: 20 módulos de domínio (M01–M20) com 402 requisitos obrigatórios e 121 recomendações condicionais, todos com verificação por classe de ação, evidência, PASS/FAIL, gates e referências.
+- `modules/`: 20 módulos de domínio (M01–M20) com 394 requisitos obrigatórios e 117 recomendações condicionais, todos com verificação por classe de ação, evidência, PASS/FAIL, gates e referências.
 - `templates/`: T01–T14 (intake, inventário, modelo de ameaças, riscos, auditoria, remediação, mudança, *rollback*, testes, exceções, evidências, autorização/regras de engajamento, incidente, delegação/quadro de tarefas).
 - `checklists/`: *preflight* do agente, Secure Build, Assess & Harden, mudança em produção e checklists por gate gerados dos módulos.
 - `matrices/`: rastreabilidade (gerada, `.md` e `.csv`), mapeamento indicativo de normas, aplicabilidade por tipo de sistema, domínio × agente e cobertura de ameaças.
@@ -22,8 +22,11 @@ Primeira versão candidata do pacote completo. Construída por orquestração mu
 ### Revisado
 - Três revisões defensivas independentes (224 achados, 16 Altos, nenhum Crítico) e uma revisão de documentação e consistência (54 itens); todos os Altos corrigidos. Destaques: algoritmo de gate com falha segura e casos de teste; classe de ação pelo efeito; origem da autorização; ação externa e instalação de ferramentas; caminho emergencial; regras sempre ativas; M04 revisto; novos requisitos SCM-019 (publicação em *registries* públicos) e NET-022 (HSTS obrigatório). Detalhes em [build/ACHADOS_REVISAO.md](build/ACHADOS_REVISAO.md).
 
+### Escopo (2026-12-12)
+- Por decisão do usuário (DEC-038), a skill passou a tratar apenas de segurança cibernética técnica do código e da estrutura. Saíram o conteúdo jurídico e de conformidade legal de todo o pacote: 12 requisitos removidos (um do M01, nove do M16, um do M13 e um do M17) e os demais reescritos como controles técnicos; M16 passou a "Proteção técnica de dados pessoais"; 14 referências legais foram retiradas do registro; os requisitos foram renumerados (511 no total). O papel "Privacy & Compliance" virou "Data Protection & Governance".
+
 ### Decisões relevantes
-- Ver [build/DECISOES_PREMISSAS.md](build/DECISOES_PREMISSAS.md) (DEC-001 a DEC-037, PRE-001 a PRE-006).
+- Ver [build/DECISOES_PREMISSAS.md](build/DECISOES_PREMISSAS.md) (DEC-001 a DEC-038, PRE-001 a PRE-006).
 
 ### Conhecido
 - Pendências, limitações e itens não verificados: [RELATORIO_QUALIDADE.md](RELATORIO_QUALIDADE.md).

@@ -45,7 +45,7 @@
 - *Secret scanning* em repositórios e uso de segredos no CI: M12.
 - *Hardening* de bancos, caches, filas e *object storage* (aplicam as decisões desta política): M08.
 - Backups, imutabilidade e restauração (inclui a custódia de chaves de backup do ponto de vista de recuperação): M15.
-- Bases legais, direitos de titulares, retenção de dados pessoais e transferências: M16.
+- Aspectos jurídicos de dados pessoais: fora do escopo da skill; controles técnicos de privacidade: M16.
 - Resposta a incidentes e forense: M14. Contas privilegiadas (PAM) e segregação de funções organizacional: M04.
 - Descarte físico de equipamentos: M19. Autorização de documentos em RAG: M18.
 
@@ -74,7 +74,7 @@
 
 **Aplica-se** a todo sistema que armazene, processe ou transmita dados da organização ou de terceiros, ou que possua credenciais, chaves ou segredos (todo sistema em produção).
 
-**`NOT_APPLICABLE` somente com justificativa factual**, por exemplo: DAT-C01 (BYOK/HYOK) sem requisito contratual, regulatório ou de risco que o exija; DAT-C04 (DLP) em `P1` sem dados `Confidencial`/`Restrito`. Exemplo aceitável: "o sistema é uma página estática pública, sem credenciais de servidor, banco ou dados de usuário — DAT-004 `NOT_APPLICABLE`; DAT-003 continua aplicável". Inexistência de dados "sensíveis" não dispensa DAT-001 (a classificação pode concluir `Público`) nem DAT-011 (qualquer credencial existe).
+**`NOT_APPLICABLE` somente com justificativa factual**, por exemplo: DAT-C01 (BYOK/HYOK) sem requisito de risco que o exija; DAT-C04 (DLP) em `P1` sem dados `Confidencial`/`Restrito`. Exemplo aceitável: "o sistema é uma página estática pública, sem credenciais de servidor, banco ou dados de usuário — DAT-004 `NOT_APPLICABLE`; DAT-003 continua aplicável". Inexistência de dados "sensíveis" não dispensa DAT-001 (a classificação pode concluir `Público`) nem DAT-011 (qualquer credencial existe).
 
 | Perfil | Profundidade esperada |
 |---|---|
@@ -108,7 +108,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **PASS:** Todo armazenamento descoberto na amostra consta no inventário com nível, proprietário e criptografia; fluxos para terceiros estão mapeados.
 - **FAIL:** Armazenamento com dado sensível ausente do inventário, ou fluxo para terceiro não mapeado. PARTIAL quando o inventário existe mas sem cópias derivadas.
 - **Gates:** G1, G7
-- **Referências:** NIST CSF 2.0 (ID.AM); CIS Controls v8.1 (3.2, 3.8); LGPD (art. 37); NIST SP 800-53 Rev. 5 (CM-12)
+- **Referências:** NIST CSF 2.0 (ID.AM); CIS Controls v8.1 (3.2, 3.8); NIST SP 800-53 Rev. 5 (CM-12)
 
 #### DAT-003 — Criptografia em trânsito para todo dado não público
 - **Nível:** OBRIGATÓRIO
@@ -246,13 +246,13 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Sistemas que exibem, exportam ou processam campos `Confidencial`/`Restrito` (documentos pessoais, cartões, contas, saúde) em telas, relatórios, logs, analytics ou integrações.
-- **Requisito:** Aplicar, por finalidade, o método mais forte compatível: não coletar/armazenar o campo; tokenizar (substituir por *token* sem relação matemática reversível, mapeamento em cofre isolado com controle de acesso próprio); mascarar na exibição (ex.: últimos 4 dígitos) e em logs; pseudonimizar com HMAC/chave separada dos dados (ou ID aleatório) quando a correlação for necessária, mantendo a chave/tabela de reidentificação em local e com acesso distintos (decisões de base legal e anonimização em M16). Documentar quais papéis podem ver o dado em claro e registrar cada revelação de dado `Restrito`. Hash simples e sem chave de dados de baixa entropia (CPF, telefone) não é considerado pseudonimização suficiente.
+- **Requisito:** Aplicar, por finalidade, o método mais forte compatível: não coletar/armazenar o campo; tokenizar (substituir por *token* sem relação matemática reversível, mapeamento em cofre isolado com controle de acesso próprio); mascarar na exibição (ex.: últimos 4 dígitos) e em logs; pseudonimizar com HMAC/chave separada dos dados (ou ID aleatório) quando a correlação for necessária, mantendo a chave/tabela de reidentificação em local e com acesso distintos (técnicas de anonimização em M16). Documentar quais papéis podem ver o dado em claro e registrar cada revelação de dado `Restrito`. Hash simples e sem chave de dados de baixa entropia (CPF, telefone) não é considerado pseudonimização suficiente.
 - **Verificação:** ACT-1: revisar telas, relatórios, esquemas de analytics e logs por campos sensíveis em claro; ler o desenho do cofre de tokens; ACT-3 (com T12, em homologação com dados sintéticos): verificar com conta sem permissão que o campo retorna mascarado.
 - **Evidência:** Matriz campo × finalidade × método (E1); amostra redigida de logs/relatórios (E2); teste positivo e negativo de revelação (E3).
 - **PASS:** Campos `Restrito` não aparecem em claro fora dos papéis autorizados, logs e analytics não contêm o dado em claro e a reidentificação exige chave/cofre separado.
 - **FAIL:** Campo `Restrito` em claro em logs, analytics ou exportação irrestrita; "pseudonimização" por hash simples de identificador de baixa entropia. PARTIAL quando o mascaramento existe na UI mas não em logs/exportações.
 - **Gates:** G2, G5, G7
-- **Referências:** OWASP Logging Cheat Sheet; PCI DSS v4.0.1 (3.4, quando aplicável); LGPD (arts. 12 e 13); NIST SP 800-53 Rev. 5 (SI-12, PM-25)
+- **Referências:** OWASP Logging Cheat Sheet; PCI DSS v4.0.1 (3.4, referência técnica); NIST SP 800-53 Rev. 5 (SI-12, PM-25)
 
 #### DAT-015 — Dados mascarados ou sintéticos fora de produção
 - **Nível:** OBRIGATÓRIO
@@ -282,13 +282,13 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo armazenamento, incluindo cópias derivadas (réplicas, caches, índices, *data lakes*, logs, backups) de dados cujo prazo de retenção expirou ou cuja exclusão foi determinada.
-- **Requisito:** Implementar a retenção técnica determinada por M16 (e por obrigações legais de GOV) com: mecanismo automatizado de expiração/exclusão (TTL, jobs de purge, regras de ciclo de vida do *bucket*); propagação da exclusão para cópias derivadas e comunicação a terceiros processadores conforme contrato; e, quando a exclusão física não for viável (backups imutáveis, mídia em nuvem), *crypto-shredding*: cifrar o dado com DEK exclusiva do conjunto/*tenant* e destruir a DEK (e todas as suas cópias) segundo DAT-008. Registrar cada exclusão em lote ou destruição de chave (o que, quando, quem aprovou, resultado), sem registrar o conteúdo. Destruição de chave e exclusão em produção são `ACT-6` com ponto ⛔ PARE.
+- **Requisito:** Implementar a retenção técnica definida pelo proprietário do dado (política em M01/M16) com: mecanismo automatizado de expiração/exclusão (TTL, jobs de purge, regras de ciclo de vida do *bucket*); propagação da exclusão para cópias derivadas e propagação a terceiros que processam o dado; e, quando a exclusão física não for viável (backups imutáveis, mídia em nuvem), *crypto-shredding*: cifrar o dado com DEK exclusiva do conjunto/*tenant* e destruir a DEK (e todas as suas cópias) segundo DAT-008. Registrar cada exclusão em lote ou destruição de chave (o que, quando, quem aprovou, resultado), sem registrar o conteúdo. Destruição de chave e exclusão em produção são `ACT-6` com ponto ⛔ PARE.
 - **Verificação:** ACT-1: ler regras de retenção/purge e registros de execução; ACT-2: consulta read-only por registros com idade acima do prazo (contagem, sem extrair conteúdo) em amostra de armazenamentos, incluindo caches/índices; verificar com a política de backup quando backups guardam dados excluídos.
 - **Evidência:** Regras de retenção/TTL e logs de execução do purge (E2); contagem de registros vencidos (E2); registro de destruição de chave com aprovação (E2).
 - **PASS:** Não há registros vencidos além da tolerância definida nos armazenamentos da amostra, a exclusão chega às cópias derivadas e a destruição de chaves é registrada e aprovada.
 - **FAIL:** Dados vencidos persistem sem justificativa; exclusão não propaga para réplica/índice/log; destruição de chave sem registro de aprovação. PARTIAL quando o purge existe apenas para o armazenamento principal.
 - **Gates:** G5, G6, G7
-- **Referências:** NIST SP 800-88 Rev. 2 (descarte lógico e criptográfico); LGPD (art. 15 e 16); NIST SP 800-57 Part 1 Rev. 5 (destruição de chaves); GDPR (art. 17)
+- **Referências:** NIST SP 800-88 Rev. 2 (descarte lógico e criptográfico); NIST SP 800-57 Part 1 Rev. 5 (destruição de chaves)
 
 #### DAT-018 — Sanitização de mídia e de volumes ao descartar ou reaproveitar
 - **Nível:** OBRIGATÓRIO
@@ -307,7 +307,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 #### DAT-C01 — BYOK/HYOK e controle de chaves pelo cliente
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Exigência contratual, regulatória ou de risco para que a organização (ou seu cliente) controle o material ou a revogação das chaves do provedor de nuvem/SaaS; ou ameaça que inclua o operador do provedor.
+- **Aplicabilidade:** Requisito de risco para que a organização (ou seu cliente) controle o material ou a revogação das chaves do provedor de nuvem/SaaS; ou ameaça que inclua o operador do provedor.
 - **Requisito:** Escolher o modelo por risco: chaves gerenciadas pelo provedor (padrão), chaves do cliente no KMS do provedor (CMEK), BYOK (importação de material do cliente) ou HYOK/*external key manager* (chave fora do provedor). Registrar o impacto operacional (disponibilidade depende do KMS externo, latência, funcionalidades indisponíveis com HYOK), o plano de continuidade para indisponibilidade da chave e o procedimento de revogação do acesso do provedor (*kill switch*), testado em homologação.
 - **Verificação:** ACT-1: ler a decisão registrada, o desenho e o plano de continuidade; ACT-2 (autorização escrita): confirmar que o recurso usa a chave do cliente e que a política de chave permite a revogação.
 - **Evidência:** Decisão registrada com análise de risco (E1); configuração do recurso apontando para a chave do cliente (E2).
@@ -319,7 +319,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 #### DAT-C02 — Módulos criptográficos validados (FIPS 140-3)
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
-- **Aplicabilidade:** Exigência regulatória ou contratual (governo, financeiro, saúde em certas jurisdições) de módulos validados FIPS 140-3 (ou equivalente local).
+- **Aplicabilidade:** Requisito de módulos criptográficos validados FIPS 140-3 (ou equivalente local).
 - **Requisito:** Identificar os módulos que protegem as chaves e executam a criptografia (HSM, KMS, bibliotecas do SO/runtime), confirmar o certificado de validação vigente e o nível exigido, operar no modo aprovado e restringir os algoritmos aos validados. Registrar fornecedor, número do certificado, versão do módulo e a data de expiração para acompanhamento. Não alegar conformidade da aplicação por usar módulo validado: a validação é do módulo.
 - **Verificação:** ACT-1: ler certificados/declarações do fornecedor e configuração do modo FIPS; ACT-2 (autorização escrita): consulta read-only que confirme o modo ativo (ex.: política FIPS do SO/runtime/serviço).
 - **Evidência:** Lista de módulos com número de certificado e status (E1); saída redigida que confirma modo aprovado (E2).
@@ -331,7 +331,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 #### DAT-C03 — Troca de chaves híbrida e migração pós-quântica
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Dados com vida útil de sigilo longa (≥ 10 anos), tráfego exposto a captura passiva de longo prazo, ou exigência regulatória/contratual de preparação pós-quântica; ou existência de plataforma que ofereça suporte maduro.
+- **Aplicabilidade:** Dados com vida útil de sigilo longa (≥ 10 anos), tráfego exposto a captura passiva de longo prazo, ou requisito de preparação pós-quântica; ou existência de plataforma que ofereça suporte maduro.
 - **Requisito:** Com base no CBOM (DAT-010), elaborar plano de migração com marcos e responsáveis que cubra: (1) troca de chaves híbrida (clássica + KEM pós-quântico baseado em ML-KEM, FIPS 203) em canais TLS/VPN onde o suporte do fornecedor for estável; (2) assinaturas pós-quânticas (ML-DSA, FIPS 204; SLH-DSA, FIPS 205) priorizando usos de longa duração (raízes de confiança, assinatura de firmware/artefatos); (3) manter agilidade para substituição de algoritmos e testes de interoperabilidade; (4) rever o plano quando houver nova orientação do NIST ou de autoridade nacional. Não implementar algoritmos pós-quânticos por conta própria (DAT-006): usar apenas bibliotecas e serviços que os suportem formalmente. Registrar a incerteza de suporte e de requisitos de desempenho/tamanho.
 - **Verificação:** ACT-1: ler o plano, o CBOM e as decisões por sistema; ACT-2 (autorização escrita): verificar o suporte do endpoint/biblioteca a *key exchange* híbrido por inspeção de configuração (poucos handshakes a *endpoints* próprios).
 - **Evidência:** Plano de migração com prioridades (E1); configuração/handshake que mostra o grupo híbrido nos canais escolhidos (E2).
@@ -343,7 +343,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 #### DAT-C04 — DLP, controle de saída de dados e monitoramento de exfiltração
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Existência de dados `Confidencial`/`Restrito` em escala, requisito regulatório de prevenção de vazamento, ou canais de exportação (e-mail, armazenamento externo, SaaS de colaboração, exportações em massa de aplicação).
+- **Aplicabilidade:** Existência de dados `Confidencial`/`Restrito` em escala, requisito de prevenção de vazamento, ou canais de exportação (e-mail, armazenamento externo, SaaS de colaboração, exportações em massa de aplicação).
 - **Requisito:** Implantar DLP proporcional: detectores de padrões e rótulos de classificação nos canais de maior risco (e-mail, armazenamento em nuvem, endpoints, repositórios de código e exportações), começando em modo de monitoramento e evoluindo para bloqueio após medição de falsos positivos; limites e alertas para exportação em massa pela aplicação; revisão das regras e dos alertas a cada trimestre; tratamento de exceções por proprietário do dado. Declarar os limites: DLP não detecta dado cifrado/ofuscado nem canais não cobertos.
 - **Verificação:** ACT-1: ler políticas DLP e relatórios de alertas; ACT-3 (com T12, em homologação, com dados sintéticos): enviar um dado de teste rotulado por um canal coberto e confirmar o alerta ou bloqueio.
 - **Evidência:** Políticas e cobertura de canais (E1/E2); relatório de alertas e resultados do teste (E3).
@@ -367,7 +367,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 #### DAT-C06 — HSM dedicado e cerimônias de chaves para raízes de confiança
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
-- **Aplicabilidade:** Operação de autoridade certificadora interna, assinatura de código/firmware/documentos com valor legal, chaves raiz de longa duração ou exigência regulatória de HSM dedicado.
+- **Aplicabilidade:** Operação de autoridade certificadora interna, assinatura de código/firmware/documentos de longa confiança, chaves raiz de longa duração ou requisito de HSM dedicado.
 - **Requisito:** Gerar e manter chaves raiz em HSM dedicado (ou serviço de HSM de locatário único) com cerimônia de geração roteirizada, presença de pelo menos duas pessoas autorizadas (duplo controle e conhecimento dividido), registro assinado do evento, armazenamento offline das cópias de recuperação em locais separados, e testes anuais de recuperação. Chaves operacionais de assinatura emitidas sob a raiz têm validade curta e uso restrito a *pipelines* autorizados (assinatura e proveniência em M13/M12). A geração e destruição ocorrem sob ⛔ PARE.
 - **Verificação:** ACT-1: ler roteiro e registros de cerimônias, inventário de HSM e autorizações; confirmar locais e custodiantes das cópias.
 - **Evidência:** Registros assinados de cerimônia e teste de recuperação (E1/E2).
@@ -411,7 +411,7 @@ Todo requisito marcado `P1` é controle fundamental e vale também para `P2`/`P3
 | Descoberta de segredos | gitleaks, trufflehog (com verificação ativa desligada, ex.: `--no-verification`; a validade é confirmada pelo dono do segredo — PRH-10), detect-secrets (execução local, resultados redigidos) | ACT-2 (execução pelo agente); ACT-1 (relatório fornecido) | Detecção contínua em CI é de M12; não validar credenciais encontradas |
 | CBOM e inventário criptográfico | CycloneDX (CBOM), ferramentas de descoberta cripto em código/binários, inventário de certificados | ACT-1/ACT-2 | Cobertura de binários e de dados em repouso é parcial |
 | Teste de TLS e conexões | `openssl s_client`, testssl.sh, verificação de clientes de banco | ACT-2 (handshake em *endpoints* próprios); ACT-3 com T12 (conexão em texto claro que deve ser recusada) | Poucas requisições; configuração detalhada é de M10 |
-| Classificação e descoberta de dados | Macie, Purview, Google Sensitive Data Protection, scanners de PII em modo amostra | ACT-2 | Leem o **conteúdo** de dados reais: exigir autorização escrita que cubra expressamente a inspeção de conteúdo, amostragem definida, consulta a M16/encarregado e saída somente em contagens e metadados (PRH-04) |
+| Classificação e descoberta de dados | Macie, Purview, Google Sensitive Data Protection, scanners de PII em modo amostra | ACT-2 | Leem o **conteúdo** de dados reais: exigir autorização escrita que cubra expressamente a inspeção de conteúdo, amostragem definida, consulta a M16 e saída somente em contagens e metadados (PRH-04) |
 | Integridade | Verificadores de *hash chain*, `sha256sum`/`b2sum` em listas, ferramentas de integridade de arquivos | ACT-1/ACT-2 | Hash sem chave não protege contra adversário que altera também o hash |
 | Sanitização | Utilitários conforme NIST SP 800-88 (ATA Secure Erase, *crypto erase*), certificados de fornecedor | ACT-1 (revisar registros e certificados fornecidos); a execução é mudança feita pelo responsável, não verificação | Confirmar compatibilidade da mídia (SSD/NVMe); só com autorização do proprietário |
 
@@ -454,7 +454,7 @@ As regras de redação seguem [evidencias-estados.md](../core/evidencias-estados
 
 **Não pode ser excepcionado:** segredos ativos em repositório público, uso de chaves de produção em ambientes de teste compartilhados, desativação de criptografia em repouso para dado `Restrito`, uso do segredo encontrado para "testar", e destruição de chave sem as verificações de DAT-008.
 
-**Aprovação:** autoridade mínima conforme a tabela de [risco-excecoes.md](../core/risco-excecoes.md) §8 (por severidade residual e perfil). Este módulo acrescenta: o dono do dado participa do aceite e, quando houver dado pessoal, o encarregado (DPO) é consultado; o agente redige a exceção e nunca a aprova.
+**Aprovação:** autoridade mínima conforme a tabela de [risco-excecoes.md](../core/risco-excecoes.md) §8 (por severidade residual e perfil). Este módulo acrescenta: o dono do dado participa do aceite ; o agente redige a exceção e nunca a aprova.
 
 **Escalonar** ao responsável pelo sistema e ao Chief Security Architect: segredo ativo exposto (imediato, com DAT-013 e M14), suspeita de comprometimento de chave ou de KMS, ausência de recuperação de chave, indício de exfiltração. Dado pessoal envolvido: M16 para avaliação de notificação.
 
@@ -470,7 +470,7 @@ As regras de redação seguem [evidencias-estados.md](../core/evidencias-estados
 | Separar funções de administração de chaves | Bloqueio de operações emergenciais | Procedimento *break-glass* auditado (M04) | Restaurar a permissão anterior por exceção temporária registrada |
 | Exigir TLS com validação em todos os canais | Falhas de conexão por certificado/hostname inválido | Inventário de clientes, CA interna distribuída, rollout gradual | Reverter a política por canal sob exceção com prazo |
 | Mascarar/tokenizar campos | Quebra de integrações e relatórios que dependem do valor | Mapear consumidores; testes de contrato | Reverter o mapeamento apenas em ambientes controlados; sem desmascarar logs |
-| Exclusão automatizada por retenção | Remoção de dado necessário legalmente | Aprovação do proprietário/M16; executar primeiro em modo de contagem | Restaurar de backup dentro da janela de retenção do backup |
+| Exclusão automatizada por retenção | Remoção de dado ainda necessário à operação | Aprovação do proprietário; executar primeiro em modo de contagem | Restaurar de backup dentro da janela de retenção do backup |
 
 ## 12. Exemplos seguros e anti-padrões
 
@@ -554,9 +554,8 @@ Não testei se a credencial ainda funciona (isso é proibido). Recomendo acionar
 - CIS Critical Security Controls v8.1 (controle 3) — CIS — https://www.cisecurity.org/controls/v8-1 — registro: REF-046. Classificação, inventário e criptografia.
 - CycloneDX 1.7 (ECMA-424, CBOM) — OWASP CycloneDX / Ecma — https://cyclonedx.org/specification/overview/ — registro: REF-059. Formato do inventário criptográfico de DAT-010.
 - CSA Cloud Controls Matrix v4.1 — Cloud Security Alliance — https://cloudsecurityalliance.org/artifacts/cloud-controls-matrix-v4-1 — registro: REF-056. Controle de chaves em nuvem (DAT-C01).
-- LGPD (Lei 13.709/2018) — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Retenção e eliminação de dados pessoais (com M16).
 - MITRE CWE — MITRE — https://cwe.mitre.org/ — registro: REF-051. CWE-327, CWE-330, CWE-798 citados.
-- PCI DSS v4.0.1 — PCI SSC — https://www.pcisecuritystandards.org/document_library/ — registro: REF-084. Referência condicional para dados de cartão (DAT-014).
+- PCI DSS v4.0.1 — PCI SSC — https://www.pcisecuritystandards.org/document_library/ — registro: REF-084. Referência técnica de controles para dados de cartão (DAT-014); sem alegar conformidade.
 - FIPS 140-3 e NIST CMVP — NIST — https://csrc.nist.gov/projects/cryptographic-module-validation-program — registro: REF-109. Base de DAT-C02.
 - FIPS 186-5 (assinaturas digitais) — NIST — https://csrc.nist.gov/pubs/fips/186-5/final — registro: REF-110. Assinaturas aprovadas em DAT-005/DAT-016.
 
@@ -577,7 +576,7 @@ Não testei se a credencial ainda funciona (isso é proibido). Recomendo acionar
 | M13 — Cadeia de suprimentos | Assinatura de artefatos e dependências criptográficas | DAT-006, DAT-C06 |
 | M14 — Logging e resposta | Logs de uso de chaves, alertas, investigação de segredos vazados | DAT-009, DAT-013 |
 | M15 — Backup e resiliência | Backups cifrados, custódia de chaves de recuperação e imutabilidade | DAT-004, DAT-008, DAT-016 |
-| M16 — Privacidade | Registro de tratamento, retenção e anonimização de dados pessoais; este módulo implementa tecnicamente | DAT-002, DAT-014, DAT-017 |
+| M16 — Privacidade | Controles técnicos de privacidade, retenção e anonimização de dados pessoais; este módulo implementa tecnicamente | DAT-002, DAT-014, DAT-017 |
 | M17 — Terceiros | Controle de chaves e dados em fornecedores e subprocessadores | DAT-C01, DAT-017 |
 | M18 — IA/LLM | Dados em treinamento, RAG e chaves de API de modelos | DAT-011, DAT-015 |
 | M19 — Segurança física | Descarte físico e cadeia de custódia; este módulo define a sanitização lógica | DAT-018 |

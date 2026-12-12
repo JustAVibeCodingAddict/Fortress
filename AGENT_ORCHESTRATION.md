@@ -66,7 +66,7 @@ Não crie subagentes sem necessidade: cada agente custa contexto, tempo e cota d
 | 6 | Cloud & Infrastructure | Cloud, redes, SO, containers, Kubernetes, IaC | M09, M10, M11 | ACT-1; ACT-2 *read-only* com AUT | Executar mudanças |
 | 7 | DevSecOps & Supply Chain | CI/CD, repositórios, dependências, SBOM, proveniência | M12, M13 | ACT-1; ACT-2 local | — |
 | 8 | Enterprise & Insider Risk | Diretórios, PAM, segregação de funções, abuso interno, terceiros, física | M04, M17, M19 | ACT-1 | Monitorar pessoas sem validação jurídica |
-| 9 | Privacy & Compliance | Privacidade, obrigações legais, mapeamento de controles, governança | M01, M16 | ACT-0/ACT-1 | Dar parecer jurídico como certeza |
+| 9 | Data Protection & Governance | Governança de segurança, políticas, riscos e proteção técnica de dados pessoais (minimização, retenção, mascaramento, exclusão técnica); sem interpretação jurídica | M01, M16 | ACT-0/ACT-1 | Emitir parecer jurídico (fora do escopo) |
 | 10 | Detection, IR & Resilience | *Logs*, detecção, resposta, *backup*, continuidade | M14, M15 | ACT-1; ACT-2 com AUT | Conter incidente sem ordem do comandante |
 | 11 | Security Testing & Verification | Estratégia de testes, SAST/DAST/SCA/IaC, autorização, reteste | M20; T09, T11 | ACT-2; ACT-3 somente com T12 e validação Safety | Testar fora do T12 |
 | 12 | AI/LLM & Agent Security | Sistemas de IA do projeto e dos próprios agentes | M18 | ACT-1; ACT-3 (*red teaming*) só com T12 e validação Safety | — |
@@ -148,7 +148,7 @@ Retorno sem evidência para um `PASS` é rejeitado pelo principal e o estado vol
 Ordem de precedência ao reconciliar resultados:
 1. Evidência verificada prevalece sobre hipótese.
 2. Requisito do módulo dono prevalece sobre menção em outro módulo.
-3. Obrigação legal ou contratual prevalece sobre preferência técnica.
+3. Restrição de segurança declarada pelo responsável prevalece sobre preferência técnica; questões legais ficam fora do escopo da skill.
 4. Com risco incerto, adote o controle mais protetor **e** registre o custo; *trade-offs* de negócio vão para decisão humana.
 5. Achados com a mesma causa raiz são consolidados em um só, preservando as evidências de cada ocorrência.
 
@@ -204,7 +204,7 @@ Atribuição padrão (o principal pode ajustar e registra o ajuste). A coluna St
 
 | Domínio | Responsável | Revisor | Entregável | Evidência esperada |
 |---|---|---|---|---|
-| M01 Governança | Privacy & Compliance | Enterprise & Insider Risk | Estados GOV, T04 | E1 |
+| M01 Governança | Data Protection & Governance | Enterprise & Insider Risk | Estados GOV, T04 | E1 |
 | M02 Ameaças e arquitetura | Threat Modeling | Independent Defensive Reviewer | T02, T03 | E1/E2 |
 | M03 Identidade | API & Identity | Application Security | Estados IAM | E2/E3 |
 | M04 PAM e *insider risk* | Enterprise & Insider Risk | API & Identity | Estados PAM | E2 |
@@ -219,8 +219,8 @@ Atribuição padrão (o principal pode ajustar e registra o ajuste). A coluna St
 | M13 Cadeia de suprimentos | DevSecOps & Supply Chain | Application Security | Estados SCM, SBOM | E2 |
 | M14 Detecção e resposta | Detection, IR & Resilience | Threat Modeling | Estados DET | E2/E3 |
 | M15 Continuidade | Detection, IR & Resilience | Data Security | Estados RES | E3 |
-| M16 Privacidade | Privacy & Compliance | Data Security | Estados PRV | E1/E2 |
-| M17 Terceiros | Enterprise & Insider Risk | Privacy & Compliance | Estados TPR | E1/E2 |
+| M16 Privacidade | Data Protection & Governance | Data Security | Estados PRV | E1/E2 |
+| M17 Terceiros | Enterprise & Insider Risk | Data Protection & Governance | Estados TPR | E1/E2 |
 | M18 IA e agentes | AI/LLM & Agent Security | Application Security | Estados AIS | E2/E3 |
 | M19 Física | Enterprise & Insider Risk | Detection & Resilience | Estados PHY | E1/E2 |
 | M20 Testes | Security Testing | Independent Defensive Reviewer | T09, T11 | E2/E3 |

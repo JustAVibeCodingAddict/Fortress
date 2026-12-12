@@ -23,7 +23,7 @@
 
 ## 1. Resultado
 
-O pacote cobre os 20 domínios da especificação com 523 requisitos testáveis. O núcleo operacional da skill está completo: autorização, estados de evidência, gates, risco, orquestração e protocolo de respostas. A validação estrutural automatizada não aponta erros. Três revisores independentes examinaram o pacote e um quarto revisou a consistência. Todos os achados de severidade Alta foram corrigidos.
+O pacote cobre os 20 domínios da especificação com 511 requisitos testáveis, restritos à segurança técnica do código e da estrutura (questões jurídicas e de conformidade legal estão fora do escopo por decisão do usuário, DEC-038). O núcleo operacional da skill está completo: autorização, estados de evidência, gates, risco, orquestração e protocolo de respostas. A validação estrutural automatizada não aponta erros. Três revisores independentes examinaram o pacote e um quarto revisou a consistência. Todos os achados de severidade Alta foram corrigidos.
 
 **Recomendação do agente principal:** liberar como **versão candidata para uso piloto**. Não recomendo tratá-la como norma definitiva antes de três pendências da [seção 9](#9-limitações-premissas-e-pendências): reteste independente das correções, piloto em projeto real e verificação das referências ainda não confirmadas. No vocabulário da própria FORTRESS, esta é uma recomendação, não uma decisão de gate: a decisão cabe ao responsável pelo pacote.
 
@@ -143,12 +143,12 @@ Medido em 2026-12-11 sobre o pacote final (script de contagem sobre a matriz de 
 |---|---|
 | Arquivos no pacote | 88 (85 em Markdown, 21.697 linhas de Markdown) |
 | Módulos de domínio | 20 (M01–M20), cada um com 16 seções obrigatórias |
-| Requisitos | 523: 402 obrigatórios e 121 condicionais |
-| Controles fundamentais (obrigatórios em `P1`, valem para todos os perfis) | 324 |
-| Obrigatórios por perfil | P1 324 · P2 401 · P3 402 |
-| Requisitos por gate | G0 25 · G1 252 · G2 128 · G3 64 · G4 65 · G5 218 · G6 138 · G7 382 |
-| Classes de ação citadas nas verificações | ACT-1 506 · ACT-2 187 · ACT-3 244 (sempre com T12) · ACT-0 5 · ACT-4/5/6 4 (testes executados pelo responsável em DEV/HML, revisados pelo agente) |
-| Força de evidência citada | E1 236 · E2 424 · E3 246 |
+| Requisitos | 511: 394 obrigatórios e 117 condicionais |
+| Controles fundamentais (obrigatórios em `P1`, valem para todos os perfis) | 316 |
+| Obrigatórios por perfil | P1 316 · P2 393 · P3 394 |
+| Requisitos por gate | G0 21 · G1 242 · G2 128 · G3 64 · G4 65 · G5 213 · G6 137 · G7 371 |
+| Classes de ação citadas nas verificações | ACT-1 494 · ACT-2 185 · ACT-3 242 (sempre com T12) · ACT-0 4 · ACT-4/5/6 4 (testes executados pelo responsável em DEV/HML, revisados pelo agente) |
+| Força de evidência citada | E1 225 · E2 422 · E3 243 |
 | Requisitos com referência cruzada explícita a outros módulos | 67 |
 | Templates · checklists · matrizes · exemplos | 14 · 13 (5 de processo + 8 de gate) · 6 arquivos · 3 |
 
@@ -214,10 +214,10 @@ Registro autoritativo: [references/REFERENCIAS.md](references/REFERENCIAS.md) (v
 
 | Estado | Quantidade |
 |---|---|
-| VERIFICADO | 54 |
-| PARCIAL | 14 |
-| NÃO_VERIFICADO | 65 (17 do registro principal e 48 entradas complementares citadas pelos módulos) |
-| **Total** | **133** (85 principais + 48 complementares) |
+| VERIFICADO | 50 |
+| PARCIAL | 11 |
+| NÃO_VERIFICADO | 58 (11 do registro principal e 47 entradas complementares citadas pelos módulos) |
+| **Total** | **119** (72 principais, após remover as referências legais, + 47 complementares) |
 
 - **Método:** buscas web restritas a domínios oficiais (cerca de 65, em duas rodadas); a leitura direta de páginas foi bloqueada para `csrc.nist.gov` e `owasp.org` pela *allowlist* de rede da sessão, de modo que a confirmação se apoiou em títulos e URLs de domínio oficial.
 - **Verificação independente pelo agente principal** (busca em domínio oficial, 2026-12-11): OWASP Top 10 for LLM Applications 2026 (vigente) e Top 10 for Agentic Applications 2026; divisão da tática *Defense Evasion* em *Stealth* (TA0005) e *Defense Impairment* (TA0112) no ATT&CK v19; revogação da BOD 22-01 pela BOD 26-04.
@@ -236,7 +236,7 @@ Estados no vocabulário da FORTRESS; evidência entre parênteses.
 | 3 | `SKILL.md` conciso, como ponto de entrada que encaminha aos módulos | PASS | 146 linhas (limite recomendado: 500); descrição com 781 caracteres (limite do padrão: 1024); divulgação progressiva para `core/` e módulos (E2) |
 | 4 | Não há instruções contraditórias | PARTIAL | Três revisões independentes, revisão de consistência e remediação eliminaram as contradições **encontradas** (E2). Não há prova de ausência; as correções não tiveram reteste independente |
 | 5 | Todos os domínios do escopo foram abordados | PASS | 20 módulos, correspondência 1:1 com a §5 da especificação; tabela de cobertura do escopo universal na [seção 3](#3-conteúdo-entregue) (E2) |
-| 6 | Cada requisito relevante tem método de verificação e evidência esperada | PASS | Validador exige, nos 523 requisitos, verificação com classe de ação, evidência, PASS/FAIL, gates e referências (E2) |
+| 6 | Cada requisito relevante tem método de verificação e evidência esperada | PASS | Validador exige, nos 511 requisitos, verificação com classe de ação, evidência, PASS/FAIL, gates e referências (E2) |
 | 7 | Fluxo de autorização e controle de mudanças explícito | PASS | [core/autorizacao-mudancas.md](core/autorizacao-mudancas.md), T07, T08, T12, gates G0 e G6, checklists de *preflight* e de mudança em produção (E1) |
 | 8 | Distinção entre orientação, inspeção, teste e execução | PASS | Classes ACT-0 a ACT-6 com regra de classe pelo efeito (E1) |
 | 9 | Modelo de orquestração multiagente utilizável | PASS | [AGENT_ORCHESTRATION.md](AGENT_ORCHESTRATION.md), T14 e exemplos EX02/EX03; o modelo foi aplicado na própria construção do pacote (E2). Não testado em projeto de terceiros |
@@ -251,7 +251,7 @@ Critério de qualidade por módulo (14 itens do prompt): PASS — o validador co
 | Teste | Resultado |
 |---|---|
 | `python3 -I tools/validate_fortress.py --selftest` | `selftest OK` (parser de requisitos, *slugs* de âncora, detecção de campo/gate/classe inválidos, referências cruzadas, linguagem absoluta) |
-| `python3 -I tools/validate_fortress.py` (pacote inteiro) | 0 erros e 0 avisos: 523 requisitos em 20 módulos, com os 10 campos completos; 16 seções na ordem em todos os módulos; links e âncoras resolvidos em todos os arquivos Markdown; nenhuma referência a ID inexistente; nenhuma ocorrência de linguagem absoluta; `SKILL.md` dentro dos limites |
+| `python3 -I tools/validate_fortress.py` (pacote inteiro) | 0 erros e 0 avisos: 511 requisitos em 20 módulos, com os 10 campos completos; 16 seções na ordem em todos os módulos; links e âncoras resolvidos em todos os arquivos Markdown; nenhuma referência a ID inexistente; nenhuma ocorrência de linguagem absoluta; `SKILL.md` dentro dos limites |
 | Unicidade de IDs de requisito e referências a IDs inexistentes | Sem duplicatas; nenhuma referência a requisito inexistente em todo o pacote |
 | Vinculação de referências | Toda linha da seção 14 dos módulos aponta para um `REF-NNN` existente; nenhuma "pendente" ou "ausente" |
 | Coerência de prazos (SLA) com o núcleo | Verificação dirigida por expressão regular nos módulos; divergências encontradas foram tratadas pela remediação (DEC-027) |
@@ -278,7 +278,7 @@ Triagem completa e decisões: [build/ACHADOS_REVISAO.md](build/ACHADOS_REVISAO.m
 2. **Correções sem reteste independente.** As remediações foram feitas por subagentes e triadas pelo agente principal; não houve segunda rodada de revisão defensiva sobre o texto corrigido.
 3. **Revisão por amostragem em parte das seções.** Os revisores leram integralmente as seções 4–6, 9–11 e 13 dos módulos e amostraram as demais.
 4. **Referências parcialmente verificadas.** Ver [seção 5](#5-referências-consultadas); prazos da BOD 26-04, marcos do *Digital Omnibus* do EU AI Act, artigos do CRA e prazos da ANPD não foram lidos no texto oficial.
-5. **Conteúdo jurídico não revisado por advogado.** Toda obrigação legal está marcada "a confirmar com jurídico/encarregado" e depende de jurisdição.
+5. **Escopo exclui o jurídico (DEC-038).** A skill não trata de leis, conformidade legal, direitos de titulares, prazos ou notificações legais, nem de contratos; o agente responde "fora do escopo da skill". Os controles técnicos de proteção de dados (minimização, criptografia, retenção e exclusão técnica, mascaramento) permanecem.
 6. **Limiares numéricos operacionais** (rotação, janelas, frequências, tempos) são valores de referência escolhidos pelos autores e ajustáveis por política; não são exigências normativas, salvo quando a referência indicar.
 7. **Ferramentas citadas não foram executadas** nem tiveram disponibilidade ou comportamento confirmados (ex.: opções de linha de comando).
 8. **Ativação depende do carregamento da skill**: mitigado pelas regras sempre ativas do README §7.
@@ -288,7 +288,7 @@ Triagem completa e decisões: [build/ACHADOS_REVISAO.md](build/ACHADOS_REVISAO.m
 **Premissas** (detalhe em [build/DECISOES_PREMISSAS.md](build/DECISOES_PREMISSAS.md)): público principal são agentes de codificação e equipes que os supervisionam; exemplos regulatórios priorizam o Brasil; nenhum sistema real foi testado na construção; datas de referência entre 2026-12-05 e 2026-12-11.
 
 **Pendências para a versão 1.0.0**
-1. Reteste independente das correções das revisões A, B e C.
+1. Reteste independente das correções das revisões A, B e C **e da remoção do conteúdo jurídico (DEC-038)**, que foi feita depois das revisões e verificada apenas pelo validador e por varredura de termos.
 2. Piloto em ao menos um projeto real por perfil (P1, P2, P3) e incorporação das lições.
 3. Verificação das referências marcadas NÃO_VERIFICADO e PARCIAL, com acesso aos hosts oficiais.
 4. Lacunas de cobertura de ameaças COV-5 (não repúdio de *logs*), COV-8 (LINDDUN *detectability*/*non-repudiation*) e COV-10 (identidade/atestação de agentes de IA) — ver [matrices/cobertura-ameacas.md](matrices/cobertura-ameacas.md).

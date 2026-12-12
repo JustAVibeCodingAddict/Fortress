@@ -17,14 +17,13 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [GOV-005](../modules/M01-governanca-risco-politicas.md#gov-005--ciclo-de-vida-de-políticas) | Ciclo de vida de políticas | OBRIG. | P1, P2, P3 |  |  |  |
 | [GOV-007](../modules/M01-governanca-risco-politicas.md#gov-007--processo-periódico-de-gestão-de-riscos-com-registro-t04) | Processo periódico de gestão de riscos com registro T04 | OBRIG. | P1, P2, P3 |  |  |  |
 | [GOV-008](../modules/M01-governanca-risco-politicas.md#gov-008--aceite-de-risco-e-exceções-com-autoridade-e-prazo) | Aceite de risco e exceções com autoridade e prazo | OBRIG. | P1, P2, P3 |  |  |  |
-| [GOV-009](../modules/M01-governanca-risco-politicas.md#gov-009--registro-de-obrigações-regulatórias-por-jurisdição-e-setor) | Registro de obrigações regulatórias por jurisdição e setor | OBRIG. | P1, P2, P3 |  |  |  |
-| [GOV-010](../modules/M01-governanca-risco-politicas.md#gov-010--processo-e-responsabilidade-do-inventário-de-ativos) | Processo e responsabilidade do inventário de ativos | OBRIG. | P1, P2, P3 |  |  |  |
-| [GOV-011](../modules/M01-governanca-risco-politicas.md#gov-011--programa-de-segurança-com-roadmap-kpis-e-kris) | Programa de segurança com roadmap, KPIs e KRIs | OBRIG. | P2, P3 |  |  |  |
-| [GOV-012](../modules/M01-governanca-risco-politicas.md#gov-012--revisão-pela-direção) | Revisão pela direção | OBRIG. | P2, P3 |  |  |  |
-| [GOV-013](../modules/M01-governanca-risco-politicas.md#gov-013--conscientização-e-treinamento-por-função) | Conscientização e treinamento por função | OBRIG. | P1, P2, P3 |  |  |  |
-| [GOV-014](../modules/M01-governanca-risco-politicas.md#gov-014--política-de-divulgação-de-vulnerabilidades-vdp-e-securitytxt) | Política de divulgação de vulnerabilidades (VDP) e security.txt | OBRIG. | P1, P2, P3 |  |  |  |
-| [GOV-015](../modules/M01-governanca-risco-politicas.md#gov-015--ligação-com-auditoria-e-acompanhamento-de-achados) | Ligação com auditoria e acompanhamento de achados | OBRIG. | P2, P3 |  |  |  |
-| [GOV-016](../modules/M01-governanca-risco-politicas.md#gov-016--alegações-de-conformidade-somente-com-base-em-auditoria) | Alegações de conformidade somente com base em auditoria | OBRIG. | P1, P2, P3 |  |  |  |
+| [GOV-009](../modules/M01-governanca-risco-politicas.md#gov-009--processo-e-responsabilidade-do-inventário-de-ativos) | Processo e responsabilidade do inventário de ativos | OBRIG. | P1, P2, P3 |  |  |  |
+| [GOV-010](../modules/M01-governanca-risco-politicas.md#gov-010--programa-de-segurança-com-roadmap-kpis-e-kris) | Programa de segurança com roadmap, KPIs e KRIs | OBRIG. | P2, P3 |  |  |  |
+| [GOV-011](../modules/M01-governanca-risco-politicas.md#gov-011--revisão-pela-direção) | Revisão pela direção | OBRIG. | P2, P3 |  |  |  |
+| [GOV-012](../modules/M01-governanca-risco-politicas.md#gov-012--conscientização-e-treinamento-por-função) | Conscientização e treinamento por função | OBRIG. | P1, P2, P3 |  |  |  |
+| [GOV-013](../modules/M01-governanca-risco-politicas.md#gov-013--política-de-divulgação-de-vulnerabilidades-vdp-e-securitytxt) | Política de divulgação de vulnerabilidades (VDP) e security.txt | OBRIG. | P1, P2, P3 |  |  |  |
+| [GOV-014](../modules/M01-governanca-risco-politicas.md#gov-014--ligação-com-auditoria-e-acompanhamento-de-achados) | Ligação com auditoria e acompanhamento de achados | OBRIG. | P2, P3 |  |  |  |
+| [GOV-015](../modules/M01-governanca-risco-politicas.md#gov-015--alegações-de-conformidade-somente-com-base-em-auditoria) | Alegações de conformidade somente com base em auditoria | OBRIG. | P1, P2, P3 |  |  |  |
 | [GOV-C01](../modules/M01-governanca-risco-politicas.md#gov-c01--isms-alinhado-à-isoiec-27001) | ISMS alinhado à ISO/IEC 27001 | COND. | P2, P3 |  |  |  |
 | [GOV-C02](../modules/M01-governanca-risco-politicas.md#gov-c02--simulação-de-phishing) | Simulação de phishing | COND. | P2, P3 |  |  |  |
 | [GOV-C03](../modules/M01-governanca-risco-politicas.md#gov-c03--comitê-de-risco-e-segurança) | Comitê de risco e segurança | COND. | P3 |  |  |  |
@@ -91,7 +90,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [PAM-015](../modules/M04-pam-sod-insider-risk.md#pam-015--rotação-e-governança-de-credenciais-de-nhis-privilegiadas) | Rotação e governança de credenciais de NHIs privilegiadas | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-016](../modules/M04-pam-sod-insider-risk.md#pam-016--ferramentas-de-suporte-impersonação-e-acesso-administrativo-a-dados-de-clientes) | Ferramentas de suporte, impersonação e acesso administrativo a dados de clientes | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-017](../modules/M04-pam-sod-insider-risk.md#pam-017--revogação-imediata-de-privilégios-no-desligamento-e-na-mudança-de-função) | Revogação imediata de privilégios no desligamento e na mudança de função | OBRIG. | P1, P2, P3 |  |  |  |
-| [PAM-018](../modules/M04-pam-sod-insider-risk.md#pam-018--triagem-de-pessoal-para-funções-privilegiadas-conforme-a-lei) | Triagem de pessoal para funções privilegiadas, conforme a lei | OBRIG. | P2, P3 |  |  |  |
+| [PAM-018](../modules/M04-pam-sod-insider-risk.md#pam-018--verificação-prévia-de-pessoal-para-funções-privilegiadas) | Verificação prévia de pessoal para funções privilegiadas | OBRIG. | P2, P3 |  |  |  |
 | [PAM-019](../modules/M04-pam-sod-insider-risk.md#pam-019--governança-do-programa-de-insider-risk-com-validação-jurídica) | Governança do programa de insider risk com validação jurídica | OBRIG. | P2, P3 |  |  |  |
 | [PAM-020](../modules/M04-pam-sod-insider-risk.md#pam-020--acesso-privilegiado-de-terceiros-e-msp) | Acesso privilegiado de terceiros e MSP | OBRIG. | P1, P2, P3 |  |  |  |
 | [PAM-C01](../modules/M04-pam-sod-insider-risk.md#pam-c01--ueba-e-análise-comportamental-de-usuários-privilegiados) | UEBA e análise comportamental de usuários privilegiados | COND. | P2, P3 |  |  |  |
@@ -291,7 +290,6 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [SCM-C01](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c01--análise-de-acessibilidade-reachability-para-priorização) | Análise de acessibilidade (reachability) para priorização | COND. | P2, P3 |  |  |  |
 | [SCM-C04](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c04--vex-vulnerability-exploitability-exchange) | VEX (Vulnerability Exploitability eXchange) | COND. | P2, P3 |  |  |  |
 | [SCM-C06](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c06--consumo-de-sbom-e-vex-de-fornecedores) | Consumo de SBOM e VEX de fornecedores | COND. | P2, P3 |  |  |  |
-| [SCM-C07](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c07--requisitos-de-fabricante-sob-o-eu-cyber-resilience-act) | Requisitos de fabricante sob o EU Cyber Resilience Act | COND. | P2, P3 |  |  |  |
 
 ## M14 — DET
 
@@ -303,7 +301,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [DET-004](../modules/M14-logging-deteccao-resposta.md#det-004--carimbo-de-tempo-utc-sincronizado) | Carimbo de tempo UTC sincronizado | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-005](../modules/M14-logging-deteccao-resposta.md#det-005--integridade-e-imutabilidade-dos-logs) | Integridade e imutabilidade dos logs | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-006](../modules/M14-logging-deteccao-resposta.md#det-006--acesso-restrito-aos-logs-e-à-plataforma-de-detecção) | Acesso restrito aos logs e à plataforma de detecção | OBRIG. | P1, P2, P3 |  |  |  |
-| [DET-007](../modules/M14-logging-deteccao-resposta.md#det-007--retenção-de-logs-conforme-lei-e-necessidade) | Retenção de logs conforme lei e necessidade | OBRIG. | P1, P2, P3 |  |  |  |
+| [DET-007](../modules/M14-logging-deteccao-resposta.md#det-007--retenção-técnica-de-logs) | Retenção técnica de logs | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-008](../modules/M14-logging-deteccao-resposta.md#det-008--centralização-de-logs-e-siem) | Centralização de logs e SIEM | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-009](../modules/M14-logging-deteccao-resposta.md#det-009--monitoramento-da-saúde-das-fontes-de-log) | Monitoramento da saúde das fontes de log | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-010](../modules/M14-logging-deteccao-resposta.md#det-010--cobertura-de-detecção-para-cloud-e-endpoint) | Cobertura de detecção para cloud e endpoint | OBRIG. | P2, P3 |  |  |  |
@@ -318,7 +316,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [DET-019](../modules/M14-logging-deteccao-resposta.md#det-019--playbooks-por-cenário) | Playbooks por cenário | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-020](../modules/M14-logging-deteccao-resposta.md#det-020--preservação-de-evidências-e-cadeia-de-custódia) | Preservação de evidências e cadeia de custódia | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-021](../modules/M14-logging-deteccao-resposta.md#det-021--contenção-autorizada-e-papel-do-agente-de-ia) | Contenção autorizada e papel do agente de IA | OBRIG. | P1, P2, P3 |  |  |  |
-| [DET-022](../modules/M14-logging-deteccao-resposta.md#det-022--comunicação-e-notificação-de-incidentes) | Comunicação e notificação de incidentes | OBRIG. | P1, P2, P3 |  |  |  |
+| [DET-022](../modules/M14-logging-deteccao-resposta.md#det-022--comunicação-de-incidentes) | Comunicação de incidentes | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-023](../modules/M14-logging-deteccao-resposta.md#det-023--lições-aprendidas-e-exercícios) | Lições aprendidas e exercícios | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-024](../modules/M14-logging-deteccao-resposta.md#det-024--contatos-e-documentação-offline-e-comunicação-fora-de-banda) | Contatos e documentação offline e comunicação fora de banda | OBRIG. | P1, P2, P3 |  |  |  |
 | [DET-C01](../modules/M14-logging-deteccao-resposta.md#det-c01--honeytokens-e-iscas-de-detecção) | Honeytokens e iscas de detecção | COND. | P2, P3 |  |  |  |
@@ -363,27 +361,19 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 
 | ID | Requisito | Nível | Perfis | Estado | Evidência | Observações |
 |---|---|---|---|---|---|---|
-| [PRV-002](../modules/M16-privacidade-protecao-dados.md#prv-002--bases-legais-e-finalidade-por-operação-de-tratamento) | Bases legais e finalidade por operação de tratamento | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-004](../modules/M16-privacidade-protecao-dados.md#prv-004--transparência-aviso-de-privacidade) | Transparência: aviso de privacidade | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-005](../modules/M16-privacidade-protecao-dados.md#prv-005--registro-das-operações-de-tratamento-ropa) | Registro das operações de tratamento (RoPA) | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-007](../modules/M16-privacidade-protecao-dados.md#prv-007--processo-de-atendimento-a-direitos-dos-titulares) | Processo de atendimento a direitos dos titulares | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-008](../modules/M16-privacidade-protecao-dados.md#prv-008--execução-técnica-dos-direitos-localizar-exportar-corrigir-e-excluir) | Execução técnica dos direitos: localizar, exportar, corrigir e excluir | OBRIG. | P2, P3 |  |  |  |
-| [PRV-009](../modules/M16-privacidade-protecao-dados.md#prv-009--consentimento-granular-informado-e-revogável) | Consentimento granular, informado e revogável | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-010](../modules/M16-privacidade-protecao-dados.md#prv-010--cookies-e-rastreadores) | Cookies e rastreadores | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-011](../modules/M16-privacidade-protecao-dados.md#prv-011--retenção-e-eliminação-de-dados-pessoais) | Retenção e eliminação de dados pessoais | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-013](../modules/M16-privacidade-protecao-dados.md#prv-013--transferências-internacionais) | Transferências internacionais | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-014](../modules/M16-privacidade-protecao-dados.md#prv-014--encarregadodpo-e-requisitos-de-privacidade-em-contratos-com-operadores) | Encarregado/DPO e requisitos de privacidade em contratos com operadores | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-015](../modules/M16-privacidade-protecao-dados.md#prv-015--processo-de-comunicação-de-incidentes-com-dados-pessoais) | Processo de comunicação de incidentes com dados pessoais | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-016](../modules/M16-privacidade-protecao-dados.md#prv-016--gestão-de-violações-avaliação-de-dados-envolvidos-e-registro) | Gestão de violações: avaliação de dados envolvidos e registro | OBRIG. | P2, P3 |  |  |  |
-| [PRV-017](../modules/M16-privacidade-protecao-dados.md#prv-017--dados-de-crianças-e-adolescentes) | Dados de crianças e adolescentes | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-018](../modules/M16-privacidade-protecao-dados.md#prv-018--dados-pessoais-sensíveis-e-categorias-especiais) | Dados pessoais sensíveis e categorias especiais | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-019](../modules/M16-privacidade-protecao-dados.md#prv-019--privacidade-em-logs-telemetria-e-analytics) | Privacidade em logs, telemetria e analytics | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-021](../modules/M16-privacidade-protecao-dados.md#prv-021--privacidade-em-ia-base-legal-minimização-e-uso-de-dados-para-treinamento) | Privacidade em IA: base legal, minimização e uso de dados para treinamento | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-C02](../modules/M16-privacidade-protecao-dados.md#prv-c02--plataforma-de-gestão-de-consentimento-e-preferências) | Plataforma de gestão de consentimento e preferências | COND. | P2, P3 |  |  |  |
-| [PRV-C03](../modules/M16-privacidade-protecao-dados.md#prv-c03--ferramenta-de-mapeamento-de-dados-e-automação-do-ropa) | Ferramenta de mapeamento de dados e automação do RoPA | COND. | P2, P3 |  |  |  |
-| [PRV-C04](../modules/M16-privacidade-protecao-dados.md#prv-c04--auditoria-periódica-de-privacidade-e-testes-de-direitos) | Auditoria periódica de privacidade e testes de direitos | COND. | P3 |  |  |  |
-| [PRV-C05](../modules/M16-privacidade-protecao-dados.md#prv-c05--avaliação-de-transferência-com-medidas-suplementares) | Avaliação de transferência com medidas suplementares | COND. | P2, P3 |  |  |  |
-| [PRV-C06](../modules/M16-privacidade-protecao-dados.md#prv-c06--programa-de-privacidade-com-métricas-e-treinamento-específico) | Programa de privacidade com métricas e treinamento específico | COND. | P2, P3 |  |  |  |
+| [PRV-003](../modules/M16-privacidade-protecao-dados.md#prv-003--inventário-e-mapa-de-dados-pessoais) | Inventário e mapa de dados pessoais | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-004](../modules/M16-privacidade-protecao-dados.md#prv-004--execução-técnica-de-localizar-exportar-corrigir-e-excluir-dados-de-um-titular) | Execução técnica de localizar, exportar, corrigir e excluir dados de um titular | OBRIG. | P2, P3 |  |  |  |
+| [PRV-005](../modules/M16-privacidade-protecao-dados.md#prv-005--inventário-e-controle-técnico-de-cookies-sdks-e-rastreadores) | Inventário e controle técnico de cookies, SDKs e rastreadores | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-006](../modules/M16-privacidade-protecao-dados.md#prv-006--retenção-e-exclusão-técnica-de-dados-pessoais) | Retenção e exclusão técnica de dados pessoais | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-008](../modules/M16-privacidade-protecao-dados.md#prv-008--mapa-de-fluxos-externos-e-residência-técnica-de-dados) | Mapa de fluxos externos e residência técnica de dados | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-009](../modules/M16-privacidade-protecao-dados.md#prv-009--avaliação-técnica-de-dados-afetados-em-incidentes) | Avaliação técnica de dados afetados em incidentes | OBRIG. | P2, P3 |  |  |  |
+| [PRV-010](../modules/M16-privacidade-protecao-dados.md#prv-010--salvaguardas-técnicas-para-dados-de-menores) | Salvaguardas técnicas para dados de menores | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-011](../modules/M16-privacidade-protecao-dados.md#prv-011--controles-técnicos-para-dados-pessoais-sensíveis) | Controles técnicos para dados pessoais sensíveis | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-012](../modules/M16-privacidade-protecao-dados.md#prv-012--privacidade-em-logs-telemetria-e-analytics) | Privacidade em logs, telemetria e analytics | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-014](../modules/M16-privacidade-protecao-dados.md#prv-014--privacidade-técnica-em-sistemas-de-ia) | Privacidade técnica em sistemas de IA | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-C02](../modules/M16-privacidade-protecao-dados.md#prv-c02--descoberta-automatizada-de-dados-pessoais) | Descoberta automatizada de dados pessoais | COND. | P2, P3 |  |  |  |
+| [PRV-C03](../modules/M16-privacidade-protecao-dados.md#prv-c03--testes-técnicos-periódicos-de-exclusão-e-exportação) | Testes técnicos periódicos de exclusão e exportação | COND. | P3 |  |  |  |
+| [PRV-C04](../modules/M16-privacidade-protecao-dados.md#prv-c04--indicadores-técnicos-de-proteção-de-dados-pessoais) | Indicadores técnicos de proteção de dados pessoais | COND. | P2, P3 |  |  |  |
 
 ## M17 — TPR
 
@@ -395,7 +385,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [TPR-004](../modules/M17-terceiros-fornecedores.md#tpr-004--verificação-de-atestações-independentes-escopo-período-e-exceções) | Verificação de atestações independentes (escopo, período e exceções) | OBRIG. | P2, P3 |  |  |  |
 | [TPR-006](../modules/M17-terceiros-fornecedores.md#tpr-006--notificação-de-incidentes-pelo-fornecedor-com-prazo) | Notificação de incidentes pelo fornecedor com prazo | OBRIG. | P1, P2, P3 |  |  |  |
 | [TPR-007](../modules/M17-terceiros-fornecedores.md#tpr-007--subprocessadores-quartas-partes-e-localização-de-dados) | Subprocessadores, quartas partes e localização de dados | OBRIG. | P2, P3 |  |  |  |
-| [TPR-008](../modules/M17-terceiros-fornecedores.md#tpr-008--direito-de-auditoria-ou-de-avaliação-independente) | Direito de auditoria ou de avaliação independente | OBRIG. | P2, P3 |  |  |  |
+| [TPR-008](../modules/M17-terceiros-fornecedores.md#tpr-008--avaliação-independente-do-fornecedor) | Avaliação independente do fornecedor | OBRIG. | P2, P3 |  |  |  |
 | [TPR-009](../modules/M17-terceiros-fornecedores.md#tpr-009--acesso-de-fornecedores-nominal-com-mfa-temporário-e-monitorado) | Acesso de fornecedores: nominal, com MFA, temporário e monitorado | OBRIG. | P1, P2, P3 |  |  |  |
 | [TPR-010](../modules/M17-terceiros-fornecedores.md#tpr-010--governança-de-aplicações-conectadas-e-consentimento-oauth-de-terceiros) | Governança de aplicações conectadas e consentimento OAuth de terceiros | OBRIG. | P1, P2, P3 |  |  |  |
 | [TPR-011](../modules/M17-terceiros-fornecedores.md#tpr-011--postura-mínima-de-saas-sso-mfa-e-exportação-de-logs) | Postura mínima de SaaS: SSO, MFA e exportação de logs | OBRIG. | P1, P2, P3 |  |  |  |
@@ -405,10 +395,9 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [TPR-015](../modules/M17-terceiros-fornecedores.md#tpr-015--fornecedores-de-software-sbom-vulnerabilidades-e-atualização) | Fornecedores de software: SBOM, vulnerabilidades e atualização | OBRIG. | P2, P3 |  |  |  |
 | [TPR-016](../modules/M17-terceiros-fornecedores.md#tpr-016--garantia-de-provedores-cloud-e-responsabilidade-compartilhada) | Garantia de provedores cloud e responsabilidade compartilhada | OBRIG. | P1, P2, P3 |  |  |  |
 | [TPR-017](../modules/M17-terceiros-fornecedores.md#tpr-017--coordenação-de-incidentes-com-fornecedores) | Coordenação de incidentes com fornecedores | OBRIG. | P2, P3 |  |  |  |
-| [TPR-C01](../modules/M17-terceiros-fornecedores.md#tpr-c01--registro-de-informações-e-requisitos-dora-para-terceiros-ict) | Registro de informações e requisitos DORA para terceiros ICT | COND. | P3 |  |  |  |
-| [TPR-C02](../modules/M17-terceiros-fornecedores.md#tpr-c02--sspm-para-postura-contínua-de-saas) | SSPM para postura contínua de SaaS | COND. | P2, P3 |  |  |  |
-| [TPR-C03](../modules/M17-terceiros-fornecedores.md#tpr-c03--uso-cauteloso-de-security-ratings-e-inteligência-externa-de-fornecedores) | Uso cauteloso de *security ratings* e inteligência externa de fornecedores | COND. | P2, P3 |  |  |  |
-| [TPR-C04](../modules/M17-terceiros-fornecedores.md#tpr-c04--custódia-de-código-fonte-e-continuidade-de-fornecedor-de-software-crítico) | Custódia de código-fonte e continuidade de fornecedor de software crítico | COND. | P3 |  |  |  |
+| [TPR-C01](../modules/M17-terceiros-fornecedores.md#tpr-c01--sspm-para-postura-contínua-de-saas) | SSPM para postura contínua de SaaS | COND. | P2, P3 |  |  |  |
+| [TPR-C02](../modules/M17-terceiros-fornecedores.md#tpr-c02--uso-cauteloso-de-security-ratings-e-inteligência-externa-de-fornecedores) | Uso cauteloso de *security ratings* e inteligência externa de fornecedores | COND. | P2, P3 |  |  |  |
+| [TPR-C03](../modules/M17-terceiros-fornecedores.md#tpr-c03--custódia-de-código-fonte-e-continuidade-de-fornecedor-de-software-crítico) | Custódia de código-fonte e continuidade de fornecedor de software crítico | COND. | P3 |  |  |  |
 
 ## M18 — AIS
 
@@ -428,7 +417,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [AIS-021](../modules/M18-ia-llm-agentes.md#ais-021--revisão-humana-em-decisões-críticas-e-tratamento-de-desinformação) | Revisão humana em decisões críticas e tratamento de desinformação | OBRIG. | P2, P3 |  |  |  |
 | [AIS-022](../modules/M18-ia-llm-agentes.md#ais-022--avaliação-evals-de-regressão-e-red-teaming-de-ia-autorizado) | Avaliação, *evals* de regressão e *red teaming* de IA autorizado | OBRIG. | P2, P3 |  |  |  |
 | [AIS-023](../modules/M18-ia-llm-agentes.md#ais-023--monitoramento-de-abuso-e-playbook-de-incidente-de-ia) | Monitoramento de abuso e playbook de incidente de IA | OBRIG. | P2, P3 |  |  |  |
-| [AIS-024](../modules/M18-ia-llm-agentes.md#ais-024--governança-de-ia-e-classificação-regulatória) | Governança de IA e classificação regulatória | OBRIG. | P2, P3 |  |  |  |
+| [AIS-024](../modules/M18-ia-llm-agentes.md#ais-024--governança-técnica-de-ia-e-classificação-de-risco) | Governança técnica de IA e classificação de risco | OBRIG. | P2, P3 |  |  |  |
 | [AIS-C03](../modules/M18-ia-llm-agentes.md#ais-c03--modelos-hospedados-localmente-self-hosted-inference) | Modelos hospedados localmente (*self-hosted inference*) | COND. | P2, P3 |  |  |  |
 | [AIS-C04](../modules/M18-ia-llm-agentes.md#ais-c04--gateway-de-llm-com-políticas) | Gateway de LLM com políticas | COND. | P2, P3 |  |  |  |
 

@@ -432,7 +432,7 @@ Sem informação suficiente, assumir `P2` e registrar a premissa ([triagem-perfi
 #### APP-C06 — Subresource Integrity e controle de scripts de terceiros
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Páginas que carregam scripts ou estilos de CDN/terceiros (analytics, widgets, pagamento, tag managers). Quando a organização estiver no escopo do PCI DSS v4.0.1 (REF-084), o inventário, a autorização e a detecção de alteração dos *scripts* da página de pagamento são obrigatórios (requisitos 6.4.3 e 11.6.1; confirmar no texto vigente) e deixam de ser condicionais.
+- **Aplicabilidade:** Páginas que carregam scripts ou estilos de CDN/terceiros (analytics, widgets, pagamento, tag managers). Em páginas de pagamento, o inventário, a autorização e a detecção de alteração dos *scripts* são obrigatórios e deixam de ser condicionais (referência técnica de controles: PCI DSS v4.0.1, 6.4.3 e 11.6.1; sem alegar conformidade).
 - **Requisito:** Recomenda-se hospedar recursos críticos na própria origem ou aplicar `integrity` (SRI) com `crossorigin` a recursos estáticos de terceiros, restringir origens permitidas na CSP e inventariar scripts de terceiros com responsável; em páginas de pagamento, monitorar alterações dos scripts carregados. Cadeia de suprimentos e dependências: M13.
 - **Verificação:** ACT-1: listar elementos `<script>`/`<link>` externos e verificar `integrity` e CSP; ACT-2: confirmar que a página carrega apenas origens da lista.
 - **Evidência:** Inventário de scripts de terceiros e HTML/CSP redigidos (E2).
@@ -532,7 +532,7 @@ Todas as evidências são registradas em T11 com ID `EV-NNN`, conforme [evidenci
 - **Podem ser excepcionados (T10, prazo curto e controles compensatórios):** `unsafe-inline`/`unsafe-eval` temporário na CSP para código legado (compensar com migração planejada, `frame-ancestors`, saneamento rigoroso e monitoramento de violações); cabeçalhos específicos incompatíveis com integração de terceiros (compensar com isolamento de origem); regex legada com tempo limite imposto na camada de infraestrutura. Não adotar APP-C03 com gatilho presente em `P2`/`P3` exige decisão registrada com compensações (tipos restritos, download como anexo), e não `EXC-`.
 - **Não podem ser excepcionados:** segredos ou chaves privilegiadas no cliente; consultas SQL montadas com entrada não validada em produção; desserialização insegura de entrada externa; valor financeiro vindo do cliente; *debug*/console exposto em produção.
 - **Quem aprova:** autoridade mínima da tabela de [risco-excecoes.md](../core/risco-excecoes.md) §8 (por severidade residual e perfil); prazos e duração de exceções conforme §6 e §9 do mesmo arquivo. Este módulo acrescenta: em `P2`/`P3`, parecer de Application Security, e quem implementa a mudança não aprova a própria exceção.
-- **Escalonar:** achado `Crítico` com indício de exploração ou segredo exposto vai ao fluxo de incidente (M14) e à rotação (M07); dúvida jurídica sobre dados pessoais ao encarregado/jurídico (M16); conflito com M06 ou M03 ao agente principal.
+- **Escalonar:** achado `Crítico` com indício de exploração ou segredo exposto vai ao fluxo de incidente (M14) e à rotação (M07); questão jurídica sobre dados pessoais é fora do escopo da skill (parte técnica em M16); conflito com M06 ou M03 ao agente principal.
 
 ## 11. Riscos de implementação e rollback
 
@@ -650,7 +650,7 @@ new BrowserWindow({ webPreferences: { contextIsolation: true, nodeIntegration: f
 - OWASP Secure Headers Project — OWASP — https://owasp.org/www-project-secure-headers/ — registro: REF-098. Valores de cabeçalhos de APP-006 e APP-C02.
 - OWASP Automated Threats to Web Applications — OWASP — https://owasp.org/www-project-automated-threats-to-web-applications/ — registro: REF-099. Abuso de funcionalidades (APP-017, APP-C07).
 - W3C Content Security Policy Level 3 e Trusted Types — W3C — https://www.w3.org/TR/CSP3/ — registro: REF-100. Diretivas de APP-005 e APP-C01.
-- PCI DSS v4.0.1 — PCI Security Standards Council — https://www.pcisecuritystandards.org/document_library/ — registro: REF-084. Requisitos 6.4.3 e 11.6.1 citados em APP-C06; sem reprodução de texto.
+- PCI DSS v4.0.1 — PCI Security Standards Council — https://www.pcisecuritystandards.org/document_library/ — registro: REF-084. Referência técnica de controles 6.4.3 e 11.6.1 em APP-C06; sem reprodução de texto e sem alegar conformidade.
 - Electron Security — OpenJS Foundation/Electron — https://www.electronjs.org/docs/latest/tutorial/security — registro: REF-101. Lista de verificação de APP-021.
 
 ## 15. Relações com outros módulos

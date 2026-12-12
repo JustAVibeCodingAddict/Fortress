@@ -384,6 +384,8 @@ def check_overclaims(rep):
 def check_req_refs(defined, rep):
     for path in md_files():
         in_build = "/build/" in path.replace(os.sep, "/")
+        if "/build/reviews/" in path.replace(os.sep, "/"):
+            continue  # revisões históricas citam IDs da época
         for n, line, fence in read_rows(path):
             for code, num in REQ_REF_RE.findall(line):
                 rid = f"{code}-{num}"

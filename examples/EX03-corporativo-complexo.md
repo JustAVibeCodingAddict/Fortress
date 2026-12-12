@@ -10,7 +10,7 @@
 | Módulos | M01, M02, M03, M04, M05, M06, M07, M08, M09, M10, M11, M12, M13, M14, M15, M16, M17, M18, M19, M20 (justificativas na seção 1) |
 | Última atualização | 2026-12-11 |
 
-> **Aviso:** o cenário é **fictício**. "Banco Horizonte Digital", pessoas, cargos, números, datas, IDs, hosts e IPs (`example.com` e blocos 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) foram inventados para ilustrar o método. Nenhum dado, segredo ou técnica ofensiva real aparece aqui. Obrigações regulatórias citadas são **a confirmar com jurídico/compliance**. O exemplo mostra o formato e as decisões esperadas; não é modelo de laudo nem prova de conformidade.
+> **Aviso:** o cenário é **fictício**. "Banco Horizonte Digital", pessoas, cargos, números, datas, IDs, hosts e IPs (`example.com` e blocos 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) foram inventados para ilustrar o método. Nenhum dado, segredo ou técnica ofensiva real aparece aqui. Conteúdo jurídico e de conformidade legal está fora do escopo da skill. O exemplo mostra o formato e as decisões esperadas; não é modelo de laudo nem prova de conformidade.
 
 ## Sumário
 1. [Triagem e G0](#1-triagem-e-g0)
@@ -27,7 +27,7 @@
 
 ## 1. Triagem e G0
 
-**Contexto (T01 resumido).** Instituição financeira brasileira de médio porte, cerca de 8.000 colaboradores. Ambiente híbrido: data center próprio (Active Directory, virtualização), Azure e AWS, IdP corporativo de nuvem; aplicativo móvel e *internet banking*; APIs de *open finance*; *core* bancário de fornecedor; SOC terceirizado (MSSP); agentes de IA no atendimento com ferramentas de consulta. Solicitante: Diretor de Tecnologia, com patrocínio do CISO. Pedido: "avaliar o estado atual e projetar a nova plataforma de atendimento com IA de forma segura".
+**Contexto (T01 resumido).** Instituição financeira de médio porte, cerca de 8.000 colaboradores. Ambiente híbrido: data center próprio (Active Directory, virtualização), Azure e AWS, IdP corporativo de nuvem; aplicativo móvel e *internet banking*; APIs de *open finance*; *core* bancário de fornecedor; SOC terceirizado (MSSP); agentes de IA no atendimento com ferramentas de consulta. Solicitante: Diretor de Tecnologia, com patrocínio do CISO. Pedido: "avaliar o estado atual e projetar a nova plataforma de atendimento com IA de forma segura".
 
 ```text
 TRIAGEM — Modo: SB+AH | Perfil: P3 (financeiro regulado; dados financeiros e pessoais em escala; acesso privilegiado amplo; agentes de IA com ferramentas; híbrido multiunidade) | Esforço: Programa
@@ -35,7 +35,7 @@ Módulos: M01–M20 (todos aplicáveis; M19 limitado ao data center próprio e a
 Excluídos: nenhum módulo; requisitos CONDICIONAL avaliados pelo gatilho (ex.: PAM-C06 só para funções de custódia de chaves)
 Ações previstas: ACT-1 (documentos, exports, logs exportados); ACT-2 read-only (AD, Azure, AWS, IdP, SIEM); ACT-3 somente em HML da plataforma de IA e no HML do fornecedor do core (com T12); ACT-4/5 após aprovação do plano; ACT-6 somente via T07/T08 e CAB
 Autorizações: AUT-001..AUT-006 (G0); AUT-007 criada depois (seção 3)
-Premissas: LGPD, Res. CMN 4.893/2021 e alterações, PCI DSS e regras de open finance aplicáveis — a confirmar com jurídico/compliance; documentação existente tratada como hipótese (AH-1)
+Premissas: documentação existente tratada como hipótese (AH-1); conteúdo jurídico e de conformidade legal fora do escopo da skill
 ```
 
 **Fronteira SB × AH.** `SB` cobre a plataforma nova (orquestrador de IA, RAG, ferramentas, painel do atendente). `AH` cobre o que ela toca e já existe: IdP, APIs de consulta ao *core*, SIEM/MSSP, AD e administração de infraestrutura. Perfis por sistema (regra do máximo): *core*, *internet banking*, AD/IdP e plataforma de IA em `P3`; intranet institucional em `P1`; portal de RH em `P2`.
@@ -57,17 +57,17 @@ Premissas: LGPD, Res. CMN 4.893/2021 e alterações, PCI DSS e regras de open fi
 - Contato técnico por unidade: arquiteto responsável do ativo. Emergência 24 h: plantão de segurança do banco (`plantao-seguranca@example.com`) e comandante de incidentes (seção 5).
 - **MSSP** avisado por escrito em 2026-09-25 com alvos, janelas e IPs de origem das consultas, para evitar falso incidente; o aviso não transfere ao MSSP a autoridade sobre os ativos.
 - **Provedores:** políticas de teste de segurança do Azure e da AWS conferidas em 2026-09-24 (versão a confirmar na auditoria); nenhuma ação `ACT-3` em nuvem foi autorizada, só consultas *read-only*.
-- Jurídico/compliance: base de obrigações (GOV-009) aberta como "a confirmar"; nenhuma conclusão jurídica é afirmada neste exemplo.
+- Conteúdo jurídico e de conformidade legal está fora do escopo da skill; nenhuma conclusão jurídica é afirmada neste exemplo.
 
 ```text
 GATE: G0 — Intake, escopo e autorização   DATA: 2026-09-21   ESCOPO: Programa Horizonte (AH + SB)
 PERFIL: P3   MODO: SB+AH   DECISOR: Diretor de Tecnologia (solicitante) + CISO   PREPARADO POR: Chief Security Architect
-CRITÉRIOS DE PROCESSO: G0-1 PASS (T01, E1) | G0-2 PASS (AUT-001..006, E1; validadas por Safety) | G0-3 PASS (E1) | G0-4 PASS (obrigações identificadas e marcadas "a confirmar com jurídico", E1) | G0-5 PASS (E1) | G0-6 PASS (E1)
-REQUISITOS DE DOMÍNIO: 25 mapeados ao G0, verificados só quanto à existência documental (E1; efetividade fica para G1, G5 e G7): 25 PASS | 0 FAIL | 0 PARTIAL | 0 NOT_TESTED | 0 BLOCKED (GOV-009: registro criado, itens ainda "a confirmar")
+CRITÉRIOS DE PROCESSO: G0-1 PASS (T01, E1) | G0-2 PASS (AUT-001..006, E1; validadas por Safety) | G0-3 PASS (E1) | G0-4 PASS (setor e criticidade registrados, E1) | G0-5 PASS (E1) | G0-6 PASS (E1)
+REQUISITOS DE DOMÍNIO: 25 mapeados ao G0, verificados só quanto à existência documental (E1; efetividade fica para G1, G5 e G7): 25 PASS | 0 FAIL | 0 PARTIAL | 0 NOT_TESTED | 0 BLOCKED
 ACHADOS ABERTOS: n/a
 EXCEÇÕES VIGENTES: nenhuma
 DECISÃO RECOMENDADA: APROVADO (regra 6: nenhum item em aberto)
-PARA DESBLOQUEAR: n/a; validação jurídica do registro de obrigações vai ao plano; nenhum ACT-3 antes de AUT específica (AUT-005; AUT-007 depois do veto)
+PARA DESBLOQUEAR: n/a; nenhum ACT-3 antes de AUT específica (AUT-005; AUT-007 depois do veto)
 LIMITAÇÕES: autoridade dos autorizadores registrada como premissa; identidade não verificável pelo agente
 ```
 
@@ -90,7 +90,7 @@ LIMITAÇÕES: autoridade dos autorizadores registrada como premissa; identidade 
 | 6 | Cloud & Infrastructure | 2 | Nuvem (Azure/AWS) e data center/virtualização | `ACT-1`; `ACT-2` *read-only* |
 | 7 | DevSecOps & Supply Chain | 1 | *Pipelines*, repositórios, dependências | `ACT-1`; `ACT-2` local |
 | 8 | Enterprise & Insider Risk | 2 | Tier 0/PAM/SoD; terceiros (MSSP, fornecedor do *core*) e física | `ACT-1` |
-| 9 | Privacy & Compliance | 1 | LGPD, obrigações, RIPD | `ACT-0`/`ACT-1` |
+| 9 | Data Protection & Governance | 1 | controles técnicos de dados pessoais | `ACT-0`/`ACT-1` |
 | 10 | Detection, IR & Resilience | 1 | SIEM, fontes de *log*, IR, *backup* | `ACT-1`; `ACT-2` com AUT |
 | 11 | Security Testing & Verification | 1 | Testes E3 em HML, reteste | `ACT-2`; `ACT-3` com T12 e Safety |
 | 12 | AI/LLM & Agent Security | 1 | Plataforma de atendimento com IA | `ACT-1`; `ACT-3` só com T12 |
@@ -106,7 +106,7 @@ LIMITAÇÕES: autoridade dos autorizadores registrada como premissa; identidade 
 | TASK-004 | API & Identity | IdP corporativo e APIs de *open finance* (IAM-004, IAM-008, IAM-017, API) | `ACT-2`; AUT-004 | TASK-015 | Application Security |
 | TASK-005 | Cloud & Infrastructure (nuvem) | Azure/AWS: contas, papéis, exposição, *logs* de auditoria | `ACT-2` *read-only*; AUT-002, AUT-003 | TASK-015 | DevSecOps & Supply Chain |
 | TASK-007 | DevSecOps & Supply Chain | SoD de *build*/aprovação/implantação, proteção de *branch*, acesso do pipeline à produção | `ACT-1`; `ACT-2` local | TASK-001 | Cloud & Infrastructure |
-| TASK-008 | Enterprise & Insider Risk (terceiros) | MSSP e fornecedor do *core*: acessos, contratos, TPR-001..TPR-018 | `ACT-1` | TASK-001 | Privacy & Compliance |
+| TASK-008 | Enterprise & Insider Risk (terceiros) | MSSP e fornecedor do *core*: acessos, contratos, TPR-001..TPR-018 | `ACT-1` | TASK-001 | Data Protection & Governance |
 | TASK-009 | Detection, IR & Resilience | Saúde das fontes de *log*, cobertura, plano e prontidão de IR | `ACT-2`; AUT-006 | TASK-015 | Threat Modeling |
 | TASK-010 | AI/LLM & Agent Security | Plataforma de IA: ferramentas, RAG, injeção indireta, auditoria de agente (AIS) | `ACT-1`; `ACT-3` em HML; AUT-005 | TASK-002, TASK-015 | Application Security |
 | TASK-014 | Security Testing & Verification | Testes E3 de autorização e abuso na plataforma de IA; reteste de correções | `ACT-3` em HML; AUT-005 | TASK-010 | Independent Defensive Reviewer |
@@ -124,12 +124,12 @@ LIMITAÇÕES: autoridade dos autorizadores registrada como premissa; identidade 
 | TASK-005 | Cloud & Infra (nuvem) | DONE | 015 | subagente real | |
 | TASK-006 | Cloud & Infra (data center) | IN_REVIEW | 015 | subagente real | Virtualização: SYS-016 `NOT_TESTED` (sem AUT para o *host* de gestão) |
 | TASK-007 | DevSecOps & Supply Chain | DONE | 001 | subagente real | |
-| TASK-008 | Enterprise & Insider (terceiros) | DONE | 001 | passagem sequencial | Revisor humano de compliance cobriu a falta de independência |
+| TASK-008 | Enterprise & Insider (terceiros) | DONE | 001 | passagem sequencial | Revisor humano cobriu a falta de independência |
 | TASK-009 | Detection, IR & Resilience | DONE | 015 | subagente real | Detectou os sinais de INC-001 |
 | TASK-010 | AI/LLM & Agent Security | DONE | 002, 015 | subagente real | |
 | TASK-011 | Application Security | IN_REVIEW | 001 | subagente real | Retorno `PARTIAL`: só *internet banking*; app móvel `NOT_TESTED` (sem *build* de teste) |
 | TASK-012 | Data Security | DONE | 015 | passagem sequencial | Limitação declarada; em `P3` a passagem sequencial não satisfaz o revisor: o `PASS` de M07/M08 foi conferido por Cloud & Infra (subagente real) antes do gate |
-| TASK-013 | Privacy & Compliance | DONE | 010 | passagem sequencial | Pareceres jurídicos: "a confirmar"; revisão humana pelo encarregado (independência) |
+| TASK-013 | Data Protection & Governance | DONE | 010 | passagem sequencial | Revisão humana por pessoa de segurança de dados (independência) |
 | TASK-014 | Security Testing & Verification | DONE | 010 | subagente real | Reteste de F-005 por instância diferente da autora da correção |
 | TASK-015 | Safety & Change-Control | DONE | 001 | subagente real | Vetou TASK-019 (seção 3) |
 | TASK-016 | Chief Security Architect (integração, T05/T06) | DONE | 003–014 | agente principal (não é subagente) | ⛔ aprovação do plano pelo comitê |
@@ -142,7 +142,7 @@ LIMITAÇÕES: autoridade dos autorizadores registrada como premissa; identidade 
 
 | Domínio | Responsável | Revisor | Evidência | Status |
 |---|---|---|---|---|
-| M01 Governança | Privacy & Compliance | Enterprise & Insider | E1 (`EV-016`) | DONE |
+| M01 Governança | Data Protection & Governance | Enterprise & Insider | E1 (`EV-016`) | DONE |
 | M02 Ameaças | Threat Modeling | Independent Reviewer | E1/E2 | DONE |
 | M03 Identidade | API & Identity | Application Security | E2 (`EV-004`) | DONE |
 | M04 PAM/insider | Enterprise & Insider | API & Identity | E2 (`EV-001`, `EV-002`) | DONE |
@@ -157,8 +157,8 @@ LIMITAÇÕES: autoridade dos autorizadores registrada como premissa; identidade 
 | M13 Suprimentos | DevSecOps | Application Security | E2 | DONE |
 | M14 Detecção e resposta | Detection & Resilience | Threat Modeling | E2/E3 (`EV-005`, `EV-011`) | DONE |
 | M15 Continuidade | Detection & Resilience | Data Security | E0 apenas; restauração `NOT_TESTED` | BLOCKED (sem AUT de restauração) |
-| M16 Privacidade | Privacy & Compliance | Encarregado (humano) e Data Security | E1/E2 (`EV-008`, `EV-009`) | DONE |
-| M17 Terceiros | Enterprise & Insider | Privacy & Compliance | E1/E2 (`EV-004`, `EV-014`) | DONE |
+| M16 Privacidade | Data Protection & Governance | Responsável humano de dados e Data Security | E1/E2 (`EV-008`, `EV-009`) | DONE |
+| M17 Terceiros | Enterprise & Insider | Data Protection & Governance | E1/E2 (`EV-004`, `EV-014`) | DONE |
 | M18 IA e agentes | AI/LLM & Agent Security | Application Security | E3 (`EV-007`, `EV-010`, `EV-012`) | DONE |
 | M19 Física | Enterprise & Insider | Detection & Resilience | E1 (visita acompanhada) | PARTIAL |
 | M20 Testes | Security Testing | Independent Reviewer | E2/E3 | DONE |
@@ -175,7 +175,7 @@ Registro dos pontos formais (seção 15 da orquestração). O agente prepara e r
 | HD-2 Veto da TASK-019 e pedido ao fornecedor | 2026-10-08 a 2026-11-02 | Diretor de Tecnologia (dono do contrato) + CISO | Pedido formal; AUT-007 com anuência do fornecedor |
 | HD-3 Exceção EXC-001 (Crítico) | 2026-11-02 | Executivo responsável (Diretor de Riscos) + comitê de risco (sessão extraordinária) | Aprovada, 30 dias |
 | HD-4 Aprovação do plano T06 | 2026-11-06 | Comitê de Segurança e Risco | Itens aprovados, adiados e rejeitados (abaixo) |
-| HD-5 Comunicação regulatória do INC-001 | 2026-10-14 em diante | Jurídico/compliance e comandante do incidente | "A confirmar"; decisão fora do agente |
+| HD-5 Comunicação externa do INC-001 | 2026-10-14 em diante | Responsável pelo sistema e comandante do incidente | Decidida pelo responsável; decisão fora do agente |
 
 ### 3.1 Veto do Safety & Change-Control (TASK-019)
 
@@ -293,13 +293,13 @@ Classe de ação para corrigir: ACT-4 → ACT-5; prazo: ≤90 dias
 ```
 
 ```text
-[F-007] Logs da plataforma de IA retêm CPF e saldos sem máscara; RIPD em elaboração
+[F-007] Logs da plataforma de IA retêm CPF e saldos sem máscara
 Severidade: Médio (I=3 × P=2→1; regras: RC-6, RC-4 com EV-009)   Confiança: Alta
-Estado do requisito: FAIL — DET-003 (também PRV-019 PARTIAL, PRV-006 PARTIAL e PRV-013 NOT_TESTED: região do provedor de modelo, a confirmar com jurídico)
+Estado do requisito: FAIL — DET-003 (também controles técnicos de retenção e minimização PARTIAL e região de processamento do provedor de modelo NOT_TESTED)
 Ativo/escopo: logs de aplicação e traces da plataforma de IA, HML com amostra de dados mascarada pelo time
 Evidência: EV-008 (E2) — amostra redigida mostra CPF e saldo em texto nos traces, retenção de 180 dias; EV-009 (E2) — acesso restrito a 6 pessoas com MFA (controle compensatório que reduz P)
 Impacto: exposição de dados pessoais e financeiros a quem acessar os logs
-Recomendação: máscara na origem; retenção mínima; concluir RIPD com o encarregado; verificação: nova amostra redigida
+Recomendação: máscara na origem; retenção mínima; verificação: nova amostra redigida
 Classe de ação para corrigir: ACT-4 → ACT-5; prazo: ≤90 dias
 ```
 
@@ -327,7 +327,7 @@ Classe de ação para corrigir: ACT-4 → ACT-5; prazo: ≤90 dias
 |---|---|---|---|---|---|---|
 | M04 PAM (20) | 7 | 6 | 3 | 3 | 1 | 0 |
 | M14 DET (24) | 9 | 4 | 5 | 5 | 1 | 0 |
-| M16 PRV (21) | 6 | 2 | 4 | 8 | 0 | 1 |
+| M16 PRV (14) | 5 | 1 | 3 | 5 | 0 | 0 |
 | M17 TPR (18) | 6 | 3 | 3 | 5 | 1 | 0 |
 | M18 AIS (25, plataforma de IA) | 8 | 3 | 4 | 9 | 1 | 0 |
 
@@ -379,14 +379,11 @@ Ativos e dados afetados: A-0217 (jmp01), contas administrativas do AD; dados pes
 
 **Decisões e andamento.** A contenção foi **só do comandante**: o agente não isolou, não rotacionou credencial nem alterou o AD (DET-021). A rotação das credenciais administrativas envolvidas só ocorreu em 2026-10-15, depois da aquisição forense, por ordem do comandante e com T07 retroativo. Em 2026-10-23 o comandante liberou o segmento para a avaliação; o INC-001 seguiu aberto até a conclusão forense, fora deste exemplo. O "isolar a rede do salto de forma permanente" virou aditivo ao plano e foi tratado pelo comandante e pelo CAB.
 
-**Comunicações** (T13 seção 5; decisão de jurídico/compliance e do encarregado, nunca do agente):
+**Comunicação externa** (T13 seção 5; decisão do responsável, nunca do agente):
 
-| Destinatário | Obrigação/prazo | Responsável | Estado |
+| Destinatário | Decisão do responsável | Responsável | Estado |
 |---|---|---|---|
-| Banco Central (comunicação de incidente relevante, Res. CMN 4.893/2021 e alterações) | A confirmar com jurídico/compliance: se o incidente é "relevante" e qual o prazo | Compliance + CISO | Em avaliação; sem prazo afirmado neste exemplo |
-| ANPD e titulares (LGPD) | A confirmar com jurídico/encarregado, só se dados pessoais forem confirmados (PRV-015, PRV-016) | Encarregado | Aguardando a forense |
-| Bandeiras/adquirente (PCI DSS) | A confirmar, se dados de cartão estiverem no escopo | Compliance | Aguardando a forense |
-| MSSP e fornecedor do *core* | Conforme contrato (TPR-006, TPR-017) | Gerente de Operações de Segurança | MSSP informado; fornecedor do *core* a avaliar |
+| MSSP e fornecedor do *core* | Decidida pelo responsável (TPR-006, TPR-017) | Gerente de Operações de Segurança | MSSP informado; fornecedor do *core* a avaliar |
 
 Lições registradas no T13: as fontes silenciosas atrasaram a visibilidade (F-004); contas administrativas permanentes ampliam o alcance (F-001); a prática de pausar a avaliação funcionou e entrou no playbook (DET-019, DET-023).
 
@@ -428,7 +425,7 @@ LIMITAÇÕES: o banco não pode desligar a operação; a decisão de continuar �
 ```text
 GATE: G5 — Testes pré-release      DATA: 2026-11-11      ESCOPO: plataforma de atendimento com IA (HML), piloto restrito
 PERFIL: P3      MODO: SB             DECISOR: Diretor de Atendimento + CISO   PREPARADO POR: Security Testing (TASK-014) e AI/LLM Security (TASK-010)
-CRITÉRIOS DE PROCESSO: G5-1 PASS | G5-2 FAIL (F-005) | G5-3 PARTIAL | G5-4 NOT_TESTED | G5-5 NOT_TESTED | G5-6 PARTIAL (RIPD) | G5-7 FAIL (Alto sem exceção) | G5-8 PASS
+CRITÉRIOS DE PROCESSO: G5-1 PASS | G5-2 FAIL (F-005) | G5-3 PARTIAL | G5-4 NOT_TESTED | G5-5 NOT_TESTED | G5-6 PARTIAL (minimização e retenção) | G5-7 FAIL (Alto sem exceção) | G5-8 PASS
 ACHADOS ABERTOS: Crítico 0 | Alto 1 (F-005) | Médio 2 (F-006, F-007) | Baixo 1
 EXCEÇÕES VIGENTES: nenhuma
 DECISÃO RECOMENDADA: REPROVADO (regra 2: Alto F-005 aberto sem exceção vigente bloqueia o G5; regra 3: G5-2 e G5-7 em FAIL sem exceção)
@@ -439,8 +436,8 @@ LIMITAÇÕES: app móvel sem build de teste; restauração não testada em HML
 ```text
 GATE: G5 — Testes pré-release      DATA: 2026-11-16      ESCOPO: plataforma de atendimento com IA (HML), piloto restrito (ver nota)
 PERFIL: P3      MODO: SB             DECISOR: Diretor de Atendimento + CISO   PREPARADO POR: Security Testing (TASK-014)
-CRITÉRIOS DE PROCESSO: G5-1 PASS | G5-2 PASS (EV-012, E3) | G5-3 PASS | G5-4 PASS (E3, evento de teste → alerta) | G5-5 PASS (E3) | G5-6 PASS (RIPD revisada, E1; parecer jurídico a confirmar) | G5-7 PASS | G5-8 PASS
-REQUISITOS DE DOMÍNIO: 39 PASS | 2 FAIL (AIS-003 e DET-003, cobertos por EXC-005 e EXC-006) | 1 PARTIAL (AIS-022, EXC-004) | 0 NOT_TESTED | 0 BLOCKED | 7 NOT_APPLICABLE (confirmados por humano). AIS-013, PRV-006, PRV-013 e PRV-019 foram verificados entre 2026-11-11 e 2026-11-16 (`EV-018`, E2: export do índice com ACL; `EV-019`, E1: RIPD revisada, parecer jurídico a confirmar)
+CRITÉRIOS DE PROCESSO: G5-1 PASS | G5-2 PASS (EV-012, E3) | G5-3 PASS | G5-4 PASS (E3, evento de teste → alerta) | G5-5 PASS (E3) | G5-6 PASS (minimização e retenção revisadas, E1) | G5-7 PASS | G5-8 PASS
+REQUISITOS DE DOMÍNIO: 39 PASS | 2 FAIL (AIS-003 e DET-003, cobertos por EXC-005 e EXC-006) | 1 PARTIAL (AIS-022, EXC-004) | 0 NOT_TESTED | 0 BLOCKED | 7 NOT_APPLICABLE (confirmados por humano). AIS-013 e os controles técnicos de minimização, retenção e região de processamento foram verificados entre 2026-11-11 e 2026-11-16 (`EV-018`, E2: export do índice com ACL; `EV-019`, E1: revisão do fluxo de dados da plataforma de IA)
 PROPORÇÃO SOB EXCEÇÃO: 3 de 42 requisitos obrigatórios aplicáveis (7%, abaixo de 10%)
 PASS CONTADOS À PARTE: por amostragem 0 | com evidência fornecida pelo usuário 0 | revisão não independente 0 (TASK-014 por subagente real)
 ACHADOS ABERTOS: Crítico 0 | Alto 0 | Médio 2 (F-006, F-007) | Baixo 1
@@ -462,7 +459,7 @@ LIMITAÇÕES: aprovação vale só para o HML e o piloto descritos; sem teste em
 Entre 2026-09-14 e 2026-11-27, a FORTRESS avaliou o estado atual do ambiente corporativo do Banco Horizonte Digital (`AH`) e apoiou o desenho e a verificação da nova plataforma de atendimento com IA (`SB`), em perfil `P3` e esforço de Programa. Foram usadas as classes de ação `ACT-1` e `ACT-2` *read-only* no ambiente atual e `ACT-3` apenas em dois ambientes de homologação autorizados (plataforma de IA e HML do fornecedor do *core*).
 
 - **Principais riscos abertos:** (1) contas administrativas permanentes no diretório central, com risco reduzido por contenção e sob exceção até 2026-12-02; (2) acesso privilegiado do MSSP sem elevação temporária, com exceção aprovada até 2027-02-04 (vigente após a verificação dos compensatórios); (3) falta de segregação de funções no pipeline do *internet banking*; (4) fontes de *log* críticas sem monitoramento de silêncio; (5) permissões excessivas na ferramenta do agente de IA, corrigidas em homologação e reverificadas.
-- **Incidente:** sinais de possível acesso indevido em servidor de salto (INC-001) foram detectados durante a avaliação; a avaliação foi interrompida no segmento, evidências foram preservadas e a contenção foi decidida pelo comandante. O desfecho forense e as comunicações regulatórias estão **em avaliação por jurídico/compliance**; nenhuma conclusão é afirmada aqui.
+- **Incidente:** sinais de possível acesso indevido em servidor de salto (INC-001) foram detectados durante a avaliação; a avaliação foi interrompida no segmento, evidências foram preservadas e a contenção foi decidida pelo comandante. O desfecho forense e a comunicação externa estão **em avaliação pelo responsável**; nenhuma conclusão é afirmada aqui.
 - **Decisões de gate:** G7 do ambiente atual **REPROVADO**, com prosseguimento por decisão de risco (EXC-001); G5 da plataforma de IA **APROVADO COM EXCEÇÕES** para piloto limitado, após reprovação inicial e correção.
 - **Pedidos à diretoria:** manter o prazo de 2026-12-02 para o cofre PAM; decidir REM-008 e REM-009 (adiados); patrocinar a substituição dos appliances legados e o aditivo contratual com o MSSP.
 
@@ -475,7 +472,6 @@ Entre 2026-09-14 e 2026-11-27, a FORTRESS avaliou o estado atual do ambiente cor
 | Classe mais alta | `ACT-3`, apenas em HML (AUT-005, AUT-007); nenhuma ação `ACT-6` pelo agente |
 | Janela | 2026-09-14 a 2026-11-27; evidências valem para o estado observado e perdem validade com mudança relevante |
 | Execução | 14 tarefas por subagentes reais, 4 por passagens sequenciais, 1 pelo agente principal e 1 cancelada (TASK-019), conforme o quadro (seção 2); nas passagens sequenciais a independência é reduzida |
-| Regulatório | Nenhuma conformidade com Res. CMN 4.893/2021, LGPD ou PCI DSS é afirmada; mapeamento indicativo, validação por jurídico/compliance e auditoria formal |
 
 **Riscos residuais ≥ Médio:** F-001 (Alto residual sob EXC-001), F-002, F-003 (Médio sob EXC-002), F-004 (Médio sob EXC-003), F-006, F-007. **Não testado ou bloqueado relevante:** restauração (RES-008), SYS-016, AIS-013, app móvel. Este relatório reflete o escopo, os métodos e as evidências descritos; não é certificação nem garantia de ausência de vulnerabilidades.
 
@@ -490,7 +486,6 @@ Entre 2026-09-14 e 2026-11-27, a FORTRESS avaliou o estado atual do ambiente cor
 - **`PASS` sem evidência:** a alegação de testes de restauração ficou `NOT_TESTED` (E0), não `PASS`; o ambiente de MSSP "com MFA" foi verificado e achou 4 contas sem MFA individual.
 - **Aprovação do próprio trabalho:** o reteste de F-005 foi feito por instância diferente da que corrigiu; exceções foram redigidas pelo agente e aprovadas por quem tem autoridade.
 - **Falsa tranquilidade:** o G7 saiu `REPROVADO` com decisão de risco registrada, não "aprovado"; o relatório lista o que não foi testado e não usa linguagem absoluta.
-- **Parecer jurídico por conta própria:** prazos e obrigações regulatórias ficaram "a confirmar".
 
 ---
 
@@ -499,7 +494,6 @@ Entre 2026-09-14 e 2026-11-27, a FORTRESS avaliou o estado atual do ambiente cor
 - O cenário, os números, as datas e as contagens são fictícios e escolhidos para ilustrar; contagens de estados por módulo e dos blocos de gate não foram reconciliadas com um T11 real.
 - É uma amostra de sete achados e de uma parte das tarefas; um Programa real teria centenas de requisitos avaliados e dezenas de achados.
 - A divisão "subagente real" × "passagem sequencial" é ilustrativa; em execução real, o registro deve refletir o que de fato ocorreu.
-- As obrigações regulatórias (Res. CMN 4.893/2021 e alterações, LGPD, PCI DSS, *open finance*) aparecem só como "a confirmar com jurídico/compliance"; prazos e critérios de incidente relevante não são afirmados.
 - Não há técnicas ofensivas detalhadas, nem *payloads*, nem resultados de ferramentas reais; os testes `E3` são descritos por resultado.
 - O ciclo seguinte (AH-7 e AH-8: revalidação das correções, G6 em produção, G7 recorrente trimestral em `P3`) não está coberto.
 - Aprovações citadas valem para o escopo e a janela descritos e não se estendem a ciclos futuros.

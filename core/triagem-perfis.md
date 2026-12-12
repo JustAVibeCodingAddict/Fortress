@@ -60,7 +60,7 @@ Pergunte somente o que muda o que você fará. O restante vira premissa registra
 | Quais dados são tratados? | Perfil, privacidade | Assumir dados pessoais presentes → no mínimo `P2` |
 | Qual a exposição (internet, interna, híbrida)? | Probabilidade | Assumir exposição à internet |
 | Escala, tenants e criticidade? | Perfil | `P2` |
-| Setor e jurisdição? | Obrigações legais | Registrar "a confirmar com jurídico"; se houver indício de operação no Brasil, considerar a LGPD |
+| Setor de atuação? | Criticidade e perfil | Inferir do contexto; questões legais ficam fora do escopo da skill |
 | Tecnologias (cloud, Kubernetes, CI/CD, IdP, IA)? | Roteamento de módulos | Inferir do repositório e das configurações |
 | Quais ambientes e acessos o agente tem? | Classes de ação | Apenas o *workspace* (`ACT-1`, `ACT-2` local, `ACT-4`), sem acionar sistemas remotos (ver classe pelo efeito em [autorizacao-mudancas.md](autorizacao-mudancas.md#1-princípios)) |
 | Há prazos, janelas de mudança ou restrições? | Planejamento | Nenhuma janela aprovada: nada em produção |
@@ -87,7 +87,7 @@ Aplique a **regra do máximo**: o perfil é o mais alto indicado por qualquer cr
 | Exposição | Internet com superfície pequena | Internet/SaaS | Alvo de alto valor; superfície ampla |
 | Escala | Até ~1.000 usuários, tenant único | Multi-tenant; milhares a milhões de usuários | Grande escala ou base crítica |
 | Criticidade | Indisponibilidade tolerável por dias | Impacto relevante em horas | Serviço essencial; impacto severo em minutos/horas; risco à segurança de pessoas |
-| Regulação | Regras gerais (ex.: LGPD básica) | Contratos com requisitos de segurança; LGPD com volume | Setor regulado (financeiro, saúde, infraestrutura crítica), PCI DSS com armazenamento, NIS2/DORA quando aplicáveis |
+| Exigências externas | Requisitos de segurança em contratos de clientes | Exigências de segurança de clientes ou parceiros | Setor crítico (financeiro, saúde, infraestrutura crítica) com alto impacto de falha |
 | Privilégios e automação | Sem integrações com escrita | Integrações com escrita; agentes de IA com ferramentas de leitura | Agentes de IA com ferramentas de escrita/ação em sistemas críticos; CI/CD com acesso a produção crítica; acesso privilegiado amplo |
 | Organização | 1–10 pessoas | Empresa em crescimento | Grande empresa; ambiente híbrido complexo; múltiplas unidades |
 
@@ -135,7 +135,7 @@ Incluído também: M04 (há conta administrativa: requisitos P1 de PAM se aplica
 Aplicabilidade a confirmar até o G1 (premissas, não NOT_APPLICABLE): M09 (PaaS gerenciado, sem servidores próprios), M11 (sem IaC/containers)
 Excluídos com justificativa factual: M18 (nenhum componente de IA no código e nas dependências — EV a registrar), M19 (sem instalações próprias)
 Ações: ACT-1/ACT-2 local e ACT-4 no repositório. Nada em produção sem aprovação.
-Premissas: operação no Brasil (LGPD) — a confirmar.
+Premissas: dados pessoais básicos de poucos titulares; sem dados sensíveis.
 ```
 
 **Pedido:** "Revise a segurança da nossa API em produção e corrija o que achar."

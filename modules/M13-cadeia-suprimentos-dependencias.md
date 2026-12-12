@@ -10,7 +10,7 @@
 | Autor | Subagente DevSecOps & Supply Chain (construção 2026-12-11) |
 | Revisor independente | Pendente (fase de revisão independente) |
 | Última atualização | 2026-12-11 |
-| Escopo | Seleção, inventário, atualização e verificação de dependências OSS e de terceiros, SBOM, VEX, proveniência, assinatura e verificação de artefatos, imagens base e contexto regulatório da cadeia de suprimentos de software. |
+| Escopo | Seleção, inventário, atualização e verificação de dependências OSS e de terceiros, SBOM, VEX, proveniência, assinatura e verificação de artefatos, imagens base e referências técnicas da cadeia de suprimentos de software. |
 | Dependências | [padrao-modulos.md](../core/padrao-modulos.md), [autorizacao-mudancas.md](../core/autorizacao-mudancas.md), [evidencias-estados.md](../core/evidencias-estados.md), [risco-excecoes.md](../core/risco-excecoes.md), [gates.md](../core/gates.md), M11, M12, M14, M17, M18, M20 |
 
 ## Sumário
@@ -42,7 +42,7 @@
 - SBOM (CycloneDX/SPDX) por *release*, VEX, consumo de SBOM de fornecedores.
 - Proveniência (SLSA), assinatura (Sigstore/cosign), verificação no *deploy*, *builds* reproduzíveis (condicional), imagens base por *digest*.
 - Prazos de correção de vulnerabilidades em dependências e resposta a comprometimento de componente.
-- Contexto regulatório: EU Cyber Resilience Act (fabricantes), NIST SP 800-161 Rev. 1 e NIST SP 800-204D.
+- Referências técnicas: NIST SP 800-161 Rev. 1 e NIST SP 800-204D. Aspectos jurídicos de licenças e de regulação: fora do escopo da skill.
 
 **Não cobre (módulo dono):**
 - Repositórios, pipelines, *runners*, segredos de CI e registries (acesso, imutabilidade): M12. Este módulo define *o que* é verificado e assinado; M12 define o pipeline que o executa.
@@ -50,7 +50,7 @@
 - Due diligence de fornecedores comerciais, cláusulas e subprocessadores: M17. Aqui apenas o consumo técnico de SBOM/VEX do fornecedor.
 - Cadeia de suprimentos de modelos de IA e segurança de código gerado: M18. Aqui o tratamento de pacotes sugeridos por IA.
 - Estratégia de testes e programa de varredura contínua: M20. Política geral de incidentes: M14. Política de segredos: M07.
-- Parecer jurídico sobre licenças: fora do escopo (a FORTRESS apenas sinaliza e encaminha).
+- Interpretação jurídica de licenças: fora do escopo da skill (apenas inventário técnico).
 
 **Sistemas abrangidos:** aplicações em qualquer linguagem (npm, PyPI, Maven/Gradle, NuGet, Go, Cargo, RubyGems, Composer etc.), imagens de container, pacotes de SO, binários e bibliotecas nativas, plugins e extensões, *firmware* e componentes embarcados quando entregues pela organização.
 
@@ -69,7 +69,7 @@
 | Componente sem manutenção | Biblioteca abandonada sem correções de segurança | Vulnerabilidades sem correção | SCM-001, SCM-011 |
 | Falta de visibilidade | Nenhum SBOM; impossível responder "usamos o componente X?" em horas | Resposta lenta a vulnerabilidade crítica | SCM-002, SCM-013, SCM-C04 |
 | Código copiado sem rastreio | Biblioteca copiada para `vendor/` sem versão ou revisão | Vulnerabilidades invisíveis ao SCA | SCM-012 |
-| Risco legal de licença | Dependência copyleft incorporada em produto proprietário (risco jurídico; ver SCM-C05) | Obrigação legal, litígio | SCM-C05 |
+| Licença não inventariada | Dependência com licença desconhecida ou *copyleft* sem registro no inventário (a avaliação jurídica é fora do escopo; ver SCM-C05) | Falta de visibilidade sobre as licenças dos componentes | SCM-C05 |
 
 ## 3. Critérios de aplicabilidade
 
@@ -98,7 +98,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda dependência direta nova ou troca de dependência (bibliotecas, imagens, plugins, ações de CI conforme M12).
-- **Requisito:** Antes de adicionar uma dependência direta, registrar no PR uma avaliação mínima com: necessidade (não é possível usar biblioteca padrão ou dependência já presente), nome exato no registry oficial, mantenedores e data da última *release* e do último commit (sinal de manutenção; sem *release* em 12 meses exige justificativa), histórico de vulnerabilidades e de *advisories*, pontuação do OpenSSF Scorecard quando disponível (valores baixos em Maintained, Code-Review, Branch-Protection ou Vulnerabilities exigem justificativa e não são, sozinhos, critério de reprovação), licença compatível com o uso (SCM-C05) e número de dependências transitivas introduzidas. Em `P3`, a aprovação de dependência de risco alto (acesso à rede, execução de código, criptografia, autenticação) exige revisão de uma pessoa da equipe de segurança.
+- **Requisito:** Antes de adicionar uma dependência direta, registrar no PR uma avaliação mínima com: necessidade (não é possível usar biblioteca padrão ou dependência já presente), nome exato no registry oficial, mantenedores e data da última *release* e do último commit (sinal de manutenção; sem *release* em 12 meses exige justificativa), histórico de vulnerabilidades e de *advisories*, pontuação do OpenSSF Scorecard quando disponível (valores baixos em Maintained, Code-Review, Branch-Protection ou Vulnerabilities exigem justificativa e não são, sozinhos, critério de reprovação), licença identificada e inventariada (SCM-C05) e número de dependências transitivas introduzidas. Em `P3`, a aprovação de dependência de risco alto (acesso à rede, execução de código, criptografia, autenticação) exige revisão de uma pessoa da equipe de segurança.
 - **Verificação:** ACT-1: amostrar 5 PRs com dependência nova (ou todos se menos de 5) e conferir a avaliação; ACT-2: executar o Scorecard e o consulta de *advisories* (OSV) para as dependências diretas (somente leitura).
 - **Evidência:** Registro da avaliação no PR ou em arquivo de decisão (E1); saída do Scorecard/OSV com data (E2).
 - **PASS:** 100% das dependências novas amostradas têm avaliação completa; dependências de risco alto em `P3` têm aprovação de segurança.
@@ -242,7 +242,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo artefato implantado ou distribuído (aplicação, imagem, pacote).
-- **Requisito:** Gerar, no pipeline de build, um SBOM do artefato final (incluindo pacotes de SO e camadas de imagem) em CycloneDX (versão vigente no registro central) ou SPDX, vinculado ao *digest* do artefato, contendo no mínimo: nome e versão do componente, identificador (PURL/CPE), fornecedor/origem, hashes, licença, relações de dependência e metadados do build; armazenar o SBOM com retenção igual à do artefato (e conforme a obrigação legal aplicável; para produtos sob o CRA, no mínimo 10 anos ou o período de suporte, o que for maior, a confirmar com o jurídico, REF-083; a retenção legal não é excepcionável), indexado por artefato e consultável (ex.: Dependency-Track, GUAC ou repositório do registry); em `P2`/`P3`, assinar o SBOM ou anexá-lo ao artefato como atestação (SCM-015). O SBOM não é prova de ausência de vulnerabilidades e DEVE ser reavaliado continuamente (SCM-003).
+- **Requisito:** Gerar, no pipeline de build, um SBOM do artefato final (incluindo pacotes de SO e camadas de imagem) em CycloneDX (versão vigente no registro central) ou SPDX, vinculado ao *digest* do artefato, contendo no mínimo: nome e versão do componente, identificador (PURL/CPE), fornecedor/origem, hashes, licença, relações de dependência e metadados do build; armazenar o SBOM com retenção igual à do artefato (ou ao período de suporte do produto, o que for maior), indexado por artefato e consultável (ex.: Dependency-Track, GUAC ou repositório do registry); em `P2`/`P3`, assinar o SBOM ou anexá-lo ao artefato como atestação (SCM-015). O SBOM não é prova de ausência de vulnerabilidades e DEVE ser reavaliado continuamente (SCM-003).
 - **Verificação:** ACT-1: conferir o passo de geração no pipeline e o local de armazenamento; ACT-1: obter o SBOM da última release de produção por *digest* e validar o esquema; ACT-2: comparar uma amostra de 10 componentes do SBOM com o *lockfile* e com a imagem (somente leitura).
 - **Evidência:** SBOM da última release com data e *digest* (E2); resultado da validação de esquema e da comparação (E2).
 - **PASS:** SBOM válido por release, ligado ao *digest*, armazenado e consultável, coerente com a amostra.
@@ -302,7 +302,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Qualquer indício de dependência maliciosa, conta de mantenedor comprometida, artefato adulterado ou imagem base comprometida.
-- **Requisito:** Manter e testar (exercício de mesa anual) procedimento de resposta: (1) confirmar a ocorrência e abrir `INC-NNN` (M14); (2) usar o inventário/SBOM (SCM-002, SCM-013) para localizar sistemas, builds e releases afetados em até 4 horas; (3) conter bloqueando a versão no *proxy* e no CI; (4) tratar todo segredo exposto aos jobs que instalaram o componente como comprometido e rotacioná-lo (M07, M12); (5) reconstruir a partir de versão segura conhecida e redeployar; (6) registrar a linha do tempo. ⛔ PARE antes de revogar tokens de CI em uso, redeployar produção ou reescrever histórico (ACT-6, `T07`/`T08`); em incidente ativo confirmado por humano, seguir o caminho emergencial de `core/autorizacao-mudancas.md` §8 (comandante designado pelo plano de resposta ou pelo responsável, `T07` retroativo, PRH vigentes; o agente não apaga nem reinstala) e DET-021 (M14); fora de incidente, `T07`/`T08`. Confirmar o prazo regulatório de notificação com o jurídico/encarregado quando houver dados pessoais ou obrigação legal.
+- **Requisito:** Manter e testar (exercício de mesa anual) procedimento de resposta: (1) confirmar a ocorrência e abrir `INC-NNN` (M14); (2) usar o inventário/SBOM (SCM-002, SCM-013) para localizar sistemas, builds e releases afetados em até 4 horas; (3) conter bloqueando a versão no *proxy* e no CI; (4) tratar todo segredo exposto aos jobs que instalaram o componente como comprometido e rotacioná-lo (M07, M12); (5) reconstruir a partir de versão segura conhecida e redeployar; (6) registrar a linha do tempo. ⛔ PARE antes de revogar tokens de CI em uso, redeployar produção ou reescrever histórico (ACT-6, `T07`/`T08`); em incidente ativo confirmado por humano, seguir o caminho emergencial de `core/autorizacao-mudancas.md` §8 (comandante designado pelo plano de resposta ou pelo responsável, `T07` retroativo, PRH vigentes; o agente não apaga nem reinstala) e DET-021 (M14); fora de incidente, `T07`/`T08`. Prazos e notificações a autoridades são fora do escopo da skill.
 - **Verificação:** ACT-1: ler o procedimento, o registro do último exercício ou incidente; ACT-1: executar uma consulta de exemplo (componente fictício) no inventário e medir o tempo para listar sistemas afetados.
 - **Evidência:** Procedimento (E1); registro do exercício ou do incidente com tempos (E2).
 - **PASS:** Procedimento existe, foi exercitado nos últimos 12 meses e a localização de afetados ocorre dentro do prazo.
@@ -351,7 +351,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 #### SCM-C03 — Builds reproduzíveis
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
-- **Aplicabilidade:** Componentes críticos de `P3`, software distribuído a terceiros, ou onde a verificação independente do binário seja exigida contratual ou regulatoriamente.
+- **Aplicabilidade:** Componentes críticos de `P3`, software distribuído a terceiros, ou onde a verificação independente do binário seja exigida pelo risco do componente.
 - **Requisito:** Tornar o build determinístico (versões e hashes fixos, ambiente de build fixado por *digest*, carimbos de data fixados por `SOURCE_DATE_EPOCH`, ordenação estável) e verificar periodicamente, em segundo ambiente independente, que o mesmo commit produz o mesmo hash; registrar diferenças e investigar. Reprodutibilidade complementa e não substitui a proveniência (SCM-014).
 - **Verificação:** ACT-2: reconstruir o commit de uma release em ambiente isolado e comparar o hash com o artefato publicado.
 - **Evidência:** Hashes comparados com data e ambientes (E2).
@@ -372,14 +372,14 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 - **Gates:** G3, G7
 - **Referências:** CycloneDX 1.7 (ECMA-424); SPDX; NIST SP 800-161 Rev. 1
 
-#### SCM-C05 — Conformidade de licenças OSS
+#### SCM-C05 — Inventário técnico de licenças OSS
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Software distribuído a terceiros, produto comercial ou compromisso contratual de licenciamento.
-- **Requisito:** Inventariar as licenças (SPDX identifiers) do SBOM, aplicar política de licenças permitidas, em revisão e proibidas, sinalizar licenças *copyleft* e de uso restrito e encaminhar casos ambíguos à validação jurídica; a FORTRESS não emite parecer jurídico. Preservar avisos de atribuição exigidos.
-- **Verificação:** ACT-2: gerar relatório de licenças do SBOM (somente leitura); ACT-1: conferir decisões jurídicas registradas para os casos em revisão.
-- **Evidência:** Relatório de licenças e decisões (E2).
-- **PASS:** Nenhuma licença proibida sem decisão jurídica registrada.
+- **Aplicabilidade:** Software distribuído a terceiros, produto comercial ou política interna de licenças.
+- **Requisito:** Inventariar as licenças (SPDX identifiers) do SBOM, aplicar a política interna de licenças permitidas, em revisão e proibidas, sinalizando licenças *copyleft* e de uso restrito e componentes sem licença identificada. Este requisito cobre apenas o inventário técnico; a avaliação ou interpretação jurídica de licenças é fora do escopo da skill.
+- **Verificação:** ACT-2: gerar relatório de licenças do SBOM (somente leitura); ACT-1: conferir que os casos em revisão têm decisão do proprietário registrada.
+- **Evidência:** Relatório de licenças e decisões do proprietário (E2).
+- **PASS:** Todas as licenças inventariadas e nenhuma licença proibida pela política interna sem decisão registrada.
 - **FAIL:** Licença proibida ou em revisão sem decisão no prazo da política.
 - **Gates:** G3, G6
 - **Referências:** SPDX; NIST SP 800-161 Rev. 1; NIST SSDF SP 800-218 (PW.4)
@@ -387,26 +387,14 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 #### SCM-C06 — Consumo de SBOM e VEX de fornecedores
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Uso de software comercial ou de componentes críticos de fornecedores que fornecem SBOM, ou exigência contratual de SBOM.
-- **Requisito:** Receber SBOM/VEX de fornecedores críticos, validar o esquema e a assinatura, ingerir no inventário/Dependency-Track, monitorar vulnerabilidades e solicitar correções ou VEX; a avaliação do fornecedor, cláusulas e plano de saída ficam em M17.
+- **Aplicabilidade:** Uso de software comercial ou de componentes críticos de fornecedores que fornecem SBOM, ou necessidade de SBOM do fornecedor.
+- **Requisito:** Receber SBOM/VEX de fornecedores críticos, validar o esquema e a assinatura, ingerir no inventário/Dependency-Track, monitorar vulnerabilidades e solicitar correções ou VEX; a avaliação do fornecedor, e plano de saída ficam em M17.
 - **Verificação:** ACT-1: listar fornecedores críticos e SBOMs recebidos; ACT-2: validar um SBOM recebido contra o esquema (somente leitura).
 - **Evidência:** Lista de SBOMs recebidos e validação (E2).
 - **PASS:** SBOMs de fornecedores críticos recebidos, validados e monitorados.
 - **FAIL:** Fornecedor crítico sem SBOM e sem justificativa registrada.
 - **Gates:** G1, G7
 - **Referências:** NIST SP 800-161 Rev. 1; NIST SP 800-218 (PO.1, PW.4); CycloneDX 1.7 (ECMA-424)
-
-#### SCM-C07 — Requisitos de fabricante sob o EU Cyber Resilience Act
-- **Nível:** CONDICIONAL
-- **Perfis:** P2, P3
-- **Aplicabilidade:** A organização é fabricante, importadora ou distribuidora de produtos com elementos digitais colocados no mercado da União Europeia (confirmar com o jurídico; as obrigações principais se aplicam a partir de 2027-12-11, e as de notificação de vulnerabilidades explorada e incidentes desde 2026-09-11, conforme o registro central).
-- **Requisito:** Mapear os requisitos do CRA que dependem da cadeia de suprimentos de software: SBOM em formato legível por máquina e mantido, processo de tratamento de vulnerabilidades com atualizações de segurança pelo período de suporte, diligência com componentes de terceiros e procedimento de notificação de vulnerabilidades ativamente exploradas; registrar o mapeamento como indicativo, sem alegar conformidade, e validar com assessoria jurídica.
-- **Verificação:** ACT-1: ler o mapeamento CRA e conferir que cada obrigação aponta para um requisito SCM/DSO e uma evidência.
-- **Evidência:** Mapeamento e validação jurídica (E1).
-- **PASS:** Mapeamento completo e validado pelo jurídico.
-- **FAIL:** Produto na UE sem mapeamento ou sem processo de notificação.
-- **Gates:** G1, G6, G7
-- **Referências:** EU Cyber Resilience Act (Regulamento (UE) 2024/2847); NIST SP 800-161 Rev. 1; NIST SSDF SP 800-218
 
 ## 6. Procedimentos passo a passo
 
@@ -446,7 +434,7 @@ Premissa de partida sem informação: `P2`. Níveis SLSA acompanham o registro c
 | Atualização automática | Renovate, Dependabot | ACT-4 | Sem revisão, torna-se vetor de entrada; combinar com SCM-010 e SCM-C02. |
 | Assinatura e proveniência | cosign, Sigstore, slsa-verifier, `gh attestation`, in-toto | ACT-2 | Verificar identidade e emissor, não apenas presença. Registro de transparência público expõe metadados de identidade. |
 | Proxy/registry | Artifactory, Nexus, GitLab/GitHub Packages, CodeArtifact, Azure Artifacts | ACT-1/ACT-4 | Alteração de registry compartilhado exige aprovação. |
-| Licenças | ScanCode, `license-checker`, relatório do Dependency-Track | ACT-2 | Resultado é triagem; decisão é jurídica. |
+| Licenças | ScanCode, `license-checker`, relatório do Dependency-Track | ACT-2 | Resultado é inventário técnico; a interpretação jurídica é fora do escopo da skill. |
 | Ciclo de vida | endoflife.date, advisories do fornecedor | ACT-2 | Dados externos; confirmar com o fornecedor. |
 | Imagens | Trivy, Grype, Hadolint, crane/skopeo (digest) | ACT-2 | Escopo de runtime em M11. |
 
@@ -464,7 +452,7 @@ Verificar disponibilidade e autorização antes de usar; não instalar nem execu
 | Proveniência e verificação | E2 | `slsa-verifier`/`cosign verify` com identidade | Manter identidade e emissor esperados. |
 | Assinatura rejeitada no deploy | E3 | Tentativa de deploy de artefato não assinado em homologação | Registrar ambiente e data. |
 | Achados com datas e prazos | E2 | Export da ferramenta/ticket | Sem detalhes exploráveis em relatórios amplos. |
-| VEX e relatório de licenças | E2 | Geração e validação de esquema | Revisão jurídica registrada à parte. |
+| VEX e relatório de licenças | E2 | Geração e validação de esquema | Sem interpretação jurídica. |
 | Procedimento e exercício de SCM-018 | E1/E2 | Documento e registro do exercício | Sem segredos. |
 
 ## 9. Critérios PASS/FAIL
@@ -540,7 +528,7 @@ cosign verify registry.example.com/app@sha256:<DIGEST_EXAMPLE_ONLY> \
 **Agente (modo `SB`, perfil assumido `P2`; premissa registrada):**
 > Antes de instalar, verifiquei o nome sugerido (`ACT-2`, consulta pública somente leitura ao registry oficial, sem credencial, `E2`):
 > - SCM-007: o pacote `report-lib-pro` **não existe** no registry; há um `reportlib-pro` criado há 6 dias, 1 versão, 40 downloads e sem repositório de origem. Sinais de *slopsquatting*/*typosquatting*: **não instalo**.
-> - Alternativa: `reportlab` (mantido, última release recente, Scorecard 6,1/10; baixo em Code-Review). Registrei a avaliação (SCM-001) no PR; licença a confirmar com o jurídico (SCM-C05): `NOT_TESTED`; sem a licença confirmada, a avaliação está incompleta.
+> - Alternativa: `reportlab` (mantido, última release recente, Scorecard 6,1/10; baixo em Code-Review). Registrei a avaliação (SCM-001) no PR; licença ainda não inventariada (SCM-C05): `NOT_TESTED`; sem a licença identificada, a avaliação está incompleta.
 > - Preparei o PR com versão fixada, *lockfile* com hashes e instalação com `--ignore-scripts` (SCM-004, SCM-005, SCM-008), sem mesclar.
 >
 > Estados: SCM-001 `PARTIAL` até a confirmação da licença (E1/E2); SCM-007 `PASS` para a alternativa; SCM-003 `PARTIAL` (SCA do PR passa, varredura agendada ainda não configurada); SCM-013/SCM-014/SCM-015 `NOT_TESTED` (pipeline fora do meu acesso).
@@ -551,7 +539,7 @@ cosign verify registry.example.com/app@sha256:<DIGEST_EXAMPLE_ONLY> \
 ## 14. Referências oficiais
 
 - NIST SP 800-218 — Secure Software Development Framework (SSDF) v1.1 (v1.2 em draft) — NIST — https://csrc.nist.gov/pubs/sp/800/218/final — registro: REF-002. Práticas PS, PW e RV aplicadas a dependências, artefatos e vulnerabilidades.
-- NIST SP 800-161 Rev. 1 Update 1 — Cybersecurity Supply Chain Risk Management Practices — NIST — https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final — registro: REF-018. Contexto de C-SCRM (SCM-001, SCM-C06, SCM-C07).
+- NIST SP 800-161 Rev. 1 Update 1 — Cybersecurity Supply Chain Risk Management Practices — NIST — https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final — registro: REF-018. Contexto de C-SCRM (SCM-001, SCM-C06).
 - NIST SP 800-204D — Software Supply Chain Security in DevSecOps CI/CD Pipelines — NIST — https://csrc.nist.gov/pubs/sp/800/204/d/final — registro: REF-020. Estratégias de integridade do build e dos artefatos.
 - SLSA v1.2 (Build L0–L3 e Source L1–L4) — OpenSSF — https://slsa.dev/spec/v1.2/ — registro: REF-058. Níveis de proveniência (SCM-014).
 - CycloneDX 1.7 (ECMA-424, 2ª edição) — OWASP CycloneDX / Ecma International — https://cyclonedx.org/specification/overview/ — registro: REF-059. Formato de SBOM e VEX (SCM-013, SCM-C04).
@@ -568,7 +556,6 @@ cosign verify registry.example.com/app@sha256:<DIGEST_EXAMPLE_ONLY> \
 - CIS Critical Security Controls v8.1 — CIS — https://www.cisecurity.org/controls/v8-1 — registro: REF-046. Inventário e gestão de software de terceiros.
 - OWASP SAMM v2 — OWASP — https://owaspsamm.org/ — registro: REF-045. Maturidade de práticas de dependências.
 - MITRE ATT&CK v20 — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnica Supply Chain Compromise.
-- EU Cyber Resilience Act — Regulamento (UE) 2024/2847 — União Europeia — https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act — registro: REF-083. Obrigações de fabricantes (SCM-C07).
 - OSV (Open Source Vulnerabilities) e in-toto — OpenSSF / CNCF — https://osv.dev/ ; https://in-toto.io/ — registro: REF-125. Base de advisories e formato de atestações.
 
 ## 15. Relações com outros módulos

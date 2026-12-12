@@ -79,7 +79,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [SCM-C02](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c02--período-de-espera-para-novas-versões) | Período de espera para novas versões | COND. | P2, P3 |  |  |  |
 | [SCM-C03](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c03--builds-reproduzíveis) | Builds reproduzíveis | COND. | P3 |  |  |  |
 | [SCM-C04](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c04--vex-vulnerability-exploitability-exchange) | VEX (Vulnerability Exploitability eXchange) | COND. | P2, P3 |  |  |  |
-| [SCM-C05](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c05--conformidade-de-licenças-oss) | Conformidade de licenças OSS | COND. | P2, P3 |  |  |  |
+| [SCM-C05](../modules/M13-cadeia-suprimentos-dependencias.md#scm-c05--inventário-técnico-de-licenças-oss) | Inventário técnico de licenças OSS | COND. | P2, P3 |  |  |  |
 
 ## M17 — TPR
 

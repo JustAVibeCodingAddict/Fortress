@@ -38,6 +38,7 @@ As definições completas e as regras operacionais ficam nos demais arquivos de 
 - **Datas:** ISO-8601 (`2026-12-05`), horários em UTC quando registrados em evidência.
 - **Nomes de arquivo:** ASCII, minúsculas, hífens, sem acentos.
 - **Links internos:** sempre relativos (ex.: `../core/gates.md`, `M07-dados-criptografia-chaves-segredos.md`).
+- **Escopo (DEC-038):** a FORTRESS trata de segurança técnica. Não escreva requisitos que dependam de interpretar lei, regulamento ou contrato (bases legais, direitos de titulares, prazos legais, notificação a autoridades, conformidade regulatória). Frameworks técnicos de segurança (NIST, OWASP, CIS, ISO/IEC 27001/27002, CSA, SLSA) continuam válidos como referência de controles, sem alegar conformidade.
 - **Proporcionalidade:** controles fundamentais nunca são removidos por porte do projeto; o porte altera profundidade, frequência e formalidade, não a existência do controle.
 
 ## 3. Vocabulário canônico
@@ -149,7 +150,7 @@ IDs locais usados dentro dos templates (não precisam ser únicos entre artefato
 
 | ID | Código | Arquivo | Título | Papel proprietário |
 |---|---|---|---|---|
-| M01 | `GOV` | [M01-governanca-risco-politicas.md](../modules/M01-governanca-risco-politicas.md) | Governança, gestão de risco e políticas | Privacy & Compliance |
+| M01 | `GOV` | [M01-governanca-risco-politicas.md](../modules/M01-governanca-risco-politicas.md) | Governança, gestão de risco e políticas | Data Protection & Governance |
 | M02 | `TMA` | [M02-modelagem-ameacas-arquitetura.md](../modules/M02-modelagem-ameacas-arquitetura.md) | Modelagem de ameaças e arquitetura segura | Threat Modeling |
 | M03 | `IAM` | [M03-identidade-autenticacao-autorizacao.md](../modules/M03-identidade-autenticacao-autorizacao.md) | Identidade, autenticação, autorização, sessões e MFA | API & Identity Security |
 | M04 | `PAM` | [M04-pam-sod-insider-risk.md](../modules/M04-pam-sod-insider-risk.md) | PAM, contas privilegiadas, segregação de funções e *insider risk* | Enterprise & Insider Risk |
@@ -164,7 +165,7 @@ IDs locais usados dentro dos templates (não precisam ser únicos entre artefato
 | M13 | `SCM` | [M13-cadeia-suprimentos-dependencias.md](../modules/M13-cadeia-suprimentos-dependencias.md) | Cadeia de suprimentos de software e dependências | DevSecOps & Supply Chain |
 | M14 | `DET` | [M14-logging-deteccao-resposta.md](../modules/M14-logging-deteccao-resposta.md) | *Logging*, monitoramento, detecção e resposta a incidentes | Detection, Incident Response & Resilience |
 | M15 | `RES` | [M15-backup-continuidade-resiliencia.md](../modules/M15-backup-continuidade-resiliencia.md) | *Backup*, continuidade, resiliência e recuperação | Detection, Incident Response & Resilience |
-| M16 | `PRV` | [M16-privacidade-protecao-dados.md](../modules/M16-privacidade-protecao-dados.md) | Privacidade e proteção de dados | Privacy & Compliance |
+| M16 | `PRV` | [M16-privacidade-protecao-dados.md](../modules/M16-privacidade-protecao-dados.md) | Privacidade e proteção de dados | Data Protection & Governance |
 | M17 | `TPR` | [M17-terceiros-fornecedores.md](../modules/M17-terceiros-fornecedores.md) | Segurança de terceiros e fornecedores | Enterprise & Insider Risk |
 | M18 | `AIS` | [M18-ia-llm-agentes.md](../modules/M18-ia-llm-agentes.md) | Segurança de IA/LLM e agentes | AI/LLM & Agent Security |
 | M19 | `PHY` | [M19-seguranca-fisica.md](../modules/M19-seguranca-fisica.md) | Segurança física relevante à infraestrutura | Enterprise & Insider Risk |
@@ -176,7 +177,7 @@ Cada tópico tem **um único módulo dono**, que contém os requisitos. Os demai
 
 | Tópico | Dono | Referenciam |
 |---|---|---|
-| Políticas, papéis e responsabilidades, programa de segurança, métricas, conscientização e treinamento, política de divulgação de vulnerabilidades (VDP, `security.txt`), registro de obrigações regulatórias, processo e responsabilidade do inventário de ativos | GOV | todos |
+| Políticas, papéis e responsabilidades, programa de segurança, métricas, conscientização e treinamento, política de divulgação de vulnerabilidades (VDP, `security.txt`), processo e responsabilidade do inventário de ativos | GOV | todos |
 | Método de pontuação de risco, severidades, SLAs e exceções (definidos em `core/risco-excecoes.md`) | core | GOV aplica no nível organizacional |
 | Modelagem de ameaças, diagramas de fluxo de dados, fronteiras de confiança, revisão de arquitetura, princípios de Zero Trust, defesa em profundidade, compartimentalização, *fail secure*, *secure by default*, arquitetura de isolamento multi-tenant | TMA | todos |
 | Ciclo de vida de identidades (*joiner/mover/leaver*), autenticação, senhas, MFA, *passkeys*/FIDO2, SSO/federação (OIDC/SAML), emissão de *tokens*, sessões, modelo de autorização (RBAC/ABAC/ReBAC), recuperação de conta, defesa contra *credential stuffing*, identidades não humanas (visão geral), revisão periódica de acessos | IAM | API, PAM, CLD, AIS |

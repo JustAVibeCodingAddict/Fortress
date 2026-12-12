@@ -410,7 +410,7 @@ Testes (API-022) e *logs* (API-021) são transversais aos dez itens.
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
 - **Aplicabilidade:** APIs públicas ou de parceiros com credenciais emitidas a consumidores externos.
-- **Requisito:** Emitir credenciais por consumidor e por aplicação com escopos mínimos, quotas e janelas contratadas, rotação e revogação imediata, armazenamento no servidor apenas do *hash* da chave de API (com prefixo identificável, exibida ao consumidor uma única vez), expiração de chaves inativas e painel/relatório de uso por consumidor; registrar o aceite de termos de uso e o contato de segurança do consumidor; alertar uso fora do padrão contratado.
+- **Requisito:** Emitir credenciais por consumidor e por aplicação com escopos mínimos, quotas e janelas definidas, rotação e revogação imediata, armazenamento no servidor apenas do *hash* da chave de API (com prefixo identificável, exibida ao consumidor uma única vez), expiração de chaves inativas e painel/relatório de uso por consumidor; registrar o contato de segurança do consumidor; alertar uso fora do padrão definido.
 - **Verificação:** ACT-1: revisar o processo de emissão/revogação, a lista de consumidores e o uso por consumidor; ACT-3 (com T12, em homologação): usar credencial revogada e confirmar recusa imediata.
 - **Evidência:** Lista de consumidores com escopo e quota (E2); teste de revogação (E3).
 - **PASS:** Credenciais têm dono, escopo e quota; revogada é recusada em até o prazo definido.

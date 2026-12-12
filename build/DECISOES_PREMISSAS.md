@@ -43,6 +43,7 @@ Decisões tomadas pelo agente principal (Chief Security Architect) durante a con
 | DEC-035 | Não existem aprovações permanentes para o agente. Mudanças padrão automatizadas (ex.: rotação automática no KMS) são aprovadas uma vez como **configuração** (T07) e executadas pelo sistema, não pelo agente | Coerência com "não existe autorização geral ou permanente" (RB-084) |
 | DEC-036 | HSTS é obrigatório para *endpoints* web servidos por HTTPS em todos os perfis; *preload* é condicional (difícil de reverter) | Controle fundamental de transporte (RB-083) |
 | DEC-037 | Acesso a recurso de **outro** tenant retorna 404 (não revela existência); falta de permissão no **próprio** tenant pode retornar 403. M03 IAM-014 é o dono de "tenant derivado da identidade" em todos os perfis | Padroniza critério divergente entre M02, M03 e M06 (REV-B RB-028) |
+| DEC-038 | Escopo restrito à segurança cibernética técnica do código e da estrutura. Conteúdo jurídico e de conformidade legal sai do pacote (leis, bases legais, direitos de titulares, prazos e notificações legais, parecer sobre regulação); o agente responde "fora do escopo da skill". Controles técnicos permanecem (minimização, criptografia, retenção técnica, mascaramento, exclusão técnica, *logs* sem dados pessoais, resposta técnica a incidentes) | Decisão do usuário em 2026-12-12; substitui a premissa PRE-002 e as marcações "a confirmar com jurídico" |
 
 ## Premissas
 

@@ -89,7 +89,7 @@ python3 -I tools/validate_fortress.py --selftest   # testa o próprio validador
 
 - Não garante segurança: a qualidade do resultado depende das evidências, do acesso concedido, das ferramentas disponíveis e das decisões humanas.
 - Mapeamentos para normas são indicativos; não equivalem a conformidade nem certificação.
-- Requisitos legais variam por jurisdição e mudam; exigem validação jurídica.
+- Questões jurídicas e de conformidade legal estão fora do escopo da skill (DEC-038): ela trata só da segurança técnica do código e da estrutura.
 - Parte das referências não pôde ser verificada na construção (ver o registro); confirme antes de uso normativo.
 - Limiares numéricos operacionais (prazos de rotação, janelas, frequências) são padrões ajustáveis, não exigências normativas, salvo quando a referência indicar.
 - Pendências e riscos conhecidos: [RELATORIO_QUALIDADE.md](RELATORIO_QUALIDADE.md).

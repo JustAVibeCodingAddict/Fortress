@@ -112,7 +112,7 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas que armazenam *hashes* de senha (não aplicável se não houver senha própria).
-- **Requisito:** Armazenar senhas apenas como *hash* adaptativo com sal único por senha, preferindo Argon2id e, quando indisponível, scrypt, bcrypt ou PBKDF2 (quando exigido por conformidade FIPS), com parâmetros no mínimo equivalentes ao recomendado pelo OWASP Password Storage Cheat Sheet vigente; registrar o algoritmo e os parâmetros no registro de cada *hash* para permitir migração; reprocessar o *hash* no login quando os parâmetros forem inferiores à política; proibir *hash* rápido (MD5, SHA-1, SHA-256 simples), criptografia reversível e senhas em *logs*; com bcrypt, tratar o limite de 72 bytes de entrada (rejeitar ou pré-*hash* seguro conforme o OWASP) e, se houver *pepper*, guardá-lo fora do banco.
+- **Requisito:** Armazenar senhas apenas como *hash* adaptativo com sal único por senha, preferindo Argon2id e, quando indisponível, scrypt, bcrypt ou PBKDF2 (quando exigido o uso de módulos FIPS), com parâmetros no mínimo equivalentes ao recomendado pelo OWASP Password Storage Cheat Sheet vigente; registrar o algoritmo e os parâmetros no registro de cada *hash* para permitir migração; reprocessar o *hash* no login quando os parâmetros forem inferiores à política; proibir *hash* rápido (MD5, SHA-1, SHA-256 simples), criptografia reversível e senhas em *logs*; com bcrypt, tratar o limite de 72 bytes de entrada (rejeitar ou pré-*hash* seguro conforme o OWASP) e, se houver *pepper*, guardá-lo fora do banco.
 - **Verificação:** ACT-1: inspecionar o código de cadastro/login e uma amostra de registros do esquema (sem expor *hashes* reais no relatório) para identificar algoritmo, parâmetros e sal; ACT-1 (export de *logs* fornecido): busca por registro de senha em *logs* e telemetria.
 - **Evidência:** Trecho de código e prefixo de formato dos *hashes* (ex.: `$argon2id$v=19$...` truncado) (E2).
 - **PASS:** Todos os registros usam algoritmo aprovado com parâmetros conforme a política e sal único; existe caminho de migração; nenhuma senha em *logs*.
@@ -148,10 +148,10 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Qualquer ponto de autenticação exposto (login, MFA, redefinição, API de *token*).
-- **Requisito:** Limitar tentativas por conta, por IP e por dispositivo/fingerprint, com bloqueio progressivo (atrasos crescentes ou desafio) em vez de bloqueio permanente que permita negação de serviço de contas; responder de forma indistinguível para usuário existente e inexistente (mensagem e tempo); detectar automação (CAPTCHA ou desafio adaptativo em sinal de risco, detecção de bots); verificar senhas contra credenciais vazadas no login (IAM-002); notificar o titular em logins de local/dispositivo novos e em bloqueios; registrar eventos de falha (IAM-018).
+- **Requisito:** Limitar tentativas por conta, por IP e por dispositivo/fingerprint, com bloqueio progressivo (atrasos crescentes ou desafio) em vez de bloqueio permanente que permita negação de serviço de contas; responder de forma indistinguível para usuário existente e inexistente (mensagem e tempo); detectar automação (CAPTCHA ou desafio adaptativo em sinal de risco, detecção de bots); verificar senhas contra credenciais vazadas no login (IAM-002); notificar o dono da conta em logins de local/dispositivo novos e em bloqueios; registrar eventos de falha (IAM-018).
 - **Verificação:** ACT-1: inspecionar a configuração de limites, o WAF/bot management e o código de resposta; ACT-3 (com T12, em homologação, sem volume de estresse): enviar poucas dezenas de tentativas falhas com contas de teste e confirmar atraso/desafio, resposta uniforme e geração de alerta.
 - **Evidência:** Configuração dos limites (E2); registro do teste com contagem de tentativas, resposta observada e evento gerado (E3).
-- **PASS:** Limites e bloqueio progressivo ativos, respostas uniformes, notificação ao titular e evento registrado; o teste não permitiu tentativas ilimitadas.
+- **PASS:** Limites e bloqueio progressivo ativos, respostas uniformes, notificação ao dono da conta e evento registrado; o teste não permitiu tentativas ilimitadas.
 - **FAIL:** Tentativas ilimitadas, mensagens que enumeram usuários, ou bloqueio permanente trivialmente abusável; PARTIAL quando o login é protegido mas MFA ou redefinição não são.
 - **Gates:** G2, G5, G7
 - **Referências:** OWASP Credential Stuffing Prevention Cheat Sheet; OWASP Authentication Cheat Sheet; OWASP API Security Top 10 2023 (API2 Broken Authentication)
@@ -304,7 +304,7 @@
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas com função de suporte/administração que age em nome de outro usuário.
-- **Requisito:** A regra de impersonação e suporte tem dono em M04 (PAM-016, DEC-031: papéis nomeados, justificativa, MFA recente, somente leitura por padrão, proibição de impersonar administradores e cadeias, revisão mensal, aviso ao titular); aplicar PAM-016 integralmente. No domínio de identidade, este requisito acrescenta apenas: a sessão ou o *token* impersonado carrega a identidade real do operador e a do alvo, não emite *refresh token*, expira em minutos e é revogável; os eventos de início, fim e ações usam o catálogo de IAM-018.
+- **Requisito:** A regra de impersonação e suporte tem dono em M04 (PAM-016, DEC-031: papéis nomeados, justificativa, MFA recente, somente leitura por padrão, proibição de impersonar administradores e cadeias, revisão mensal, aviso ao dono da conta); aplicar PAM-016 integralmente. No domínio de identidade, este requisito acrescenta apenas: a sessão ou o *token* impersonado carrega a identidade real do operador e a do alvo, não emite *refresh token*, expira em minutos e é revogável; os eventos de início, fim e ações usam o catálogo de IAM-018.
 - **Verificação:** ACT-1: revisar como a sessão impersonada é emitida (claims de operador e alvo, ausência de *refresh token*, duração); os testes comportamentais de recusa e de ações bloqueadas são os de PAM-016 (ACT-3, T12, homologação, contas de teste).
 - **Evidência:** Configuração/código de emissão da sessão impersonada (E2); testes de PAM-016 referenciados (E3 em `P2`/`P3`).
 - **PASS:** Sessão impersonada identifica operador e alvo, não renova e expira em minutos, e PAM-016 está `PASS`.
@@ -366,7 +366,7 @@
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
 - **Aplicabilidade:** CIAM ou *workforce* com sinais disponíveis de risco (localização, dispositivo, velocidade, reputação de IP).
-- **Requisito:** Aplicar *step-up* de autenticação e limites de ação em sinais de risco (viagem impossível, dispositivo novo, IP de reputação ruim), com política explicável, notificação ao titular e métricas de falsos positivos revisadas periodicamente; proibir o uso exclusivo do risco para dispensar MFA obrigatória.
+- **Requisito:** Aplicar *step-up* de autenticação e limites de ação em sinais de risco (viagem impossível, dispositivo novo, IP de reputação ruim), com política explicável, notificação ao dono da conta e métricas de falsos positivos revisadas periodicamente; proibir o uso exclusivo do risco para dispensar MFA obrigatória.
 - **Verificação:** ACT-1: revisar a política e as métricas; ACT-3 (com T12, em homologação): simular sinal de risco com conta de teste e confirmar *step-up*.
 - **Evidência:** Política e métricas (E2); resultado do teste (E3).
 - **PASS:** Sinais de risco elevam a exigência de autenticação e não a reduzem abaixo do mínimo.

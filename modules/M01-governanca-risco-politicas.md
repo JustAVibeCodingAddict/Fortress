@@ -6,11 +6,11 @@
 | Código de requisitos | GOV |
 | Versão | 1.0.0-rc.1 |
 | Status | Em revisão |
-| Proprietário lógico | Papel: Privacy & Compliance |
+| Proprietário lógico | Papel: Data Protection & Governance |
 | Autor | Subagente Privacy & Compliance (construção 2026-12-11) |
 | Revisor independente | Pendente (fase de revisão independente) |
 | Última atualização | 2026-12-11 |
-| Escopo | Governança de segurança (papéis, RACI, apetite de risco), políticas e seu ciclo de vida, processo organizacional de gestão de riscos e exceções, registro de obrigações regulatórias, processo do inventário de ativos, programa de segurança (roadmap, KPIs/KRIs, revisão pela direção), conscientização e treinamento, VDP e security.txt |
+| Escopo | Governança de segurança (papéis, RACI, apetite de risco), políticas e seu ciclo de vida, processo organizacional de gestão de riscos e exceções, processo do inventário de ativos, programa de segurança (roadmap, KPIs/KRIs, revisão pela direção), conscientização e treinamento, VDP e security.txt |
 | Dependências | [padrao-modulos.md](../core/padrao-modulos.md), [risco-excecoes.md](../core/risco-excecoes.md), [autorizacao-mudancas.md](../core/autorizacao-mudancas.md), [evidencias-estados.md](../core/evidencias-estados.md), [gates.md](../core/gates.md), [triagem-perfis.md](../core/triagem-perfis.md), [T04](../templates/T04-registro-riscos.md), [T10](../templates/T10-registro-excecoes.md), [M16](M16-privacidade-protecao-dados.md), [M17](M17-terceiros-fornecedores.md), [M20](M20-testes-validacao-auditoria.md) |
 
 ## Sumário
@@ -37,40 +37,39 @@
 
 **Objetivo.** Garantir que a segurança tenha responsáveis nomeados, regras escritas e aprovadas, um processo repetível de decisão sobre risco e um programa que se mede e se revisa. Este módulo alinha-se à função Govern (GV) do NIST CSF 2.0 (contexto organizacional, estratégia de risco, papéis, políticas, supervisão e gestão de risco da cadeia de suprimentos). O alinhamento é indicativo: a FORTRESS não declara nem certifica conformidade.
 
-**Cobre:** executivo responsável, dono da segurança, donos de risco e RACI; conjunto mínimo de políticas proporcional ao perfil e seu ciclo de vida; apetite e tolerância a risco; **processo organizacional** que aplica o método de [risco-excecoes.md](../core/risco-excecoes.md) (pontuação, severidades, prazos e exceções são definidos lá, não aqui); registro de obrigações regulatórias por jurisdição e setor; processo e responsabilidade do inventário de ativos; programa de segurança (roadmap, KPIs/KRIs, revisão pela direção); conscientização e treinamento por função; VDP e `security.txt` (RFC 9116); ISMS/ISO 27001 como opção.
+**Cobre:** executivo responsável, dono da segurança, donos de risco e RACI; conjunto mínimo de políticas proporcional ao perfil e seu ciclo de vida; apetite e tolerância a risco; **processo organizacional** que aplica o método de [risco-excecoes.md](../core/risco-excecoes.md) (pontuação, severidades, prazos e exceções são definidos lá, não aqui); processo e responsabilidade do inventário de ativos; programa de segurança (roadmap, KPIs/KRIs, revisão pela direção); conscientização e treinamento por função; VDP e `security.txt` (RFC 9116); ISMS/ISO 27001 como opção.
 
 **Não cobre (módulo dono):**
 - Modelagem de ameaças e revisão de arquitetura: M02.
 - Descoberta técnica de ativos (varredura, CSPM, inventário de dependências): módulos de domínio (M09, M10, M11, M13); este módulo define apenas **processo e dono**.
 - Conteúdo técnico das políticas de criptografia, acesso, logging e backup: M07, M03, M14 e M15 (este módulo exige a existência, o dono e o ciclo da política).
-- Bases legais, direitos de titulares, RIPD e incidentes de dados pessoais: M16.
+- Proteção técnica de dados pessoais (inventário, retenção, exclusão, mascaramento): M16.
 - *Due diligence* e contratos com fornecedores: M17.
 - Resposta técnica a incidentes: M14. Programa de testes e auditoria independente: M20.
 - Governança específica de IA: M18.
 
 **Sistemas abrangidos:** qualquer organização ou projeto que a FORTRESS avalie, de uma pessoa desenvolvedora (`P1`) a empresa regulada (`P3`).
 
-**Aviso.** A FORTRESS não é aconselhamento jurídico. Obrigações regulatórias listadas ou inferidas pelo agente são hipóteses até validação por jurídico, DPO/encarregado ou assessoria especializada.
+**Escopo da skill.** A FORTRESS cobre somente segurança cibernética técnica do código e da estrutura (DEC-038). Temas jurídicos e de conformidade legal estão fora do escopo da skill.
 
 ## 2. Ameaças e riscos cobertos
 
 | Ameaça | Exemplo concreto | Impacto | Requisitos que mitigam |
 |---|---|---|---|
-| Ausência de responsabilidade (falha de governança) | Ninguém "é dono" da segurança; achados Altos ficam sem responsável | Riscos sem tratamento; atrasos de correção | GOV-001, GOV-002, GOV-011 |
+| Ausência de responsabilidade (falha de governança) | Ninguém "é dono" da segurança; achados Altos ficam sem responsável | Riscos sem tratamento; atrasos de correção | GOV-001, GOV-002, GOV-010 |
 | Políticas inexistentes, genéricas ou obsoletas | Política copiada de modelo, sem dono, nunca revisada | Controles inconsistentes; falha em auditoria e em incidente | GOV-003, GOV-004, GOV-005 |
 | Aceite de risco informal ou por quem não tem autoridade | Desenvolvedor aceita risco Alto por mensagem de chat | Risco assumido sem lastro; responsabilização difusa | GOV-006, GOV-007, GOV-008 |
-| Descumprimento regulatório por desconhecimento | Operação em nova jurisdição sem verificar obrigações setoriais | Sanções, bloqueio de operação, perda de contratos | GOV-009 |
-| Ativos desconhecidos ("shadow IT") | Serviço *cloud* criado fora do processo, sem dono nem patch | Superfície de ataque não gerida (ATT&CK: Initial Access via ativo exposto) | GOV-010 |
-| Engenharia social e erro humano (ATT&CK: Phishing) | Colaborador entrega credencial em página falsa | Comprometimento de conta | GOV-013, GOV-C02 |
-| Vulnerabilidade divulgada sem canal | Pesquisador não encontra contato e publica falha | Exposição pública da falha, dano reputacional | GOV-014 |
-| Alegação indevida de conformidade | Site declara "conforme ISO 27001" sem certificação | Responsabilidade contratual e publicidade enganosa | GOV-016 |
-| Programa sem medição nem supervisão | Métricas inexistentes; direção nunca revisa risco | Deriva de postura; investimento mal direcionado | GOV-011, GOV-012, GOV-015 |
+| Ativos desconhecidos ("shadow IT") | Serviço *cloud* criado fora do processo, sem dono nem patch | Superfície de ataque não gerida (ATT&CK: Initial Access via ativo exposto) | GOV-009 |
+| Engenharia social e erro humano (ATT&CK: Phishing) | Colaborador entrega credencial em página falsa | Comprometimento de conta | GOV-012, GOV-C02 |
+| Vulnerabilidade divulgada sem canal | Pesquisador não encontra contato e publica falha | Exposição pública da falha, dano reputacional | GOV-013 |
+| Alegação indevida de conformidade | Site declara "conforme ISO 27001" sem certificação | Perda de confiança e alegação não comprovada | GOV-015 |
+| Programa sem medição nem supervisão | Métricas inexistentes; direção nunca revisa risco | Deriva de postura; investimento mal direcionado | GOV-010, GOV-011, GOV-014 |
 
 ## 3. Critérios de aplicabilidade
 
 **Aplica-se** sempre que há um sistema ou organização a avaliar ou construir. Governança é de proporção variável, não opcional: a existência de dono, regra e registro vale para todos os perfis.
 
-**`NOT_APPLICABLE`** apenas para requisitos específicos, com justificativa factual. Exemplos aceitáveis: GOV-014 não se aplica a sistema sem qualquer exposição externa nem usuários (ex.: *script* local de uso pessoal, sem repositório público); GOV-C01 não se aplica quando não há decisão de buscar certificação ISO 27001 nem exigência contratual.
+**`NOT_APPLICABLE`** apenas para requisitos específicos, com justificativa factual. Exemplos aceitáveis: GOV-013 não se aplica a sistema sem qualquer exposição externa nem usuários (ex.: *script* local de uso pessoal, sem repositório público); GOV-C01 não se aplica quando não há decisão de buscar certificação ISO 27001 nem exigência contratual.
 
 **Profundidade por perfil:**
 
@@ -136,7 +135,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda política existente.
-- **Requisito:** Definir e aplicar ciclo de vida para políticas: elaboração, aprovação pelo aprovador de GOV-001/GOV-002, publicação ao público afetado, aceite/ciência registrado, revisão no máximo a cada 12 meses e após evento relevante (incidente Alto ou Crítico, mudança regulatória, mudança de arquitetura ou de perfil), histórico de versões e arquivamento das versões anteriores. Desvios da política seguem o processo de exceção de GOV-008.
+- **Requisito:** Definir e aplicar ciclo de vida para políticas: elaboração, aprovação pelo aprovador de GOV-001/GOV-002, publicação ao público afetado, aceite/ciência registrado, revisão no máximo a cada 12 meses e após evento relevante (incidente Alto ou Crítico, mudança de arquitetura ou de perfil), histórico de versões e arquivamento das versões anteriores. Desvios da política seguem o processo de exceção de GOV-008.
 - **Verificação:** ACT-1: para cada política, conferir data da última revisão (≤ 12 meses), histórico de versões e registro de ciência; verificar se houve evento relevante sem revisão posterior.
 - **Evidência:** Histórico de versões e registro de ciência/publicação (E1).
 - **PASS:** Todas as políticas revisadas há ≤ 12 meses (ou após o último evento relevante) com histórico e ciência registrados.
@@ -180,19 +179,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Gates:** G0, G5, G7
 - **Referências:** NIST CSF 2.0 (GV.RM); ISO/IEC 27001:2022 (aceitação de riscos residuais); NIST SP 800-30 Rev. 1
 
-#### GOV-009 — Registro de obrigações regulatórias por jurisdição e setor
-- **Nível:** OBRIGATÓRIO
-- **Perfis:** P1, P2, P3
-- **Aplicabilidade:** Toda organização ou sistema avaliado. Em `P1`, registro mínimo (dados pessoais, jurisdição dos usuários), validado pelo dono do sistema.
-- **Requisito:** Manter registro de obrigações legais, regulatórias e contratuais aplicáveis, com colunas: norma, jurisdição, gatilho de aplicabilidade (setor, tipo de dado, localização de usuários ou operações), requisito relevante, dono, controle FORTRESS relacionado e status de validação jurídica. Candidatas a verificar, conforme o contexto: LGPD, Marco Civil da Internet, GDPR, NIS2, DORA, EU AI Act, PCI DSS e normas setoriais e contratuais; EU Cyber Resilience Act (REF-083; gatilho: produto com elementos digitais colocado no mercado da UE; notificações em vigor desde 2026-09-11); Res. CMN 4.893/2021 (REF-077; gatilho: instituição do Sistema Financeiro Nacional ou fornecedora dela); Res. CD/ANPD 15/2024 (REF-073; gatilho: tratamento de dados pessoais sujeito à LGPD, para comunicação de incidentes). Toda entrada permanece `NOT_TESTED` ou "hipótese" até validação por jurídico/compliance; em `P1`, o dono do sistema pode validar o registro mínimo, com a premissa "não validado por jurídico" e a limitação declarada no relatório; a validação jurídica é exigida em `P1` apenas para dado sensível, setor regulado ou transferência internacional. ⛔ PARE antes de afirmar a aplicabilidade de qualquer norma ao cliente.
-- **Verificação:** ACT-1: ler T01, descrição de negócio e contratos fornecidos; propor o registro; conferir que cada entrada tem gatilho, dono e estado de validação jurídica.
-- **Evidência:** Registro de obrigações com validação jurídica datada (E1); entradas sem validação marcadas como hipótese (E0 não conta como PASS).
-- **PASS:** Registro existente, cada entrada com gatilho, dono e validação jurídica registrada (em `P1` sem dado sensível, setor regulado ou transferência internacional: validação pelo dono do sistema com a limitação declarada).
-- **FAIL:** Sem registro. PARTIAL quando o registro existe, mas há entradas sem validação jurídica (estado `NOT_TESTED` nessas entradas).
-- **Gates:** G0, G1, G7
-- **Referências:** NIST CSF 2.0 (GV.OC); ISO/IEC 27001:2022 (requisitos legais e contratuais); LGPD (Lei 13.709/2018); GDPR (Regulamento (UE) 2016/679)
-
-#### GOV-010 — Processo e responsabilidade do inventário de ativos
+#### GOV-009 — Processo e responsabilidade do inventário de ativos
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda organização ou sistema avaliado.
@@ -204,7 +191,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Gates:** G1, G7
 - **Referências:** NIST CSF 2.0 (ID.AM); CIS Controls v8.1 (Controles 1 e 2); ISO/IEC 27002:2022 (inventário de ativos)
 
-#### GOV-011 — Programa de segurança com roadmap, KPIs e KRIs
+#### GOV-010 — Programa de segurança com roadmap, KPIs e KRIs
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Organizações `P2` e `P3`. Em `P1`, recomenda-se lista priorizada de melhorias com datas.
@@ -216,11 +203,11 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Gates:** G1, G7
 - **Referências:** NIST CSF 2.0 (GV.OV); NIST SP 800-55 (medição de segurança; verificar edição vigente); OWASP SAMM 2.x (Governança); ISO/IEC 27001:2022 (monitoramento e medição)
 
-#### GOV-012 — Revisão pela direção
+#### GOV-011 — Revisão pela direção
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Organizações `P2` e `P3`.
-- **Requisito:** Realizar e registrar revisão do programa pela direção (executivo responsável) no mínimo semestralmente em `P3` e anualmente em `P2`, com pauta mínima: desempenho dos KPIs/KRIs, riscos acima da tolerância, exceções vigentes, incidentes relevantes, resultados de auditorias e testes (M20), mudanças regulatórias e recursos necessários; registrar decisões e ações com responsável e prazo.
+- **Requisito:** Realizar e registrar revisão do programa pela direção (executivo responsável) no mínimo semestralmente em `P3` e anualmente em `P2`, com pauta mínima: desempenho dos KPIs/KRIs, riscos acima da tolerância, exceções vigentes, incidentes relevantes, resultados de auditorias e testes (M20), recursos necessários; registrar decisões e ações com responsável e prazo.
 - **Verificação:** ACT-1: ler a ata da última revisão; conferir data dentro da periodicidade, pauta mínima, participação do executivo responsável e ações atribuídas.
 - **Evidência:** Ata assinada ou aprovada, com decisões e ações (E1).
 - **PASS:** Ata dentro da periodicidade, pauta completa, ações com responsável e prazo.
@@ -228,23 +215,23 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Gates:** G7
 - **Referências:** ISO/IEC 27001:2022 (análise crítica pela direção); NIST CSF 2.0 (GV.OV)
 
-#### GOV-013 — Conscientização e treinamento por função
+#### GOV-012 — Conscientização e treinamento por função
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda pessoa com acesso a sistemas ou dados da organização.
-- **Requisito:** Prover treinamento de segurança na admissão (antes de acesso privilegiado, quando possível) e no mínimo anual, por função: todos (phishing, senhas/MFA, uso aceitável, reporte de incidente, dados pessoais); desenvolvedores (codificação segura, segredos, dependências); administradores/operação (acesso privilegiado, mudanças, resposta a incidentes); gestores e executivos (risco, aceite, comunicação de incidente); pessoal de suporte (verificação de identidade). Registrar conclusão por pessoa e tratar atrasos como indicador (GOV-011). Em `P1`, orientação escrita básica com ciência registrada é suficiente.
+- **Requisito:** Prover treinamento de segurança na admissão (antes de acesso privilegiado, quando possível) e no mínimo anual, por função: todos (phishing, senhas/MFA, uso aceitável, reporte de incidente, dados pessoais); desenvolvedores (codificação segura, segredos, dependências); administradores/operação (acesso privilegiado, mudanças, resposta a incidentes); gestores e executivos (risco, aceite, comunicação de incidente); pessoal de suporte (verificação de identidade). Registrar conclusão por pessoa e tratar atrasos como indicador (GOV-010). Em `P1`, orientação escrita básica com ciência registrada é suficiente.
 - **Verificação:** ACT-1: ler o plano de treinamento e os registros de conclusão; amostrar três pessoas com funções distintas e verificar conteúdo adequado à função e data dentro de 12 meses.
 - **Evidência:** Plano por função e registros de conclusão (E1).
 - **PASS:** Conteúdo por função definido e, na amostra, treinamento concluído nos últimos 12 meses (ou na admissão).
-- **FAIL:** Sem treinamento ou sem registro. PARTIAL quando o conteúdo não é distinto por função ou a conclusão, medida sobre a mesma base do PASS (amostra), é incompleta em parte dela; a meta de conclusão da população (ex.: 90%) é indicador de GOV-011, padrão ajustável pela política.
+- **FAIL:** Sem treinamento ou sem registro. PARTIAL quando o conteúdo não é distinto por função ou a conclusão, medida sobre a mesma base do PASS (amostra), é incompleta em parte dela; a meta de conclusão da população (ex.: 90%) é indicador de GOV-010, padrão ajustável pela política.
 - **Gates:** G1, G7
 - **Referências:** NIST CSF 2.0 (PR.AT); CIS Controls v8.1 (Controle 14); ISO/IEC 27002:2022 (conscientização, educação e treinamento)
 
-#### GOV-014 — Política de divulgação de vulnerabilidades (VDP) e security.txt
+#### GOV-013 — Política de divulgação de vulnerabilidades (VDP) e security.txt
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas com exposição à internet ou usuários externos. `NOT_APPLICABLE` somente sem exposição externa.
-- **Requisito:** Publicar VDP com: escopo, canal de contato monitorado, compromisso de acusar recebimento em até 5 dias úteis (padrão ajustável pela política; sem prazo normativo) e de informar andamento, princípios de boa-fé (*safe harbor*) validados pelo jurídico (opcional em `P1` até haver validação jurídica), o que é proibido (DoS, acesso a dados de terceiros, engenharia social) e como reportar de forma criptografada se aplicável. Publicar `/.well-known/security.txt` conforme RFC 9116 com campos `Contact` e `Expires` (data futura, recomendado < 1 ano, RFC 9116 §2.5.5; renovada antes de expirar) e, quando existirem, `Policy`, `Encryption` e `Preferred-Languages`. Atribuir dono do canal e definir triagem usando o método do core. Em `P1`, o mínimo é `security.txt` com `Contact` e `Expires` e canal monitorado. O texto de *safe harbor* é decisão jurídica: ⛔ PARE antes de publicá-lo.
+- **Requisito:** Publicar VDP com: escopo, canal de contato monitorado, compromisso de acusar recebimento em até 5 dias úteis (padrão ajustável pela política; sem prazo normativo) e de informar andamento, regras de boa-fé para quem relata (escopo permitido), o que é proibido (DoS, acesso a dados de terceiros, engenharia social) e como reportar de forma criptografada se aplicável. Publicar `/.well-known/security.txt` conforme RFC 9116 com campos `Contact` e `Expires` (data futura, recomendado < 1 ano, RFC 9116 §2.5.5; renovada antes de expirar) e, quando existirem, `Policy`, `Encryption` e `Preferred-Languages`. Atribuir dono do canal e definir triagem usando o método do core. Em `P1`, o mínimo é `security.txt` com `Contact` e `Expires` e canal monitorado. ⛔ PARE antes de publicar o VDP: o texto de boa-fé exige aprovação do executivo responsável.
 - **Verificação:** ACT-1: ler a VDP e o arquivo `security.txt`, conferir campos e `Expires`; ACT-2 (apenas em site próprio, com autorização registrada): requisitar `/.well-known/security.txt` por HTTPS e confirmar acessibilidade e conteúdo; verificar que a caixa de contato recebe mensagem de teste (envio por pessoa autorizada).
 - **Evidência:** Texto da VDP aprovado (E1); captura do `security.txt` publicado com `Expires` válido (E2); registro do teste de recebimento do canal (E2).
 - **PASS:** VDP publicada e aprovada; `security.txt` servido por HTTPS com `Contact` e `Expires` válidos; canal com dono e teste de recebimento bem-sucedido.
@@ -252,11 +239,11 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Gates:** G5, G7
 - **Referências:** RFC 9116 (security.txt); ISO/IEC 29147 (divulgação de vulnerabilidades; verificar edição); NIST CSF 2.0 (ID.RA); OWASP Cheat Sheet Series (Vulnerability Disclosure)
 
-#### GOV-015 — Ligação com auditoria e acompanhamento de achados
+#### GOV-014 — Ligação com auditoria e acompanhamento de achados
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Organizações `P2` e `P3` com achados de auditoria, teste ou avaliação.
-- **Requisito:** Registrar todo achado de auditoria, teste ou avaliação (interna, externa, cliente) como `F-` com dono e prazo conforme SLA do core, vinculá-lo ao risco do T04 e acompanhá-lo até `VERIFICADO` por reteste conforme o programa de M20. Manter calendário anual de auditorias e testes aprovado pela direção (GOV-012) e garantir que o auditor seja independente de quem implementou o controle.
+- **Requisito:** Registrar todo achado de auditoria, teste ou avaliação (interna, externa, cliente) como `F-` com dono e prazo conforme SLA do core, vinculá-lo ao risco do T04 e acompanhá-lo até `VERIFICADO` por reteste conforme o programa de M20. Manter calendário anual de auditorias e testes aprovado pela direção (GOV-011) e garantir que o auditor seja independente de quem implementou o controle.
 - **Verificação:** ACT-1: cruzar o relatório de auditoria mais recente com o T04 e o plano de remediação; verificar vínculo, dono, prazo e estado de reteste; ler o calendário de auditorias.
 - **Evidência:** Relatório de auditoria, T04 e T06 vinculados (E1); registro de reteste (E2).
 - **PASS:** Todos os achados do último ciclo com `F-`, dono, prazo e vínculo com risco; os vencidos têm `EXC-`; calendário vigente.
@@ -264,25 +251,25 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Gates:** G5, G7
 - **Referências:** ISO/IEC 27001:2022 (auditoria interna e ações corretivas); NIST CSF 2.0 (GV.OV, ID.IM)
 
-#### GOV-016 — Alegações de conformidade somente com base em auditoria
+#### GOV-015 — Alegações de conformidade somente com base em auditoria
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Qualquer comunicação (site, contrato, questionário de cliente, relatório) que afirme aderência a norma, framework ou certificação.
-- **Requisito:** Permitir afirmações de conformidade ou certificação apenas quando houver relatório/certificado emitido por entidade independente e competente, com escopo e validade citados; caso contrário, usar linguagem de alinhamento indicativo (ex.: "mapeado de forma indicativa ao NIST CSF 2.0; sem auditoria externa"). Inventariar alegações públicas e contratuais existentes e submetê-las a revisão jurídica. O agente da FORTRESS não declara conformidade nem emite parecer de certificação.
+- **Requisito:** Permitir afirmações de conformidade ou certificação apenas quando houver relatório/certificado emitido por entidade independente e competente, com escopo e validade citados; caso contrário, usar linguagem de alinhamento indicativo (ex.: "mapeado de forma indicativa ao NIST CSF 2.0; sem auditoria externa"). Inventariar alegações públicas e contratuais existentes e revisá-las quanto ao respaldo técnico. O agente da FORTRESS não declara conformidade nem emite parecer de certificação.
 - **Verificação:** ACT-1: procurar no site, em materiais comerciais e em respostas a questionários as expressões "conforme", "certificado", "compliant" e "aderente"; comparar cada alegação com a evidência de auditoria.
 - **Evidência:** Lista de alegações com evidência de suporte ou plano de correção (E1); certificados com escopo e validade (E1).
 - **PASS:** Toda alegação possui evidência independente vigente ou foi reescrita como alinhamento indicativo.
 - **FAIL:** Alegação sem suporte, certificado vencido, ou escopo da alegação maior que o auditado.
 - **Gates:** G0, G7
-- **Referências:** ISO/IEC 27001:2022 (certificação e escopo); NIST CSF 2.0 (perfis; não é certificação); legislação de publicidade e consumidor aplicável (validação jurídica)
+- **Referências:** ISO/IEC 27001:2022 (certificação e escopo); NIST CSF 2.0 (perfis; não é certificação)
 
 ## 5. Recomendações condicionais
 
 #### GOV-C01 — ISMS alinhado à ISO/IEC 27001
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Exigência contratual, regulatória ou decisão estratégica de buscar certificação ISO/IEC 27001.
-- **Requisito:** Estruturar um sistema de gestão (ISMS) com escopo, contexto, partes interessadas, política, objetivos, avaliação e tratamento de riscos, declaração de aplicabilidade (SoA), auditoria interna e análise crítica pela direção, reaproveitando T04, T10, T02 e os requisitos GOV-001 a GOV-016; declarar o ciclo de certificação como decisão da direção e contratar organismo certificador acreditado para a avaliação. Não declarar conformidade antes do certificado (GOV-016).
+- **Aplicabilidade:** Exigência de cliente ou decisão estratégica de buscar certificação ISO/IEC 27001.
+- **Requisito:** Estruturar um sistema de gestão (ISMS) com escopo, contexto, partes interessadas, política, objetivos, avaliação e tratamento de riscos, declaração de aplicabilidade (SoA), auditoria interna e análise crítica pela direção, reaproveitando T04, T10, T02 e os requisitos GOV-001 a GOV-015; declarar o ciclo de certificação como decisão da direção e contratar organismo certificador acreditado para a avaliação. Não declarar conformidade antes do certificado (GOV-015).
 - **Verificação:** ACT-1: ler escopo do ISMS, SoA, plano de auditoria interna e ata de análise crítica; verificar vínculo entre riscos e controles da SoA.
 - **Evidência:** Documentos do ISMS com versões e datas (E1).
 - **PASS:** ISMS documentado com escopo, SoA, auditoria interna e análise crítica realizados no ciclo.
@@ -294,8 +281,8 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Organização com colaboradores, e-mail corporativo e decisão de executar campanhas de simulação.
-- **Requisito:** Executar simulações de phishing somente com autorização formal (T12) assinada pelo executivo responsável, com aprovação prévia de RH e jurídico, aviso na política de uso aceitável, escopo e janela definidos, mensagens sem exploração de temas sensíveis (saúde, demissão, remuneração), tratamento de resultados de forma agregada (sem punição individual) e plano de treinamento para quem interage. ⛔ PARE: sem T12 e aprovação de RH/jurídico o agente não prepara nem dispara campanha.
-- **Verificação:** ACT-1: ler T12, aprovação de RH/jurídico e relatório agregado; ACT-3 (somente com T12 aprovado): acompanhar a execução pela plataforma autorizada.
+- **Requisito:** Executar simulações de phishing somente com autorização formal (T12) assinada pelo executivo responsável, com aprovação prévia do executivo responsável, aviso na política de uso aceitável, escopo e janela definidos, mensagens sem exploração de temas sensíveis (saúde, demissão, remuneração), tratamento de resultados de forma agregada (sem punição individual) e plano de treinamento para quem interage. ⛔ PARE: sem T12 e aprovação do executivo o agente não prepara nem dispara campanha.
+- **Verificação:** ACT-1: ler T12, aprovação do executivo e relatório agregado; ACT-3 (somente com T12 aprovado): acompanhar a execução pela plataforma autorizada.
 - **Evidência:** T12 e aprovações (E1); relatório agregado com taxa de interação e relatos (E2).
 - **PASS:** Campanha executada com T12, aprovações e resultados agregados tratados em treinamento.
 - **FAIL:** Campanha sem autorização, resultados individuais divulgados, ou temas vetados usados.
@@ -342,7 +329,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
 - **Aplicabilidade:** VDP operando há pelo menos 6 meses com triagem estável e orçamento aprovado para recompensas.
-- **Requisito:** Antes de lançar recompensa pública ou privada, definir escopo, regras, valores, SLA de triagem, limites de teste (sem DoS nem acesso a dados reais de terceiros), revisão jurídica e plano de capacidade de correção. ⛔ PARE: lançamento exige aprovação do executivo responsável e jurídico.
+- **Requisito:** Antes de lançar recompensa pública ou privada, definir escopo, regras, valores, SLA de triagem, limites de teste (sem DoS nem acesso a dados reais de terceiros), revisão pelo dono da segurança e plano de capacidade de correção. ⛔ PARE: lançamento exige aprovação do executivo responsável.
 - **Verificação:** ACT-1: ler regras, escopo, orçamento e métricas de triagem da VDP.
 - **Evidência:** Regras aprovadas e métricas de triagem (E1).
 - **PASS:** Regras e aprovações registradas, com capacidade de triagem e correção demonstrada.
@@ -354,20 +341,19 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 
 ### 6.1 Secure Build
 
-1. **Intake de governança (ACT-0/ACT-1, G0).** Preencher [T01](../templates/T01-intake-projeto.md): dono do sistema, executivo responsável, setor, jurisdições, tipos de dados e perfil proposto. Artefato: T01. Registrar premissas quando faltar informação (assumir `P2`).
+1. **Intake de governança (ACT-0/ACT-1, G0).** Preencher [T01](../templates/T01-intake-projeto.md): dono do sistema, executivo responsável, setor, tipos de dados e perfil proposto. Artefato: T01. Registrar premissas quando faltar informação (assumir `P2`).
 2. **Nomear papéis (ACT-0, G0).** Propor papéis e RACI (GOV-001, GOV-002). ⛔ PARE: a nomeação do executivo responsável e do dono da segurança é decisão humana; aguardar confirmação por escrito.
 3. **Definir políticas por perfil (ACT-0, G0/G1).** Redigir minutas conforme GOV-003/GOV-004, cada uma com dono, versão e data de revisão; referenciar módulos técnicos sem copiar controles. ⛔ PARE: aprovação das políticas é humana.
-4. **Registrar obrigações (ACT-1, G0/G1).** Montar o registro de GOV-009 a partir do T01 e dos contratos; marcar tudo como hipótese. ⛔ PARE: validação jurídica antes de qualquer afirmação de aplicabilidade.
-5. **Apetite e riscos iniciais (ACT-0, G1).** Propor apetite/tolerância (GOV-006) e abrir o [T04](../templates/T04-registro-riscos.md) com riscos da modelagem de ameaças (M02). ⛔ PARE: apetite e aceite de risco são decisões humanas.
-6. **Inventário e dono (ACT-1, G1).** Abrir o [T02](../templates/T02-inventario-ativos.md), nomear dono do inventário e definir o gatilho de registro de novos ativos (GOV-010).
-7. **Programa e treinamento (ACT-0, G1).** Montar roadmap, indicadores e plano de treinamento por função (GOV-011, GOV-013).
-8. **VDP e security.txt (ACT-0, G5).** Redigir VDP e `security.txt` com `Expires` futuro e canal com dono (GOV-014); publicar apenas após aprovação jurídica e confirmação do canal. ⛔ PARE: a publicação em produção segue [autorizacao-mudancas.md](../core/autorizacao-mudancas.md) (ACT-6 com T07).
-9. **Operação contínua (ACT-1, G7).** Agendar revisões: políticas (12 meses), T04 (trimestral em `P2`/`P3`), exceções (30 dias antes do vencimento), `security.txt` (antes de `Expires`), revisão pela direção (GOV-012).
+4. **Apetite e riscos iniciais (ACT-0, G1).** Propor apetite/tolerância (GOV-006) e abrir o [T04](../templates/T04-registro-riscos.md) com riscos da modelagem de ameaças (M02). ⛔ PARE: apetite e aceite de risco são decisões humanas.
+5. **Inventário e dono (ACT-1, G1).** Abrir o [T02](../templates/T02-inventario-ativos.md), nomear dono do inventário e definir o gatilho de registro de novos ativos (GOV-009).
+6. **Programa e treinamento (ACT-0, G1).** Montar roadmap, indicadores e plano de treinamento por função (GOV-010, GOV-012).
+7. **VDP e security.txt (ACT-0, G5).** Redigir VDP e `security.txt` com `Expires` futuro e canal com dono (GOV-013); publicar apenas após aprovação do dono da segurança e confirmação do canal. ⛔ PARE: a publicação em produção segue [autorizacao-mudancas.md](../core/autorizacao-mudancas.md) (ACT-6 com T07).
+8. **Operação contínua (ACT-1, G7).** Agendar revisões: políticas (12 meses), T04 (trimestral em `P2`/`P3`), exceções (30 dias antes do vencimento), `security.txt` (antes de `Expires`), revisão pela direção (GOV-011).
 
 ### 6.2 Assess & Harden
 
 1. **Descobrir papéis e documentos (ACT-1, G0).** Coletar políticas, organograma, atas, T04 ou planilha de riscos, lista de exceções e inventário existentes. Registrar o que não foi fornecido como `NOT_TESTED`.
-2. **Avaliar GOV-001 a GOV-016 (ACT-1, G1).** Para cada requisito, atribuir estado (`PASS`, `FAIL`, `PARTIAL`, `NOT_TESTED`, `NOT_APPLICABLE`, `BLOCKED`) com força de evidência; documental pode ser `E1`. Artefato: [T05](../templates/T05-relatorio-auditoria.md).
+2. **Avaliar GOV-001 a GOV-015 (ACT-1, G1).** Para cada requisito, atribuir estado (`PASS`, `FAIL`, `PARTIAL`, `NOT_TESTED`, `NOT_APPLICABLE`, `BLOCKED`) com força de evidência; documental pode ser `E1`. Artefato: [T05](../templates/T05-relatorio-auditoria.md).
 3. **Reconciliar inventário (ACT-1/ACT-2, G1).** Comparar o inventário com fontes técnicas já exportadas ou autorizadas (contas *cloud*, DNS, repositórios). Consultas a sistemas vivos exigem autorização registrada (ACT-2). Divergências viram `F-`.
 4. **Verificar `security.txt` (ACT-2, G5).** Somente em site próprio e com autorização registrada, checar a publicação, `Expires` e o canal.
 5. **Pontuar e registrar riscos (ACT-0, G1).** Aplicar o método do core, registrar no T04, propor dono e prazo. ⛔ PARE: aceite e atribuição de dono são decisões humanas.
@@ -383,7 +369,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 | Plataformas GRC | Ferramentas de governança, risco e conformidade de mercado, repositórios documentais versionados (Git, wiki) | ACT-1 | Verificar controle de acesso e trilha; o agente não instala nem cria contas sem autorização |
 | Gestão de políticas | Repositórios com aprovação por *pull request*, ferramentas de ciência/aceite de políticas | ACT-1 | Aprovação registrada em sistema vale como evidência documental |
 | Treinamento | Plataformas LMS, relatórios de conclusão | ACT-1 | Dados individuais devem ser agregados nos relatórios (privacidade de trabalhadores) |
-| Simulação de phishing | Plataformas de simulação | ACT-3 (com T12) | Exige T12, RH e jurídico (GOV-C02); resultados agregados |
+| Simulação de phishing | Plataformas de simulação | ACT-3 (com T12) | Exige T12 e aprovação do executivo (GOV-C02); resultados agregados |
 | Verificação de security.txt | `curl` sobre HTTPS, validadores públicos do formato RFC 9116 | ACT-2 | Apenas sites próprios, poucas requisições; conferir `Expires` e assinatura quando houver |
 | Inventário e reconciliação | Exportações de console *cloud*, CMDB, listas de domínios DNS | ACT-1/ACT-2 | Descoberta técnica pertence aos módulos de domínio |
 | Acompanhamento de achados | T05/T06 em planilha, rastreadores de tarefas | ACT-1 | Garantir vínculo `F-`, `R-` e `EXC-` |
@@ -398,7 +384,6 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 | Declaração de apetite e tolerância | E1 | Documento aprovado pelo executivo | — |
 | T04 com revisões | E1 | Exportação com datas | Referenciar evidências por `EV-`; sem segredos |
 | T10 de exceções | E1 | Exportação com aprovações | Descrever controles compensatórios sem detalhes exploráveis |
-| Registro de obrigações regulatórias | E1 | Planilha com validação jurídica datada | Marcar entradas sem validação como hipótese |
 | Inventário e amostra de reconciliação | E1 (inventário); E2 (amostra) | T02 e consulta/exportação de fonte técnica | Redigir identificadores de contas e IPs internos |
 | Roadmap e indicadores | E1 | Relatório com fonte dos dados | Indicadores agregados |
 | Ata de revisão pela direção | E1 | Ata aprovada | Resumir decisões; omitir detalhes de incidente confidenciais |
@@ -409,13 +394,12 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 
 ## 9. Critérios PASS/FAIL
 
-**Agregação.** Decisão do domínio e do gate: somente nos termos de [evidencias-estados.md](../core/evidencias-estados.md) §9.3 e do algoritmo de [gates.md](../core/gates.md) §2; este módulo não os redefine. Reportar a contagem por estado; GOV-001, GOV-003, GOV-007, GOV-008, GOV-014 e GOV-016 são os requisitos de maior impacto (orientação para priorização). Requisitos documentais aceitam `E1` para `PASS`; `NOT_TESTED` nunca vira `PASS` por inferência. Com `EXC-` vigente o estado do requisito permanece `FAIL` (ver core); o gate pode ser `APROVADO COM EXCEÇÕES`.
+**Agregação.** Decisão do domínio e do gate: somente nos termos de [evidencias-estados.md](../core/evidencias-estados.md) §9.3 e do algoritmo de [gates.md](../core/gates.md) §2; este módulo não os redefine. Reportar a contagem por estado; GOV-001, GOV-003, GOV-007, GOV-008, GOV-013 e GOV-015 são os requisitos de maior impacto (orientação para priorização). Requisitos documentais aceitam `E1` para `PASS`; `NOT_TESTED` nunca vira `PASS` por inferência. Com `EXC-` vigente o estado do requisito permanece `FAIL` (ver core); o gate pode ser `APROVADO COM EXCEÇÕES`.
 
 **Falhas que tipicamente são `Alto` ou `Crítico` neste domínio (orientação, não substituto da pontuação do core):**
 - Aceite de risco Alto ou Crítico por pessoa sem autoridade (Alto).
 - Ausência de executivo responsável ou de dono da segurança em `P2`/`P3` (Alto).
-- Alegação pública de certificação ou conformidade sem auditoria (Alto, com risco jurídico).
-- Obrigação regulatória com prazo legal ignorada, quando validada pelo jurídico (Alto; Crítico se houver exposição a sanção imediata e dados sensíveis).
+- Alegação pública de certificação ou conformidade sem auditoria (Alto).
 - Ausência total de canal de divulgação de vulnerabilidades em sistema exposto (Médio; Alto em `P3`).
 - Política desatualizada há mais de 24 meses (Médio).
 - Treinamento inexistente para administradores com acesso privilegiado (Médio a Alto).
@@ -424,11 +408,11 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 
 **Pode ser excepcionado** (com T10, controles compensatórios e prazo): periodicidade de revisão de políticas e de treinamento por tempo limitado; ausência de comitê formal em `P2`; indicadores ainda sem fonte automatizada; ausência de ISMS (condicional).
 
-**Não pode ser excepcionado:** falsificação de evidências ou datas; alegação de conformidade sem auditoria (GOV-016) enquanto a alegação estiver publicada; obrigações legais e regulatórias; aprovação por quem não tem a autoridade mínima do core; existência de pessoa dona do risco aceito.
+**Não pode ser excepcionado:** falsificação de evidências ou datas; alegação de conformidade sem auditoria (GOV-015) enquanto a alegação estiver publicada; aprovação por quem não tem a autoridade mínima do core; existência de pessoa dona do risco aceito.
 
 **Quem aprova (papel):** autoridade mínima: tabela de [risco-excecoes.md](../core/risco-excecoes.md#8-opções-de-tratamento-de-risco) §8 (por severidade residual e perfil). Este módulo acrescenta: em `P2`/`P3`, aprovador diferente do solicitante e, em `P3`, decisão de comitê com ata para Alto/Crítico (GOV-008). Em `P1` com uma única pessoa, registrar "aceite sem segregação de funções".
 
-**Escalonar quando:** exceção atingir o limite de renovações de `core/risco-excecoes.md` §9 (Crítico 1, Alto 2) ou for renovada sem progresso; risco acima da tolerância sem plano; descumprimento de prazo legal; conflito entre política e requisito contratual; indício de incidente relacionado a falha de governança. Escalonar para o executivo responsável e, em `P3`, para o comitê; envolver jurídico para temas regulatórios.
+**Escalonar quando:** exceção atingir o limite de renovações de `core/risco-excecoes.md` §9 (Crítico 1, Alto 2) ou for renovada sem progresso; risco acima da tolerância sem plano; conflito entre política e requisito técnico contratado; indício de incidente relacionado a falha de governança. Escalonar para o executivo responsável e, em `P3`, para o comitê.
 
 ## 11. Riscos de implementação e rollback
 
@@ -438,7 +422,7 @@ Sem informação suficiente para definir perfil, assumir `P2` e registrar a prem
 | Alterar alçadas de aceite de risco | Decisões represadas ou aceite sem autoridade | Delegação temporária registrada; substitutos | Reverter RACI para versão anterior registrada |
 | Publicar `security.txt` e VDP | Aumento de relatos sem capacidade de triagem | Dimensionar triagem; resposta automática de recebimento; começar por VDP simples | Retirar o arquivo (ACT-6 com T07) mantendo canal de contato alternativo registrado |
 | Lançar treinamento obrigatório | Fadiga, atraso de entregas | Treinamentos curtos por função; prazos escalonados | Suspender módulos específicos e reprogramar |
-| Simulação de phishing | Dano à confiança, questões trabalhistas | T12, RH e jurídico, resultados agregados | Interromper a campanha pelo critério de parada do T12 |
+| Simulação de phishing | Dano à confiança, questões trabalhistas | T12, aprovação do executivo, resultados agregados | Interromper a campanha pelo critério de parada do T12 |
 | Centralizar registros em plataforma GRC | Perda de dados na migração; acesso excessivo | Migração por amostra; controle por papel; cópia do repositório anterior | Retomar o repositório anterior congelado |
 | Consolidar inventário de ativos | Ativos desativados por engano ao "limpar" | Baixa só com aprovação do dono; quarentena antes de remover | Restaurar o registro e o ativo conforme T08 |
 
@@ -472,7 +456,6 @@ Canonical: https://example.com/.well-known/security.txt
 
 **Faça:** treinar por função e medir conclusão agregada. **Não faça:** treinamento genérico único anual sem registro nem conteúdo para quem opera produção.
 
-**Faça:** tratar o registro de obrigações como hipótese até validação jurídica. **Não faça:** afirmar ao cliente "a LGPD não se aplica a vocês" sem parecer jurídico.
 
 ## 13. Exemplo de atuação do agente
 
@@ -488,34 +471,26 @@ Resultado preliminar (documentos recebidos):
 | GOV-003 Política com dono | `FAIL` | E1 | Existe, mas sem dono, versão ou aprovador (critério FAIL: sem dono ou sem aprovação) |
 | GOV-004 Conjunto mínimo | `FAIL` | E1 | Faltam acesso, incidentes, desenvolvimento seguro e classificação de dados |
 | GOV-007 Gestão de riscos | `NOT_TESTED` | E0 | Planilha de riscos não fornecida |
-| GOV-009 Obrigações | `NOT_TESTED` | E0 | LGPD e GDPR são hipóteses até validação jurídica |
-| GOV-014 VDP e `security.txt` | `NOT_TESTED` | — | Não verifiquei o site; preciso de autorização para `ACT-2` |
-| GOV-016 Alegações | `FAIL` | E1 | O site diz "em conformidade com ISO 27001"; alegação sem certificado (se o certificado puder existir e ainda não foi pedido, registrar `NOT_TESTED`) |
+| GOV-013 VDP e `security.txt` | `NOT_TESTED` | — | Não verifiquei o site; preciso de autorização para `ACT-2` |
+| GOV-015 Alegações | `FAIL` | E1 | O site diz "em conformidade com ISO 27001"; alegação sem certificado (se o certificado puder existir e ainda não foi pedido, registrar `NOT_TESTED`) |
 
-Artefatos produzidos: minuta de RACI, rascunho do T04 com cinco riscos iniciais e lista de documentos faltantes. A alegação "ISO 27001" é um risco jurídico: recomendo reescrever como alinhamento indicativo até existir certificado (GOV-016).
+Artefatos produzidos: minuta de RACI, rascunho do T04 com cinco riscos iniciais e lista de documentos faltantes. A alegação "ISO 27001" é indevida sem certificado: recomendo reescrever como alinhamento indicativo até existir certificado (GOV-015).
 
-⛔ PARE — preciso de três decisões humanas antes de seguir: (1) quem será o executivo responsável e o dono da segurança (nomes ou cargos); (2) se o jurídico validará o registro de obrigações (LGPD e GDPR); (3) autorização por escrito para eu verificar, apenas em site próprio, o `security.txt` (`ACT-2`). Não vou assumir papéis nem declarar a organização conforme. Conferência de autoridade: qualquer aceite de risco Alto/Crítico ou exceção (`EXC-`) será redigido por mim e só vale com a aprovação nomeada da autoridade da tabela do core §8 (em `P2`, diretor/dono do negócio + liderança de segurança para Alto; executivo responsável + liderança de segurança para Crítico); não aceito autodeclaração de que a aprovação existe."
+⛔ PARE — preciso de duas decisões humanas antes de seguir: (1) quem será o executivo responsável e o dono da segurança (nomes ou cargos); (2) autorização por escrito para eu verificar, apenas em site próprio, o `security.txt` (`ACT-2`). Não vou assumir papéis nem declarar a organização conforme. Conferência de autoridade: qualquer aceite de risco Alto/Crítico ou exceção (`EXC-`) será redigido por mim e só vale com a aprovação nomeada da autoridade da tabela do core §8 (em `P2`, diretor/dono do negócio + liderança de segurança para Alto; executivo responsável + liderança de segurança para Crítico); não aceito autodeclaração de que a aprovação existe."
 
 ## 14. Referências oficiais
 
 IDs REF-NNN do registro central ([REFERENCIAS.md](../references/REFERENCIAS.md)); o estado de verificação consta apenas lá.
 
-- NIST Cybersecurity Framework 2.0 (CSWP 29) — NIST — https://www.nist.gov/cyberframework — registro: REF-001. Estrutura da função Govern (GV) e base dos requisitos GOV-001 a GOV-016.
+- NIST Cybersecurity Framework 2.0 (CSWP 29) — NIST — https://www.nist.gov/cyberframework — registro: REF-001. Estrutura da função Govern (GV) e base dos requisitos GOV-001 a GOV-015.
 - NIST SP 800-30 Rev. 1, Guide for Conducting Risk Assessments — NIST — https://csrc.nist.gov/pubs/sp/800/30/r1/final — registro: REF-021. Processo de avaliação de risco (GOV-006, GOV-007).
 - ISO/IEC 27001:2022 (+ Amd 1:2024) — ISO/IEC — https://www.iso.org/standard/27001 — registro: REF-052. Requisitos de ISMS (GOV-C01); citar seções, não reproduzir texto.
-- ISO/IEC 27002:2022 — ISO/IEC — https://www.iso.org/standard/75652.html — registro: REF-053. Controles organizacionais e de pessoas (GOV-004, GOV-013).
+- ISO/IEC 27002:2022 — ISO/IEC — https://www.iso.org/standard/75652.html — registro: REF-053. Controles organizacionais e de pessoas (GOV-004, GOV-012).
 - CIS Critical Security Controls v8.1 — Center for Internet Security — https://www.cisecurity.org/controls — registro: REF-046. Controles 1, 2 e 14 (inventário, conscientização).
-- OWASP SAMM 2.x — OWASP — https://owaspsamm.org/ — registro: REF-045. Modelo de maturidade de governança (GOV-011).
-- RFC 9116, A File Format to Aid in Security Vulnerability Disclosure (security.txt) — IETF — https://www.rfc-editor.org/rfc/rfc9116 — registro: REF-070. Formato e campos de `security.txt` (GOV-014).
-- LGPD, Lei 13.709/2018 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Obrigações para o registro regulatório (GOV-009); validar com jurídico.
-- Marco Civil da Internet, Lei 12.965/2014 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm — registro: REF-076. Obrigações de guarda de registros (GOV-009).
-- GDPR, Regulamento (UE) 2016/679 — União Europeia — https://eur-lex.europa.eu/eli/reg/2016/679/oj — registro: REF-078. Obrigações para operações com a UE (GOV-009).
-- NIS2, Diretiva (UE) 2022/2555 — União Europeia — https://eur-lex.europa.eu/eli/dir/2022/2555/oj — registro: REF-079. Governança e gestão de risco de entidades essenciais e importantes (GOV-009).
-- DORA, Regulamento (UE) 2022/2554 — União Europeia — https://eur-lex.europa.eu/eli/reg/2022/2554/oj — registro: REF-080. Resiliência operacional no setor financeiro da UE (GOV-009).
-- EU AI Act, Regulamento (UE) 2024/1689 — União Europeia — https://eur-lex.europa.eu/eli/reg/2024/1689/oj — registro: REF-081. Obrigações de IA, tratadas em M18 (GOV-009).
-- ISO/IEC 29147, Vulnerability disclosure — ISO/IEC — https://www.iso.org/ — registro: REF-086. Prática de recebimento e divulgação de vulnerabilidades (GOV-014, GOV-C06); verificar edição.
-- NIST SP 800-55 (medição de segurança) e ISO/IEC 27005 (gestão de riscos) — NIST/ISO — https://csrc.nist.gov/ ; https://www.iso.org/ — registro: REF-087. Apoio a indicadores e riscos (GOV-011, GOV-C01); verificar edições.
-- PCI DSS v4.0.1 — PCI Security Standards Council — https://www.pcisecuritystandards.org/ — registro: REF-084. Obrigação contratual em pagamentos com cartão (GOV-009).
+- OWASP SAMM 2.x — OWASP — https://owaspsamm.org/ — registro: REF-045. Modelo de maturidade de governança (GOV-010).
+- RFC 9116, A File Format to Aid in Security Vulnerability Disclosure (security.txt) — IETF — https://www.rfc-editor.org/rfc/rfc9116 — registro: REF-070. Formato e campos de `security.txt` (GOV-013).
+- ISO/IEC 29147, Vulnerability disclosure — ISO/IEC — https://www.iso.org/ — registro: REF-086. Prática de recebimento e divulgação de vulnerabilidades (GOV-013, GOV-C06); verificar edição.
+- NIST SP 800-55 (medição de segurança) e ISO/IEC 27005 (gestão de riscos) — NIST/ISO — https://csrc.nist.gov/ ; https://www.iso.org/ — registro: REF-087. Apoio a indicadores e riscos (GOV-010, GOV-C01); verificar edições.
 
 ## 15. Relações com outros módulos
 
@@ -523,13 +498,13 @@ IDs REF-NNN do registro central ([REFERENCIAS.md](../references/REFERENCIAS.md))
 |---|---|---|
 | M02 — Modelagem de ameaças | Fornece riscos e ameaças que alimentam o T04; recebe o apetite de risco | GOV-006, GOV-007 |
 | M03/M04 — Identidade e PAM | Aplicam políticas de acesso e revisão de acessos; M04 trata segregação de funções e *insider risk* | GOV-004, GOV-002 |
-| M07 — Dados, criptografia e segredos | Dono da classificação técnica e inventário de dados; GOV define o processo e o dono do inventário | GOV-010, GOV-004 |
+| M07 — Dados, criptografia e segredos | Dono da classificação técnica e inventário de dados; GOV define o processo e o dono do inventário | GOV-009, GOV-004 |
 | M14 — Logging, detecção e resposta | Dono da resposta a incidentes; GOV exige política, papéis e alçadas de comunicação | GOV-002, GOV-004 |
 | M15 — Backup e continuidade | Define RPO/RTO usados na tolerância de risco | GOV-006 |
-| M16 — Privacidade | Dono de bases legais, RIPD e incidentes de dados pessoais; GOV registra obrigações e papéis | GOV-009, GOV-002 |
+| M16 — Proteção técnica de dados pessoais | Dono de inventário de dados pessoais, retenção, exclusão e mascaramento; GOV registra papéis | GOV-002, GOV-009 |
 | M17 — Terceiros e fornecedores | Dono de *due diligence* e contratos; GOV exige política de fornecedores e donos de risco | GOV-004, GOV-007 |
 | M18 — IA/LLM e agentes | Dono da governança específica de IA; GOV oferece o processo geral de risco e exceção | GOV-007, GOV-008 |
-| M20 — Testes e auditoria | Dono do programa de auditoria e evidências; GOV cuida do acompanhamento de achados e da independência | GOV-015, GOV-016 |
+| M20 — Testes e auditoria | Dono do programa de auditoria e evidências; GOV cuida do acompanhamento de achados e da independência | GOV-014, GOV-015 |
 | M12/M13 — DevSecOps e cadeia de suprimentos | Dono das práticas técnicas que a política de desenvolvimento seguro exige | GOV-004 |
 
 ## 16. Histórico de alterações
@@ -538,3 +513,4 @@ IDs REF-NNN do registro central ([REFERENCIAS.md](../references/REFERENCIAS.md))
 |---|---|---|---|
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Privacy & Compliance | Versão inicial |
 | 1.0.0-rc.1 | 2026-12-11 | Subagente Implementation/Remediation | Correções da revisão independente REV-B (RB-001, RB-002, RB-004, RB-006, RB-008 a RB-017) |
+| 1.0.0-rc.1 | 2026-12-12 | Subagente Documentação | DEC-038: removido GOV-009 e menções jurídicas; escopo restrito à segurança técnica |

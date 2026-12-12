@@ -34,7 +34,7 @@
 | T09 | [Plano de testes](T09-plano-testes.md) | `TP-` | Pré-release, reteste, `ACT-5` | Agente (Testing & Verification) | Responsável técnico (P3: + segurança) | `G5` |
 | T10 | [Registro de exceções](T10-registro-excecoes.md) | `EXC-` | Requisito obrigatório ou prazo não cumprido; exceção temporária de Médio/Baixo do T06 | Agente redige; solicitante | Autoridade da tabela de risco (nunca o agente) | `G5`, `G6`, `G7` |
 | T11 | [Relatório de evidências](T11-relatorio-evidencias.md) | `EV-` | Cada decisão de gate; reteste | Agente (Testing & Verification) | Revisor independente (P2/P3) | `G5`, todos |
-| T12 | [Autorização e regras de engajamento](T12-autorizacao-regras-engajamento.md) | `AUT-` | Antes de `ACT-3` (inclusive DAST de linha de base em PRD) e `ACT-2` formal em P3 | Agente prepara; autorizador e executor | Autorizador com autoridade sobre o ativo (P3: + segurança/jurídico) | `G0`, `G5`, `G7` |
+| T12 | [Autorização e regras de engajamento](T12-autorizacao-regras-engajamento.md) | `AUT-` | Antes de `ACT-3` (inclusive DAST de linha de base em PRD) e `ACT-2` formal em P3 | Agente prepara; autorizador e executor | Autorizador com autoridade sobre o ativo (P3: + liderança de segurança) | `G0`, `G5`, `G7` |
 | T13 | [Registro de incidente](T13-registro-incidente.md) | `INC-` | Suspeita ou ocorrência de incidente | Comandante do incidente | Comandante; encerramento pelo dono do sistema | `G7` / resposta a incidente |
 | T14 | [Delegação e quadro de tarefas](T14-delegacao-quadro-tarefas.md) | `TASK-` | Orquestração multiagente | Agente principal | Orquestrador atribui; revisor aceita | Transversal; ver [AGENT_ORCHESTRATION.md](../AGENT_ORCHESTRATION.md) |
 

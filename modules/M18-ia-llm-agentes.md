@@ -41,7 +41,7 @@
 
 **Cobre:** inventário de ativos de IA; modelagem de ameaças de IA (MITRE ATLAS, OWASP); *prompt injection* direta e indireta; tratamento de saída; *guardrails*; excesso de agência, ferramentas e delegação entre agentes; *sandbox* de execução de código; segredos e dados sensíveis em *prompts*, *logs* e provedores; RAG e bancos vetoriais (lado de autorização e integridade); cadeia de suprimentos de modelos; servidores MCP e *plugins*; identidade e auditoria de agentes; memória persistente; consumo ilimitado; revisão humana em decisões críticas; avaliação e *red teaming* autorizados; monitoramento de abuso e incidente de IA; governança de IA; código gerado por IA e agentes de codificação (*vibe coding*).
 
-**Não cobre (módulo dono):** ciclo de vida de identidades humanas e emissão de *tokens* (M03); PAM e contas privilegiadas (M04); validação de entrada, *encoding* e injeções em código convencional (M05); autorização por objeto, *rate limiting* e *gateways* de API (M06); gestão de segredos, KMS e DLP (M07); hardening e exposição de bancos vetoriais, caches e *object storage* (M08); isolamento de containers, Kubernetes e IaC (M11); pipeline CI/CD e *branch protection* (M12); SCA, *lockfiles*, SBOM, *slopsquatting* e assinatura de artefatos (M13); *logging* centralizado, detecção e resposta (M14); bases legais, RIPD/DPIA e direitos de titulares (M16); *due diligence* de provedores (M17); programa de testes e auditoria (M20). Este módulo define o requisito específico de IA e referencia o dono do tópico.
+**Não cobre (módulo dono):** ciclo de vida de identidades humanas e emissão de *tokens* (M03); PAM e contas privilegiadas (M04); validação de entrada, *encoding* e injeções em código convencional (M05); autorização por objeto, *rate limiting* e *gateways* de API (M06); gestão de segredos, KMS e DLP (M07); hardening e exposição de bancos vetoriais, caches e *object storage* (M08); isolamento de containers, Kubernetes e IaC (M11); pipeline CI/CD e *branch protection* (M12); SCA, *lockfiles*, SBOM, *slopsquatting* e assinatura de artefatos (M13); *logging* centralizado, detecção e resposta (M14); minimização técnica de dados pessoais (M16); temas legais: fora do escopo da skill; *due diligence* de provedores (M17); programa de testes e auditoria (M20). Este módulo define o requisito específico de IA e referencia o dono do tópico.
 
 **Segurança dos próprios agentes da FORTRESS.** As regras para os agentes que executam a FORTRESS estão em [AGENT_ORCHESTRATION.md](../AGENT_ORCHESTRATION.md) (seção 10) e em [modo-secure-build.md](../core/modo-secure-build.md) (seção 10). Este módulo trata dos sistemas de IA do projeto avaliado ou construído e **complementa** aquelas regras; os mesmos princípios (menor privilégio, conteúdo como dado, PRH-11) valem nos dois lados.
 
@@ -66,9 +66,9 @@ As categorias OWASP são citadas pelo ID com sufixo de ano do registro (`LLMxx:2
 | Servidor MCP/*plugin* malicioso ou alterado | Descrição de ferramenta envenenada; atualização silenciosa (*rug pull*) | Execução e exfiltração com a identidade do agente | AIS-016, AIS-017 |
 | Envenenamento de dados e de modelo; de memória persistente | Dados de ajuste ou memória do agente manipulados | Comportamento adversário persistente | AIS-014, AIS-019, AIS-C02 |
 | Consumo ilimitado / *denial of wallet* | Laços de agente, entradas enormes, uso abusivo de API paga | Custo e indisponibilidade | AIS-020 |
-| Desinformação em decisão crítica | Resposta fabricada usada sem revisão em decisão financeira, médica, jurídica ou de acesso | Dano a pessoas e a negócio | AIS-021 |
+| Desinformação em decisão crítica | Resposta fabricada usada sem revisão em decisão financeira, médica ou de acesso | Dano a pessoas e a negócio | AIS-021 |
 | Código gerado por IA inseguro ou pacote alucinado | Dependência inexistente registrada por atacante; código sem revisão | Execução de código de terceiros, vulnerabilidades | AIS-025 |
-| Falta de governança e de evidências | Sem inventário, sem avaliação, sem trilha | Impossibilidade de provar controle; risco regulatório | AIS-001, AIS-002, AIS-018, AIS-022, AIS-024 |
+| Falta de governança e de evidências | Sem inventário, sem avaliação, sem trilha | Impossibilidade de provar controle; risco de operar sem rastreabilidade | AIS-001, AIS-002, AIS-018, AIS-022, AIS-024 |
 
 ## 3. Critérios de aplicabilidade
 
@@ -82,7 +82,7 @@ As categorias OWASP são citadas pelo ID com sufixo de ano do registro (`LLMxx:2
 |---|---|
 | `P1` | Controles fundamentais: inventário, tratamento de entrada e saída como não confiáveis, ferramentas com menor privilégio e aprovação humana de ações consequentes, *sandbox*, segredos fora de *prompts*, autorização por documento no RAG, origem de modelos, MCP confiável, limites de consumo, regras para código gerado. Evidência `E2`; avaliação pontual de injeção com casos de teste simples. |
 | `P2` | Acrescenta modelagem de ameaças de IA, *guardrails* em camadas, controle de delegação, identidade e trilha de auditoria de agentes, memória, revisão humana em decisões críticas, evals de regressão e *red teaming* autorizado em não-produção, monitoramento e playbook de incidente de IA. Evidência `E3` para controles de comportamento. |
-| `P3` | Acrescenta classificação de risco regulatório (EU AI Act, validação jurídica), sistema de gestão de IA alinhado a ISO/IEC 42001, avaliação independente periódica, trilha à prova de adulteração, revisão de provedores e retenção, *red teaming* por equipe independente. |
+| `P3` | Acrescenta classificação técnica de risco por sistema de IA, sistema de gestão de IA alinhado a ISO/IEC 42001, avaliação independente periódica, trilha à prova de adulteração, revisão de provedores e retenção, *red teaming* por equipe independente. |
 
 ## 4. Requisitos obrigatórios
 
@@ -210,25 +210,25 @@ As categorias OWASP são citadas pelo ID com sufixo de ano do registro (`LLMxx:2
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Sistemas que enviem dados a provedores de modelo, ou gravem *prompts*, respostas e *traces*.
-- **Requisito:** Definir por classe de dado (M07) o que pode ser enviado a cada provedor e região; minimizar, mascarar ou pseudonimizar dados pessoais e restritos antes do envio; registrar a política de retenção do provedor (retenção zero somente quando contratada e confirmada, nunca presumida), a exclusão de uso para treinamento e os subprocessadores (M17); aplicar minimização, retenção e proteção a *logs* de *prompts* e respostas (M14, M16); proibir contas pessoais ou gratuitas de IA para dados da organização sem aprovação.
+- **Requisito:** Definir por classe de dado (M07) o que pode ser enviado a cada provedor e região; minimizar, mascarar ou pseudonimizar dados pessoais e restritos antes do envio; registrar a política de retenção do provedor (retenção zero somente quando configurada e confirmada, nunca presumida), a exclusão de uso para treinamento e os subprocessadores (M17); aplicar minimização, retenção e proteção a *logs* de *prompts* e respostas (M14, M16); proibir contas pessoais ou gratuitas de IA para dados da organização sem aprovação.
 - **Verificação:** ACT-1: comparar o inventário (AIS-001), a classificação de dados e os termos/configuração do provedor; amostrar *logs* e *traces* em busca de dados sensíveis sem mascaramento.
 - **Evidência:** Matriz classe de dado x provedor x região x retenção (E1); configuração do provedor e amostra redigida de *logs* (E2).
 - **PASS:** Nenhuma classe de dado sensível é enviada fora do permitido; retenção e uso para treino estão documentados; *logs* sem dado sensível indevido.
 - **FAIL:** Dado restrito ou pessoal enviado a provedor não aprovado, retenção/treino desconhecidos, ou *logs* com dado sensível sem proteção.
 - **Gates:** G1, G5, G7
-- **Referências:** NIST AI 600-1 (privacidade de dados); LGPD (Lei 13.709/2018); GDPR (Regulamento 2016/679); OWASP Top 10 for LLM Applications 2026 (divulgação de informação sensível)
+- **Referências:** NIST AI 600-1 (privacidade de dados); OWASP Top 10 for LLM Applications 2026 (divulgação de informação sensível)
 
-#### AIS-012 — Sem treinamento ou ajuste com dados de clientes sem base legal
+#### AIS-012 — Sem treinamento ou ajuste com dados de clientes sem decisão registrada
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Projetos que treinem, ajustem, gerem *embeddings* persistentes ou reutilizem dados de usuários/clientes para melhorar modelos, ou usem provedores cujo padrão permita treino.
-- **Requisito:** Proibir o uso de dados de clientes e dados pessoais para treino, ajuste ou avaliação sem base legal e finalidade documentadas (M16) e sem cláusula contratual correspondente (M17); registrar a decisão e a base legal no RIPD/DPIA quando houver dados pessoais; manter rastreabilidade dos conjuntos usados e capacidade de excluir/retirar dados de conjuntos futuros; configurar *opt-out* de treino nos provedores. Em `P1` aplica-se com profundidade proporcional (vedação de treino sem base legal e *opt-out* configurado), em linha com M16 PRV-002/PRV-013.
-- **Verificação:** ACT-1: revisar *pipelines* de dados de treino/ajuste, configurações do provedor e documentos de base legal; confirmar origem e licença dos conjuntos.
-- **Evidência:** Registro de conjuntos de dados com base legal (E1); configuração de *opt-out* do provedor (E2).
-- **PASS:** Todo uso de dados de clientes em treino/ajuste tem base legal e contrato; *opt-out* configurado.
-- **FAIL:** Dados de clientes usados sem base legal ou contrato; padrão do provedor permite treino sem decisão registrada.
+- **Requisito:** Proibir o uso de dados de clientes e dados pessoais para treino, ajuste ou avaliação sem finalidade e aprovação do responsável documentadas (M16 para minimização); registrar a decisão; manter rastreabilidade dos conjuntos usados e capacidade de excluir/retirar dados de conjuntos futuros; configurar *opt-out* de treino nos provedores. Em `P1` aplica-se com profundidade proporcional (vedação de treino sem aprovação e *opt-out* configurado), em linha com M16 PRV-002 (minimização) e PRV-008 (fluxos externos).
+- **Verificação:** ACT-1: revisar *pipelines* de dados de treino/ajuste, configurações do provedor e registros de aprovação; confirmar origem e licença dos conjuntos.
+- **Evidência:** Registro de conjuntos de dados com aprovação (E1); configuração de *opt-out* do provedor (E2).
+- **PASS:** Todo uso de dados de clientes em treino/ajuste tem aprovação registrada; *opt-out* configurado.
+- **FAIL:** Dados de clientes usados sem aprovação registrada; padrão do provedor permite treino sem decisão registrada.
 - **Gates:** G1, G5
-- **Referências:** LGPD (Lei 13.709/2018); GDPR (Regulamento 2016/679); NIST AI 600-1; ISO/IEC 42001
+- **Referências:** NIST AI 600-1; ISO/IEC 42001
 
 #### AIS-013 — RAG com autorização por documento aplicada na recuperação
 - **Nível:** OBRIGATÓRIO
@@ -329,14 +329,14 @@ As categorias OWASP são citadas pelo ID com sufixo de ano do registro (`LLMxx:2
 #### AIS-021 — Revisão humana em decisões críticas e tratamento de desinformação
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Saídas de IA que influenciem decisões sobre pessoas (crédito, emprego, saúde, acesso, segurança), decisões financeiras, jurídicas ou operacionais de alto impacto, ou conteúdo publicado.
+- **Aplicabilidade:** Saídas de IA que influenciem decisões sobre pessoas (crédito, emprego, saúde, acesso, segurança), decisões financeiras ou operacionais de alto impacto, ou conteúdo publicado.
 - **Requisito:** Classificar os casos de uso por impacto; para os de impacto alto, exigir revisão humana qualificada com poder real de alterar a decisão, com acesso às fontes e à incerteza; exibir ao usuário o aviso de que o conteúdo é gerado por IA e pode conter erros; exigir citação e verificação de fontes em respostas factuais críticas (grounding); medir e registrar taxa de erro e alucinação em AIS-022; prever canal de contestação para pessoas afetadas (M16 para decisões automatizadas).
 - **Verificação:** ACT-1: revisar a classificação de impacto, o fluxo de revisão humana e as mensagens ao usuário; amostrar decisões e confirmar a revisão registrada.
 - **Evidência:** Classificação de casos de uso (E1); fluxo e amostra de revisões (E2).
 - **PASS:** Casos de impacto alto têm revisão humana efetiva registrada e aviso ao usuário.
 - **FAIL:** Decisão crítica automatizada sem revisão humana, ou revisão meramente formal ("carimbo") sem acesso às fontes.
 - **Gates:** G1, G5, G7
-- **Referências:** OWASP Top 10 for LLM Applications 2026 (desinformação); NIST AI RMF 1.0; EU AI Act (Regulamento 2024/1689; supervisão humana)
+- **Referências:** OWASP Top 10 for LLM Applications 2026 (desinformação); NIST AI RMF 1.0
 
 #### AIS-022 — Avaliação, *evals* de regressão e *red teaming* de IA autorizado
 - **Nível:** OBRIGATÓRIO
@@ -354,7 +354,7 @@ As categorias OWASP são citadas pelo ID com sufixo de ano do registro (`LLMxx:2
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Sistemas de IA em produção.
-- **Requisito:** Monitorar sinais de abuso (tentativas de *prompt injection*, volume anômalo de tokens, chamadas de ferramentas incomuns, falhas repetidas de autorização, padrões de extração de contexto, saídas bloqueadas) com alertas encaminhados a M14; definir playbook de incidente de IA com ações de contenção (desativar ferramenta, revogar credencial do agente, limpar memória/índice, trocar versão do modelo ou *prompt*, bloquear usuário), preservação de evidências e critérios de notificação (M16 para dados pessoais); exercitar o playbook ao menos uma vez ao ano em P3.
+- **Requisito:** Monitorar sinais de abuso (tentativas de *prompt injection*, volume anômalo de tokens, chamadas de ferramentas incomuns, falhas repetidas de autorização, padrões de extração de contexto, saídas bloqueadas) com alertas encaminhados a M14; definir playbook de incidente de IA com ações de contenção (desativar ferramenta, revogar credencial do agente, limpar memória/índice, trocar versão do modelo ou *prompt*, bloquear usuário), preservação de evidências e critérios de comunicação a clientes (decisão humana do responsável); exercitar o playbook ao menos uma vez ao ano em P3.
 - **Verificação:** ACT-1: revisar regras de detecção, alertas e o playbook; ACT-3 (com T12, não-produção): gerar um evento de teste inofensivo e confirmar o alerta e o roteiro de contenção; testar em não-produção o desligamento rápido por agente e por ferramenta (*kill switch*, AGENT_ORCHESTRATION §10.7) e exercitar o cenário de produção apenas como exercício de mesa.
 - **Evidência:** Regras e alertas (E2); playbook (E1); registro do exercício ou do teste de alerta (E3).
 - **PASS:** Sinais de abuso geram alerta, há playbook testado e o desligamento por agente e por ferramenta foi verificado em não-produção.
@@ -362,17 +362,17 @@ As categorias OWASP são citadas pelo ID com sufixo de ano do registro (`LLMxx:2
 - **Gates:** G6, G7
 - **Referências:** NIST SP 800-61 Rev. 3; MITRE ATLAS; NIST AI RMF 1.0 (Manage)
 
-#### AIS-024 — Governança de IA e classificação regulatória
+#### AIS-024 — Governança técnica de IA e classificação de risco
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Organizações que desenvolvem ou implantam sistemas de IA; em P3 e quando houver usuários ou mercado na UE, aprofundar.
-- **Requisito:** Designar responsável por cada sistema de IA, registrar finalidade, dados, riscos e controles mapeados ao NIST AI RMF 1.0 e ao perfil NIST AI 600-1; classificar, quando houver exposição à UE, (a) o papel da organização para cada sistema (provedor, implantador, importador ou distribuidor; passar a provedor por modificação substancial ou ajuste fino), (b) a triagem de práticas proibidas (art. 5), já aplicáveis, antes de qualquer outra classificação, (c) o nível de risco (alto risco, risco limitado, risco mínimo) e (d) as obrigações de modelos de propósito geral quando aplicáveis, tudo conforme REF-081/REF-082, registrando a premissa e marcando cada conclusão como "confirmar com jurídico" e `NOT_TESTED` até validação jurídica; indício de prática proibida é escalado ao jurídico imediatamente, sem aguardar o fim da classificação (os prazos de aplicação foram alterados em 2026: confirmar no Jornal Oficial e com jurídico); em P3, alinhar o sistema de gestão a ISO/IEC 42001; seguir o SSDF e o perfil NIST SP 800-218A para o desenvolvimento de modelos próprios. A FORTRESS não declara conformidade nem certificação.
-- **Verificação:** ACT-1: revisar o registro de sistemas de IA, a classificação de risco e a validação jurídica; conferir mapeamento de controles.
-- **Evidência:** Registro de sistemas de IA com responsável e classificação (E1); parecer jurídico quando aplicável (E1).
-- **PASS:** Sistemas registrados e classificados, com responsável e premissas; validação jurídica registrada ou estado `NOT_TESTED` declarado.
-- **FAIL:** Sistema de IA sem responsável ou sem classificação; afirmação de conformidade regulatória sem validação jurídica.
+- **Aplicabilidade:** Organizações que desenvolvem ou implantam sistemas de IA; aprofundar em P3.
+- **Requisito:** Designar responsável por cada sistema de IA, registrar finalidade, dados, riscos e controles mapeados ao NIST AI RMF 1.0 e ao perfil NIST AI 600-1; classificar cada sistema por nível de risco técnico (impacto de falha, dados tratados, autonomia, exposição); em P3, alinhar o sistema de gestão a ISO/IEC 42001; seguir o SSDF e o perfil NIST SP 800-218A para o desenvolvimento de modelos próprios. A FORTRESS não declara conformidade nem certificação. Temas regulatórios de IA: fora do escopo da skill.
+- **Verificação:** ACT-1: revisar o registro de sistemas de IA, a classificação de risco e o mapeamento de controles.
+- **Evidência:** Registro de sistemas de IA com responsável e classificação (E1).
+- **PASS:** Sistemas registrados e classificados, com responsável e premissas.
+- **FAIL:** Sistema de IA sem responsável ou sem classificação.
 - **Gates:** G1, G7
-- **Referências:** NIST AI RMF 1.0; NIST AI 600-1; ISO/IEC 42001; EU AI Act (Regulamento 2024/1689); NIST SP 800-218A
+- **Referências:** NIST AI RMF 1.0; NIST AI 600-1; ISO/IEC 42001; NIST SP 800-218A
 
 #### AIS-025 — Código gerado por IA e agentes de codificação
 - **Nível:** OBRIGATÓRIO
@@ -451,26 +451,26 @@ As categorias OWASP são citadas pelo ID com sufixo de ano do registro (`LLMxx:2
 #### AIS-C06 — Retenção zero e residência de dados no provedor
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Dados pessoais restritos, regulados ou sujeitos a restrição de transferência internacional enviados a provedores de modelo.
-- **Requisito:** Contratar e configurar retenção zero ou mínima, região de processamento e exclusão de treino por escrito (M17); confirmar tecnicamente (cabeçalhos, painel, relatório do provedor) e registrar exceções de recursos que retêm dados (ex.: arquivos, memória, abuso/monitoramento); transferências internacionais seguem M16.
-- **Verificação:** ACT-1: revisar contrato, DPA e configuração do projeto/organização no provedor.
-- **Evidência:** Contrato e configuração redigida (E1/E2).
-- **PASS:** Retenção e região confirmadas por contrato e configuração.
+- **Aplicabilidade:** Dados pessoais ou sensíveis enviados a provedores de modelo, quando a organização exige retenção mínima e região de processamento definida.
+- **Requisito:** Configurar retenção zero ou mínima, região de processamento e exclusão de treino no provedor (M17); confirmar tecnicamente (cabeçalhos, painel, relatório do provedor) e registrar exceções de recursos que retêm dados (ex.: arquivos, memória, abuso/monitoramento).
+- **Verificação:** ACT-1: revisar a documentação do provedor e a configuração do projeto/organização.
+- **Evidência:** Documentação do provedor e configuração redigida (E1/E2).
+- **PASS:** Retenção e região confirmadas por documentação e configuração.
 - **FAIL:** Retenção zero presumida sem confirmação, ou região divergente do exigido.
 - **Gates:** G1, G5
-- **Referências:** LGPD (Lei 13.709/2018); GDPR (Regulamento 2016/679); NIST AI 600-1
+- **Referências:** NIST AI 600-1
 
 #### AIS-C07 — Transparência e rotulagem de conteúdo gerado por IA
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** O sistema interage diretamente com pessoas (chatbot) ou gera/publica texto, imagem, áudio ou vídeo sintético, especialmente com exposição à UE.
-- **Requisito:** Informar às pessoas que interagem com IA e rotular conteúdo sintético quando exigido, registrando a obrigação aplicável e sua data conforme validação jurídica (EU AI Act; confirmar prazos no Jornal Oficial) e mantendo os metadados de proveniência quando suportados.
-- **Verificação:** ACT-1: revisar interface, rótulos e registro da obrigação regulatória validada.
-- **Evidência:** Capturas de tela redigidas e registro jurídico (E1).
-- **PASS:** Aviso e rótulo presentes quando aplicáveis, com validação jurídica registrada.
-- **FAIL:** Sistema se apresenta como humano ou publica conteúdo sintético sem rótulo exigido.
+- **Aplicabilidade:** O sistema interage diretamente com pessoas (chatbot) ou gera/publica texto, imagem, áudio ou vídeo sintético.
+- **Requisito:** Informar às pessoas que interagem com IA e rotular conteúdo sintético como controle contra engano e falsificação, mantendo os metadados de proveniência quando suportados.
+- **Verificação:** ACT-1: revisar interface, rótulos e metadados de proveniência.
+- **Evidência:** Capturas de tela redigidas (E1).
+- **PASS:** Aviso e rótulo presentes, com proveniência registrada quando suportada.
+- **FAIL:** Sistema se apresenta como humano ou publica conteúdo sintético sem rótulo.
 - **Gates:** G5
-- **Referências:** EU AI Act (Regulamento 2024/1689); NIST AI 600-1
+- **Referências:** NIST AI 600-1
 
 ## 6. Procedimentos passo a passo
 
@@ -525,8 +525,7 @@ O agente verifica a disponibilidade das ferramentas e não instala nem executa n
 | Registros de aprovação humana e trilha de auditoria | E2 (E3 no teste de adulteração) | Amostra de eventos e reconstrução de tarefa | Pseudonimizar dados pessoais |
 | Lista de modelos com hash, formato, licença e varredura | E2 | Saída de ferramentas e inventário | Sem pesos ou dados proprietários |
 | Relatório de avaliação/*red teaming* | E3 | Saída de ferramentas com versão do modelo, T09 e T12 | Referenciar achados; não copiar sondas operacionais |
-| Contrato, DPA e configuração do provedor | E1/E2 | Documentos e painel | Redigir valores comerciais e identificadores |
-| Classificação regulatória e parecer jurídico | E1 | Documento do jurídico | Declarar premissas |
+| Documentação e configuração do provedor | E1/E2 | Documentos e painel | Redigir valores comerciais e identificadores |
 
 ## 9. Critérios PASS/FAIL
 
@@ -626,7 +625,6 @@ Anti-padrão: instrução de sistema como único controle: "Nunca revele dados d
 - NIST SP 800-218 (SSDF) v1.1 — NIST — https://csrc.nist.gov/pubs/sp/800/218/final — registro: REF-002. Apoia AIS-025.
 - ISO/IEC 42001, sistema de gestão de IA — ISO/IEC — https://www.iso.org/standard/81230.html — registro: REF-055. Apoia AIS-024 (parafrasear; norma paga).
 - CSA AI Controls Matrix (AICM) — Cloud Security Alliance — https://cloudsecurityalliance.org/ — registro: REF-057. Mapeamento indicativo de controles de IA.
-- EU AI Act, Regulamento (UE) 2024/1689 (prazos alterados em 2026; confirmar no Jornal Oficial e com jurídico) — União Europeia — https://eur-lex.europa.eu/eli/reg/2024/1689/oj — registro: REF-081. Apoia AIS-021, AIS-024, AIS-C07.
 - OWASP Non-Human Identities Top 10 — OWASP — https://owasp.org/www-project-non-human-identities-top-10/2025/ — registro: REF-044. Apoia AIS-010, AIS-017.
 - OWASP ASVS 5.0 — OWASP — https://asvs.owasp.org/ — registro: REF-031. Apoia AIS-004, AIS-013.
 - OWASP Cheat Sheet Series — OWASP — https://cheatsheetseries.owasp.org/ — registro: REF-036. Práticas de implementação (prevenção de injeção em LLM, segredos).
@@ -637,8 +635,6 @@ Anti-padrão: instrução de sistema como único controle: "Nunca revele dados d
 - NIST SP 800-115 — NIST — https://csrc.nist.gov/pubs/sp/800/115/final — registro: REF-017. Apoia AIS-022.
 - SLSA v1.2 — OpenSSF — https://slsa.dev/spec/v1.2/ — registro: REF-058. Proveniência de artefatos em AIS-015.
 - CIS Benchmarks — CIS — https://www.cisecurity.org/cis-benchmarks — registro: REF-047. Apoia AIS-C03.
-- LGPD (Lei 13.709/2018) — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Apoia AIS-011, AIS-012, AIS-C06.
-- GDPR (Regulamento (UE) 2016/679) — União Europeia — https://eur-lex.europa.eu/eli/reg/2016/679/oj — registro: REF-078. Apoia AIS-011, AIS-012, AIS-C06.
 
 ## 15. Relações com outros módulos
 
@@ -656,7 +652,7 @@ Anti-padrão: instrução de sistema como único controle: "Nunca revele dados d
 | M12 — DevSecOps | Branch protection, CI com evals e agentes em pipelines | AIS-022, AIS-025 |
 | M13 — Cadeia de suprimentos | Dependências, SBOM, *slopsquatting* e assinatura | AIS-015, AIS-025 |
 | M14 — Detecção e resposta | Logs, detecção de abuso e incidentes de IA | AIS-018, AIS-023 |
-| M16 — Privacidade | Base legal para treino, RIPD/DPIA, decisões automatizadas, retenção | AIS-011, AIS-012, AIS-021, AIS-C06 |
+| M16 — Privacidade | Minimização de dados para treino, decisões automatizadas, retenção técnica | AIS-011, AIS-012, AIS-021, AIS-C06 |
 | M17 — Terceiros | Due diligence de provedores de modelo, subprocessadores e conectores | AIS-011, AIS-016, AIS-C06 |
 | M20 — Testes | Programa de testes e evidências; *red teaming* sob T12 | AIS-022 |
 | AGENT_ORCHESTRATION.md | Segurança dos agentes da FORTRESS (seção 10), complementada por este módulo | AIS-003, AIS-006, AIS-025 |

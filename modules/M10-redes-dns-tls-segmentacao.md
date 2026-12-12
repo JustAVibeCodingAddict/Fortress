@@ -397,7 +397,7 @@ Este módulo define como segmentar redes, controlar tráfego de entrada e saída
 #### NET-C05 — NAC e autenticação de dispositivos na rede
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
-- **Aplicabilidade:** Redes com portas físicas acessíveis, grande parque de dispositivos ou exigência regulatória; recomendado em `P2` com informação de alto valor.
+- **Aplicabilidade:** Redes com portas físicas acessíveis, grande parque de dispositivos ou risco de acesso físico à rede; recomendado em `P2` com informação de alto valor.
 - **Requisito:** Aplicar 802.1X ou NAC para admitir apenas dispositivos autenticados e conformes, com VLAN dinâmica por perfil (corporativo, convidado, quarentena, IoT), tratar exceções por MAC como EXC e iniciar em modo de monitoramento antes do bloqueio.
 - **Verificação:** ACT-1: inspecionar políticas e exceções; ACT-3 (com T12, em ambiente próprio): conectar dispositivo não autorizado e confirmar quarentena.
 - **Evidência:** Política NAC (E2); registro do teste (E3).
@@ -409,7 +409,7 @@ Este módulo define como segmentar redes, controlar tráfego de entrada e saída
 #### NET-C06 — IDS/IPS em pontos de passagem
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
-- **Aplicabilidade:** Ambientes `P3` ou com requisito regulatório de inspeção; em `P2` quando houver equipe para tratar alertas.
+- **Aplicabilidade:** Ambientes `P3` ou com requisito de risco de inspeção; em `P2` quando houver equipe para tratar alertas.
 - **Requisito:** Instalar IDS/IPS ou inspeção equivalente nos pontos de passagem entre internet, DMZ e zonas internas, iniciar em modo de detecção, ajustar assinaturas por 30 dias e só então habilitar bloqueio nas assinaturas de alta confiança, enviando alertas a M14.
 - **Verificação:** ACT-1: inspecionar modo, versão de assinaturas e envio de alertas; ACT-3 (com T12, em homologação): gerar tráfego de teste inofensivo que acione uma assinatura e confirmar o alerta.
 - **Evidência:** Configuração (E2); registro do teste (E3).

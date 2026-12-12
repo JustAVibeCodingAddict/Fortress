@@ -64,7 +64,7 @@ Módulos: M02, M03, M04, M05, M06, M07, M08, M10, M11, M12, M13, M14, M15, M16, 
 Excluídos: M09 e M19 (escopo do pedido é o produto; endpoints corporativos e escritório ficam fora, declarado como limitação; nós do EKS são gerenciados, tratados em M11)
 Ações previstas: ACT-1 (código, IaC, workflows), ACT-2 read-only na conta AWS PRD, ACT-3 em HML; ACT-4 a ACT-6 só após aprovação do plano
 Autorizações: AUT-001 (ACT-2 PRD), AUT-002 (ACT-3 HML)
-Premissas: LGPD aplicável (a confirmar com jurídico); HML tem dados mascarados (declaração do time, E0, a confirmar); exposição à internet; nenhuma janela de mudança aprovada
+Premissas: HML tem dados mascarados (declaração do time, E0, a confirmar); exposição à internet; nenhuma janela de mudança aprovada
 ```
 
 **T01 resumido** ([T01](../templates/T01-intake-projeto.md)):
@@ -78,7 +78,7 @@ Premissas: LGPD aplicável (a confirmar com jurídico); HML tem dados mascarados
 | Terceiros | IdP gerenciado, provedor de LLM, GitHub, AWS (nenhum será testado: [TPR-018](../modules/M17-terceiros-fornecedores.md)) |
 | Restrições operacionais | sem mudança em PRD nos dias 18 a 20 e nos dois últimos dias úteis do mês (fechamentos contábeis); janelas noturnas |
 | Contatos | técnico: CTO; emergência 24 h na janela: plantão de plataforma (`plantao@example.com`, telefone `<REDACTED>`) |
-| Obrigações | LGPD e cláusulas de segurança em contratos: "a confirmar com jurídico" (G0-4) |
+| Setor e criticidade | SaaS B2B multi-tenant; conteúdo jurídico e de conformidade legal fora do escopo da skill (G0-4) |
 
 ```text
 AUT-001 — ACT-2 read-only, conta AWS de produção (por escrito, T12 simplificado)
@@ -437,5 +437,5 @@ LIMITAÇÕES: sem DAST, sem E3 em PRD, sem SIEM; HML com dados mascarados (E0); 
 - As contagens do bloco do G5 cobrem só os 35 requisitos listados, não o catálogo completo dos módulos; em uma avaliação real todos os obrigatórios aplicáveis entram.
 - F-008 e F-009 (Médio) só deixam de reprovar o gate se o CTO aprovar REM-008/REM-009 no T06 e registrar o T10 de exceção temporária ([risco-excecoes.md, seção 9](../core/risco-excecoes.md#9-exceções)); no exemplo isso não ocorre, de propósito.
 - Prazos de SLA foram contados da confirmação; ajustes por política da empresa ou contrato não foram modelados. A mitigação de F-004 ocorreu no último dia do prazo de 7 dias, de propósito, para mostrar o SLA apertado.
-- Não há DAST, teste de carga, red teaming de IA nem testes em PRD; terceiros (IdP, LLM, GitHub, AWS) não foram avaliados. Requisitos legais (LGPD) dependem de validação jurídica.
+- Não há DAST, teste de carga, red teaming de IA nem testes em PRD; terceiros (IdP, LLM, GitHub, AWS) não foram avaliados. Conteúdo jurídico e de conformidade legal está fora do escopo da skill.
 - Não substitui auditoria, certificação ou aprovação do responsável; nenhum controle aqui deve ser lido como garantia de ausência de vulnerabilidades.

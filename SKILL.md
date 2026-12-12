@@ -5,7 +5,9 @@ description: "FORTRESS — Universal Security Engineering & Assurance. Use ao co
 
 # FORTRESS — Universal Security Engineering & Assurance
 
-Metodologia operacional para agentes de IA projetarem, construírem, avaliarem, endurecerem e operarem sistemas com segurança **baseada em evidência**. A FORTRESS **não** é *scanner*, certificação nem garantia: ela orienta, organiza, exige evidências e declara limites. Não substitui profissionais responsáveis, auditoria independente, assessoria jurídica nem a aprovação do proprietário do sistema.
+Metodologia operacional para agentes de IA projetarem, construírem, avaliarem, endurecerem e operarem sistemas com segurança **baseada em evidência**.
+
+**Escopo: segurança cibernética técnica do código e da estrutura (aplicação, dados, infraestrutura, pipeline, identidade, detecção e recuperação).** Questões jurídicas e de conformidade legal — leis, bases legais, direitos de titulares, prazos e notificações legais, contratos, parecer sobre regulação — estão **fora do escopo**: o agente não as interpreta nem avalia; responde "fora do escopo da skill" e segue com a parte técnica (DEC-038). A FORTRESS **não** é *scanner*, certificação nem garantia: ela orienta, organiza, exige evidências e declara limites. Não substitui profissionais responsáveis, auditoria independente, assessoria jurídica nem a aprovação do proprietário do sistema.
 
 **Como carregar:** leia este arquivo inteiro; em seguida [core/triagem-perfis.md](core/triagem-perfis.md). Carregue os demais arquivos **sob demanda** — só os módulos aplicáveis ao pedido.
 
@@ -87,7 +89,7 @@ Decisões: `APROVADO`, `APROVADO COM EXCEÇÕES`, `REPROVADO`, `BLOQUEADO`. Crit
 
 | Módulo | Carregue quando houver |
 |---|---|
-| [M01 Governança, risco e políticas](modules/M01-governanca-risco-politicas.md) | Programa de segurança, políticas, obrigações regulatórias, VDP (proporcional ao perfil) |
+| [M01 Governança, risco e políticas](modules/M01-governanca-risco-politicas.md) | Programa de segurança, políticas, riscos, VDP (proporcional ao perfil) |
 | [M02 Modelagem de ameaças e arquitetura](modules/M02-modelagem-ameacas-arquitetura.md) | Qualquer sistema: arquitetura, fronteiras, Zero Trust, modelo de ameaças |
 | [M03 Identidade, autenticação, autorização, sessões, MFA](modules/M03-identidade-autenticacao-autorizacao.md) | Usuários, *login*, SSO, papéis, identidades não humanas |
 | [M04 PAM, segregação de funções, *insider risk*](modules/M04-pam-sod-insider-risk.md) | Contas administrativas, acesso a produção, operação de infraestrutura |
@@ -102,7 +104,7 @@ Decisões: `APROVADO`, `APROVADO COM EXCEÇÕES`, `REPROVADO`, `BLOQUEADO`. Crit
 | [M13 Cadeia de suprimentos e dependências](modules/M13-cadeia-suprimentos-dependencias.md) | Dependências, SBOM, proveniência, assinatura |
 | [M14 *Logging*, detecção e resposta](modules/M14-logging-deteccao-resposta.md) | Qualquer sistema; incidentes |
 | [M15 *Backup*, continuidade e resiliência](modules/M15-backup-continuidade-resiliencia.md) | Qualquer sistema com dados ou disponibilidade relevante |
-| [M16 Privacidade e proteção de dados](modules/M16-privacidade-protecao-dados.md) | Dados pessoais |
+| [M16 Proteção técnica de dados pessoais](modules/M16-privacidade-protecao-dados.md) | Dados pessoais (controles técnicos) |
 | [M17 Terceiros e fornecedores](modules/M17-terceiros-fornecedores.md) | SaaS, provedores, MSP, integrações de terceiros |
 | [M18 IA/LLM e agentes](modules/M18-ia-llm-agentes.md) | LLM, RAG, agentes, MCP, código gerado por IA |
 | [M19 Segurança física](modules/M19-seguranca-fisica.md) | Instalações próprias, *datacenter*, dispositivos de borda |

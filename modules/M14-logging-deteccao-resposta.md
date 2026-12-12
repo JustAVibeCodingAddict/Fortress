@@ -43,7 +43,7 @@
 - Habilitação dos logs de auditoria do provedor cloud e configuração de contas de *landing zone* — M11 (este módulo consome e protege esses logs).
 - Sincronização de tempo de SO/endpoints e EDR/MDM — M09 (este módulo exige o resultado: carimbo UTC confiável).
 - Backup, restauração, DR e continuidade — M15 (a recuperação pós-incidente é coordenada aqui, executada lá).
-- Decisão jurídica de notificação a ANPD e titulares, prazos e conteúdo — M16 (este módulo aciona e fornece os fatos); registro de obrigações regulatórias — M01.
+- Aspectos jurídicos e de notificação a autoridades: fora do escopo da skill. A comunicação a clientes sobre incidente é decisão humana do responsável; este módulo aciona e fornece os fatos.
 - Gestão de segredos e rotação após vazamento — M07 (o playbook aqui aciona o procedimento de lá).
 - Mitigação de DDoS — M10. Ciclo de vida de identidades e revogação de sessões — M03; contas privilegiadas e *insider risk* — M04 (este módulo trata a investigação do incidente).
 - Programa de testes e *red/purple team* — M20 define o programa; aqui definem-se os testes de detecção.
@@ -62,9 +62,9 @@
 | Uso de credenciais válidas (ATT&CK: *Valid Accounts*) | Login de conta cloud administrativa de origem incomum | Comprometimento de conta e dados | DET-012, DET-016 |
 | Exploração de vulnerabilidade conhecida | CVE no catálogo KEV em ativo exposto sem correção | Intrusão inicial | DET-016 |
 | Ransomware (ATT&CK: *Data Encrypted for Impact*) | Criptografia em massa e exclusão de *snapshots* | Indisponibilidade, extorsão | DET-012, DET-019, DET-021 |
-| Resposta caótica | Sem comandante; sistemas reinstalados antes da coleta; comunicação conflitante | Perda de evidência, dano ampliado, violação de prazo legal | DET-017 a DET-024 |
+| Resposta caótica | Sem comandante; sistemas reinstalados antes da coleta; comunicação conflitante | Perda de evidência, dano ampliado, atraso na contenção | DET-017 a DET-024 |
 | Ação indevida do agente de IA durante incidente | Agente apaga recursos suspeitos ou age em produção sem ordem | Destruição de rastros, dano operacional | DET-021, DET-C06 |
-| Falha de notificação | Prazo regulatório perdido por falta de fluxo | Sanção, perda de confiança | DET-022 |
+| Falha de comunicação do incidente | Comunicação a clientes e partes afetadas sem fluxo ou responsável definido | Perda de confiança, informação conflitante | DET-022 |
 
 ## 3. Critérios de aplicabilidade
 
@@ -76,7 +76,7 @@
 |---|---|
 | `P1` | Eventos mínimos em formato estruturado, UTC, sem segredos; proteção contra apagamento por conta separada ou serviço gerenciado; retenção definida; alertas por e-mail ou mensageria para eventos críticos; plano de resposta de uma página com comandante nomeado, contatos offline e playbook de credencial/segredo; triagem em horário comercial com meta declarada |
 | `P2` | SIEM ou plataforma de logs centralizada; imutabilidade (WORM/append-only); detecções mapeadas ao ATT&CK com testes; monitor de silêncio de fontes; triagem com SLA e plantão; plano de IR completo com playbooks; exercício anual |
-| `P3` | Tudo de `P2` com cobertura 24x7 (equipe interna ou MSSP sob [M17](M17-terceiros-fornecedores.md)); conta/projeto de logs isolado com acesso de quebra de vidro; *purple team* periódico; inteligência de ameaças operacionalizada; exercícios semestrais incluindo decisão executiva e jurídica; cadeia de custódia formal e capacidade forense |
+| `P3` | Tudo de `P2` com cobertura 24x7 (equipe interna ou MSSP sob [M17](M17-terceiros-fornecedores.md)); conta/projeto de logs isolado com acesso de quebra de vidro; *purple team* periódico; inteligência de ameaças operacionalizada; exercícios semestrais incluindo decisão executiva; cadeia de custódia formal e capacidade forense |
 
 Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis.md](../core/triagem-perfis.md)).
 
@@ -110,13 +110,13 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo componente que emita ou receba logs, incluindo *debug*, traços de erro e logs de agentes de IA.
-- **Requisito:** Proibir o registro de senhas, *tokens*, chaves de API, cabeçalhos de autorização, cookies de sessão, números completos de cartão e conteúdo de documentos sensíveis; mascarar ou aplicar *hash* com sal a identificadores pessoais quando o identificador completo não for necessário à investigação (ex.: registrar ID interno em vez de e-mail ou CPF); aplicar filtro de redação na origem e uma varredura de segredos nos logs centralizados. DET-003 é o dono das proibições de conteúdo de *log* e da varredura (M16 PRV-019 remete a este requisito e trata apenas finalidade, base legal, anonimização de IP, consentimento e retenção).
+- **Requisito:** Proibir o registro de senhas, *tokens*, chaves de API, cabeçalhos de autorização, cookies de sessão, números completos de cartão e conteúdo de documentos sensíveis; mascarar ou aplicar *hash* com sal a identificadores pessoais quando o identificador completo não for necessário à investigação (ex.: registrar ID interno em vez de e-mail ou CPF); aplicar filtro de redação na origem e uma varredura de segredos nos logs centralizados. DET-003 é o dono das proibições de conteúdo de *log* e da varredura (M16 PRV-012 remete a este requisito e trata apenas anonimização de IP e retenção técnica).
 - **Verificação:** ACT-1: revisar a configuração de redação e executar varredura de padrões de segredo e de dados pessoais sobre amostra exportada de logs de 7 dias; ACT-3 (com T12, HML): enviar uma requisição de teste com valor sentinela fictício no cabeçalho de autorização e confirmar que o valor não aparece nos logs.
 - **Evidência:** Configuração de redação (E2); relatório da varredura com contagem de ocorrências, redigido (E2); teste do valor sentinela (E3 em `P2`/`P3`).
 - **PASS:** Varredura sem segredos ativos e sem dados pessoais desnecessários, e o valor sentinela não aparece.
 - **FAIL:** Segredo ou dado pessoal desnecessário encontrado nos logs (gera achado e aciona rotação conforme M07). PARTIAL quando a redação existe mas há fontes sem filtro.
 - **Gates:** G2, G5, G7
-- **Referências:** OWASP Cheat Sheet Series (Logging); LGPD (princípio da necessidade); NIST SP 800-53 Rev. 5 (AU-3, SI-12); ISO/IEC 27002:2022 (8.15)
+- **Referências:** OWASP Cheat Sheet Series (Logging); NIST SP 800-53 Rev. 5 (AU-3, SI-12); ISO/IEC 27002:2022 (8.15)
 
 #### DET-004 — Carimbo de tempo UTC sincronizado
 - **Nível:** OBRIGATÓRIO
@@ -154,17 +154,17 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Gates:** G1, G7
 - **Referências:** NIST SP 800-53 Rev. 5 (AU-9, AC-6); ISO/IEC 27002:2022 (8.15); CIS Controls v8.1 (8)
 
-#### DET-007 — Retenção de logs conforme lei e necessidade
+#### DET-007 — Retenção técnica de logs
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todos os logs de segurança e de acesso a aplicação.
-- **Requisito:** Definir por categoria de log o prazo de retenção e a base (necessidade de investigação, obrigação legal, contrato), com mínimo de 90 dias disponíveis para consulta imediata e 12 meses em armazenamento acessível em `P2`/`P3`, salvo prazo legal ou regulatório maior. Registrar o enquadramento do provedor para o Marco Civil da Internet (Lei 12.965/2014): o art. 13 trata da guarda de registros de conexão por provedor de conexão, e o art. 15 trata da guarda de registros de acesso a aplicações por provedor de aplicações constituído como pessoa jurídica que exerça a atividade de forma organizada, profissional e com fins econômicos; os prazos e a aplicabilidade dependem do enquadramento do provedor — **a confirmar com jurídico**; como referência a verificar, o art. 15 prevê 6 meses para registros de acesso a aplicações e o art. 13, 1 ano para registros de conexão, e o piso de 90 dias deste requisito pode ficar abaixo do legal para provedor enquadrado, caso em que o prazo legal prevalece. Eliminar os logs ao fim do prazo, exceto sob preservação legal ou de incidente (*legal hold*), e documentar a base para dados pessoais contidos neles (ver M16).
-- **Verificação:** ACT-1: ler a tabela de retenção, o enquadramento registrado e a configuração efetiva de ciclo de vida nos repositórios, e comparar prazo configurado com o definido.
-- **Evidência:** Tabela de retenção aprovada com registro "a confirmar com jurídico" resolvido ou pendente (E1); configuração de ciclo de vida (E2).
-- **PASS:** Prazos definidos e iguais à configuração efetiva, enquadramento do MCI registrado com validação jurídica ou pendência formalmente aberta.
-- **FAIL:** Ausência de política de retenção, retenção menor que a definida ou eliminação sem controle. PARTIAL quando a configuração difere em parte das fontes ou o enquadramento jurídico não foi registrado.
+- **Requisito:** Definir por categoria de log o prazo de retenção e a justificativa técnica (necessidade de investigação e de resposta a incidentes), com mínimo de 90 dias disponíveis para consulta imediata e 12 meses em armazenamento acessível em `P2`/`P3`, ou prazo maior conforme a necessidade da organização. Eliminar os logs ao fim do prazo, exceto sob preservação de incidente (suspensão da eliminação), e minimizar dados pessoais contidos neles (ver M16). Prazos legais de guarda: fora do escopo da skill.
+- **Verificação:** ACT-1: ler a tabela de retenção e a configuração efetiva de ciclo de vida nos repositórios, e comparar prazo configurado com o definido.
+- **Evidência:** Tabela de retenção aprovada (E1); configuração de ciclo de vida (E2).
+- **PASS:** Prazos definidos e iguais à configuração efetiva.
+- **FAIL:** Ausência de política de retenção, retenção menor que a definida ou eliminação sem controle. PARTIAL quando a configuração difere em parte das fontes.
 - **Gates:** G1, G7
-- **Referências:** Marco Civil da Internet (Lei 12.965/2014, arts. 13 e 15); LGPD (arts. 6º e 16); NIST SP 800-92; NIST SP 800-53 Rev. 5 (AU-11)
+- **Referências:** NIST SP 800-92; NIST SP 800-53 Rev. 5 (AU-11)
 
 #### DET-008 — Centralização de logs e SIEM
 - **Nível:** OBRIGATÓRIO
@@ -278,11 +278,11 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda organização que opere sistemas. Em `P1`, um plano de uma a duas páginas atende.
-- **Requisito:** Manter plano de resposta a incidentes aprovado, alinhado ao NIST SP 800-61 Rev. 3 e às funções do CSF 2.0, que defina: critérios de declaração de incidente; papéis nominais com substitutos — comandante do incidente (designado nominalmente no plano ou pelo responsável pelos ativos; decide contenção e autoriza mudanças emergenciais conforme `core/autorizacao-mudancas.md` seção 8, após gatilho confirmado por humano), responsável técnico/forense, comunicação, jurídico, privacidade/encarregado (DPO) e, em `P2`/`P3`, liderança executiva; fluxo de registro em T13 (`INC-NNN`); canais de coordenação principal e alternativo; e a regra de que o agente de IA apenas auxilia e executa ações em produção somente com ordem explícita do comandante. O plano é revisado ao menos anualmente e após cada incidente de severidade alta ou crítica.
+- **Requisito:** Manter plano de resposta a incidentes aprovado, alinhado ao NIST SP 800-61 Rev. 3 e às funções do CSF 2.0, que defina: critérios de declaração de incidente; papéis nominais com substitutos — comandante do incidente (designado nominalmente no plano ou pelo responsável pelos ativos; decide contenção e autoriza mudanças emergenciais conforme `core/autorizacao-mudancas.md` seção 8, após gatilho confirmado por humano), responsável técnico/forense, comunicação e, em `P2`/`P3`, liderança executiva; fluxo de registro em T13 (`INC-NNN`); canais de coordenação principal e alternativo; e a regra de que o agente de IA apenas auxilia e executa ações em produção somente com ordem explícita do comandante. O plano é revisado ao menos anualmente e após cada incidente de severidade alta ou crítica.
 - **Verificação:** ACT-1: ler o plano, confirmar papéis nominais com substitutos e data de revisão; confirmar que o T13 está disponível e que o comandante pode ser localizado por canal fora da infraestrutura monitorada.
 - **Evidência:** Plano aprovado com data de revisão (E1); lista de papéis com contatos (E1).
 - **PASS:** Plano vigente, papéis nominais preenchidos, revisão dentro de 12 meses.
-- **FAIL:** Ausência de plano, ou sem comandante definido. PARTIAL quando o plano existe mas sem substitutos, sem jurídico/privacidade ou revisão vencida.
+- **FAIL:** Ausência de plano, ou sem comandante definido. PARTIAL quando o plano existe mas sem substitutos, sem responsável de comunicação ou revisão vencida.
 - **Gates:** G1, G6, G7
 - **Referências:** NIST SP 800-61 Rev. 3; NIST CSF 2.0 (RS.MA, GV.RR); ISO/IEC 27002:2022 (5.24, 5.26)
 
@@ -302,7 +302,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Cenários aplicáveis ao ambiente. Em `P1`, no mínimo credencial comprometida e segredo vazado.
-- **Requisito:** Manter playbooks curtos e testáveis para: credencial comprometida; ransomware (coordenado com M15); vazamento de dados; segredo vazado (rotação em M07); conta cloud comprometida; *insider* (coordenado com M04 e RH/jurídico); comprometimento de cadeia de suprimentos (com M13); e abuso de agente de IA (com M18). Cada playbook traz sinais de entrada, quem decide, passos de preservação antes de contenção (DET-020), opções de contenção com impacto e reversão, erradicação, recuperação, critérios de encerramento e gatilhos de comunicação (DET-022). Contenção que altere produção está marcada como passo que requer ordem do comandante.
+- **Requisito:** Manter playbooks curtos e testáveis para: credencial comprometida; ransomware (coordenado com M15); vazamento de dados; segredo vazado (rotação em M07); conta cloud comprometida; *insider* (coordenado com M04 e RH); comprometimento de cadeia de suprimentos (com M13); e abuso de agente de IA (com M18). Cada playbook traz sinais de entrada, quem decide, passos de preservação antes de contenção (DET-020), opções de contenção com impacto e reversão, erradicação, recuperação, critérios de encerramento e gatilhos de comunicação (DET-022). Contenção que altere produção está marcada como passo que requer ordem do comandante.
 - **Verificação:** ACT-1: ler os playbooks e conferir os campos obrigatórios; exercício de mesa (ACT-0/ACT-1, sem interação com sistemas): conduzir ao menos um playbook e registrar desvios (E1); exercício técnico em ambiente de teste: ACT-3 com T12 (E3). Em `P2`/`P3`, controle comportamental do playbook exige E3 (exercício técnico).
 - **Evidência:** Playbooks versionados (E1); registro do exercício de mesa com desvios e ações (E1); registro do exercício técnico em teste (E3, exigido em `P2`/`P3` para o comportamento).
 - **PASS:** Todos os playbooks aplicáveis existem com campos completos e ao menos um foi exercitado nos últimos 12 meses (mesa: E1; em `P2`/`P3`, exercício técnico E3).
@@ -314,7 +314,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo incidente declarado ou suspeita fundada.
-- **Requisito:** Antes de remediar, reinstalar, apagar ou rotacionar em sistemas afetados, coletar e preservar evidências na ordem de volatilidade viável (logs e trilhas de auditoria exportados, metadados de nuvem, *snapshots* de volumes, memória quando viável, configurações), salvo decisão do comandante, registrada no T13, de que o dano de esperar é maior. Cada item recebe *hash* SHA-256 no momento da coleta, armazenamento com acesso restrito e registro de custódia com no mínimo item, *hash*, custodiante, data/hora (UTC) de cada transferência e finalidade, conforme `core/evidencias-estados.md` seção 7. Em `P1`, a preservação mínima é a exportação dos logs relevantes e o *snapshot* do recurso afetado. Legal hold suspende a eliminação (DET-007).
+- **Requisito:** Antes de remediar, reinstalar, apagar ou rotacionar em sistemas afetados, coletar e preservar evidências na ordem de volatilidade viável (logs e trilhas de auditoria exportados, metadados de nuvem, *snapshots* de volumes, memória quando viável, configurações), salvo decisão do comandante, registrada no T13, de que o dano de esperar é maior. Cada item recebe *hash* SHA-256 no momento da coleta, armazenamento com acesso restrito e registro de custódia com no mínimo item, *hash*, custodiante, data/hora (UTC) de cada transferência e finalidade, conforme `core/evidencias-estados.md` seção 7. Em `P1`, a preservação mínima é a exportação dos logs relevantes e o *snapshot* do recurso afetado. A preservação de incidente suspende a eliminação (DET-007).
 - **Verificação:** ACT-1: ler os T13 de incidentes recentes ou do último exercício e conferir ordem das ações, *hashes* e registro de custódia; ACT-3 (com T12, exercício em ambiente de teste): simular coleta e verificar a recomputação dos *hashes*.
 - **Evidência:** Registro de custódia por item (E2); T13 com sequência de ações (E1); recomputação de *hash* (E3 em `P2`/`P3`).
 - **PASS:** Evidências coletadas antes das mudanças, com *hash* e custódia completos; decisões de exceção registradas.
@@ -334,23 +334,23 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Gates:** G6, G7
 - **Referências:** NIST SP 800-61 Rev. 3; NIST CSF 2.0 (RS.MI); OWASP Top 10 for Agentic Applications 2026
 
-#### DET-022 — Comunicação e notificação de incidentes
+#### DET-022 — Comunicação de incidentes
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
-- **Aplicabilidade:** Incidentes com impacto a clientes, dados pessoais, parceiros ou obrigações regulatórias.
-- **Requisito:** Definir quem decide, quem redige e quem aprova cada comunicação (comando, comunicação, jurídico, privacidade), com canais, modelos e prazos: avaliação de dados pessoais e do risco relevante em até 24 horas do indício de incidente envolvendo dados pessoais (decisão de notificação em M16, com a comunicação à ANPD no prazo da Resolução CD/ANPD nº 15/2024 — 3 dias úteis a partir do conhecimento do incidente com risco ou dano relevante, art. 6º, e complementação em 20 dias úteis, a confirmar com jurídico); notificação a clientes, parceiros e reguladores setoriais conforme contrato e normas aplicáveis (M01 mantém o registro de obrigações); uma única fonte de verdade para fatos; e registro de cada comunicação no T13. O relógio dos prazos começa a ser anotado no T13 no momento do conhecimento.
-- **Verificação:** ACT-1: ler o fluxo e os modelos; em cenário de mesa, medir o tempo até a decisão de notificação e conferir a consistência com M16.
+- **Aplicabilidade:** Incidentes com impacto a clientes, dados pessoais ou parceiros.
+- **Requisito:** Definir quem decide, quem redige e quem aprova cada comunicação (comando, comunicação, liderança de segurança), com canais, modelos e prazos internos: avaliação de dados pessoais afetados e do impacto em até 24 horas do indício de incidente envolvendo dados pessoais; comunicação a clientes e parceiros sobre o incidente como decisão humana do responsável; uma única fonte de verdade para fatos; e registro de cada comunicação no T13. O relógio do incidente começa a ser anotado no T13 no momento do conhecimento. Prazos e obrigações legais de notificação: fora do escopo da skill.
+- **Verificação:** ACT-1: ler o fluxo e os modelos; em cenário de mesa, medir o tempo até a decisão de comunicação.
 - **Evidência:** Fluxo e modelos aprovados (E1); registro do cenário com cronômetro (E1).
-- **PASS:** Fluxo com decisores, prazos e modelos aprovados e relógio de prazos registrado no exercício.
-- **FAIL:** Ausência de fluxo, de responsável jurídico/privacidade ou de registro do relógio. PARTIAL quando falta alinhamento com M16 ou o registro de obrigações.
+- **PASS:** Fluxo com decisores, prazos internos e modelos aprovados e relógio do incidente registrado no exercício.
+- **FAIL:** Ausência de fluxo, de responsável pela comunicação ou de registro do relógio. PARTIAL quando falta alinhamento com M16.
 - **Gates:** G6, G7
-- **Referências:** LGPD (art. 48); Resolução CD/ANPD nº 15/2024; NIST SP 800-61 Rev. 3; NIST CSF 2.0 (RS.CO); GDPR (arts. 33 e 34; quando aplicável)
+- **Referências:** NIST SP 800-61 Rev. 3; NIST CSF 2.0 (RS.CO)
 
 #### DET-023 — Lições aprendidas e exercícios
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo incidente de severidade `SEV-3` ou superior; programa anual de exercícios.
-- **Requisito:** Conduzir revisão pós-incidente sem atribuição de culpa em até 10 dias úteis após o encerramento de incidentes `SEV-1` e `SEV-2` (30 dias para `SEV-3`), registrando linha do tempo, causa raiz, o que funcionou, lacunas de detecção e itens de ação com dono e prazo; atualizar planos, playbooks e regras; realizar exercício de mesa ou técnico ao menos anualmente em `P2` e semestralmente em `P3` (em `P1`, um exercício de mesa simples a cada 12 meses), com participação do comando, jurídico e privacidade e ao menos um cenário em que o agente de IA tenha papel.
+- **Requisito:** Conduzir revisão pós-incidente sem atribuição de culpa em até 10 dias úteis após o encerramento de incidentes `SEV-1` e `SEV-2` (30 dias para `SEV-3`), registrando linha do tempo, causa raiz, o que funcionou, lacunas de detecção e itens de ação com dono e prazo; atualizar planos, playbooks e regras; realizar exercício de mesa ou técnico ao menos anualmente em `P2` e semestralmente em `P3` (em `P1`, um exercício de mesa simples a cada 12 meses), com participação do comando e comunicação e ao menos um cenário em que o agente de IA tenha papel.
 - **Verificação:** ACT-1: ler o relatório pós-incidente mais recente e os registros dos exercícios; conferir itens de ação fechados ou com prazo vigente.
 - **Evidência:** Relatório pós-incidente com ações (E1); relatório de exercício com participantes e data (E1).
 - **PASS:** Revisões e exercícios no prazo e itens de ação com dono e prazo vigente.
@@ -362,7 +362,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Todo plano de resposta.
-- **Requisito:** Manter cópia offline e atualizada (impressa ou em mídia fora da infraestrutura afetada) do plano, dos playbooks, dos contatos do comando, jurídico, privacidade, provedores, MSSP, seguradora e autoridades, e dos procedimentos de acesso de emergência (a custódia das credenciais *break-glass* é regulada por M04 e M07); definir canal de comunicação alternativo que não dependa da identidade ou do e-mail corporativos possivelmente comprometidos; revisar os contatos a cada 6 meses e testar o acionamento por canal alternativo em cada exercício.
+- **Requisito:** Manter cópia offline e atualizada (impressa ou em mídia fora da infraestrutura afetada) do plano, dos playbooks, dos contatos do comando, comunicação, provedores, MSSP e seguradora, e dos procedimentos de acesso de emergência (a custódia das credenciais *break-glass* é regulada por M04 e M07); definir canal de comunicação alternativo que não dependa da identidade ou do e-mail corporativos possivelmente comprometidos; revisar os contatos a cada 6 meses e testar o acionamento por canal alternativo em cada exercício.
 - **Verificação:** ACT-1: localizar a cópia offline, conferir a data da última revisão e comparar 5 contatos com a fonte oficial; no exercício, verificar o acionamento por canal alternativo.
 - **Evidência:** Cópia offline datada (E1); registro do teste de acionamento (E1).
 - **PASS:** Cópia offline com revisão dentro de 6 meses e acionamento alternativo testado nos últimos 12 meses.
@@ -486,7 +486,7 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 | Teste de evento por categoria | E3 | Ação de teste com conta de teste e consulta do evento | Registrar ambiente e conta de teste |
 | Política de imutabilidade e permissões | E2 | Export de configuração | Remover IDs de conta e chaves |
 | Teste negativo de apagar/desativar | E3 | Tentativa com identidade de teste em HML | Sem uso de logs reais |
-| Tabela de retenção e enquadramento MCI | E1 | Documento com validação jurídica ou pendência | Informar "a confirmar com jurídico" quando aplicável |
+| Tabela de retenção de logs | E1 | Documento aprovado do responsável | Informar pendência quando aplicável |
 | Matriz de detecção-versus-regra | E2 | Repositório de regras | Sem nomes de contas reais |
 | Relatório de teste de detecção | E3 | Registro por técnica com horário de disparo e alerta | Sem *payloads*; apenas descrição da emulação |
 | Métricas de reconhecimento e silêncio | E2 | Exportação do SIEM | Agregar sem dados pessoais |
@@ -506,21 +506,21 @@ Sem informação de perfil, assumir `P2` e registrar a premissa ([triagem-perfis
 - Fontes críticas sem coleta ou sem monitor de silêncio em `P2`/`P3` (DET-008, DET-009).
 - Alerta de exfiltração, conta privilegiada ou ransomware inexistente em `P2`/`P3` (DET-012).
 - Sistema reinstalado ou apagado antes da preservação sem decisão registrada (DET-020).
-- Perda de prazo regulatório por falta de fluxo (DET-022).
+- Comunicação do incidente sem fluxo ou responsável definido (DET-022).
 
 ## 10. Exceções e escalonamento
 
-- **Pode ser excepcionado (com T10, prazo e controle compensatório):** cobertura 24x7 em `P2` com compensação de acionamento por severidade e meta declarada; retenção menor que a recomendada quando sustentada por análise jurídica documentada; fonte SaaS sem exportação de logs, compensada por revisão manual periódica do console.
+- **Pode ser excepcionado (com T10, prazo e controle compensatório):** cobertura 24x7 em `P2` com compensação de acionamento por severidade e meta declarada; retenção menor que a recomendada quando sustentada por justificativa técnica documentada; fonte SaaS sem exportação de logs, compensada por revisão manual periódica do console.
 - **Não pode ser excepcionado:** logs com segredos ativos mantidos sem rotação; acesso do agente de IA com permissão de apagar evidências; contenção em produção sem autoridade do comandante; ausência total de plano de resposta com dados pessoais de terceiros; destruição deliberada de evidência.
-- **Aprovação:** conforme a tabela da seção 8 de `core/risco-excecoes.md` (severidade residual × perfil); este módulo não a redefine. Retenção legal: parecer do jurídico.
-- **Escalonamento:** incidente ativo suspeito para o comandante e o responsável de segurança imediatamente; indícios de dados pessoais para privacidade/DPO (M16); insider para PAM e jurídico (M04); fornecedor envolvido para M17.
+- **Aprovação:** conforme a tabela da seção 8 de `core/risco-excecoes.md` (severidade residual × perfil); este módulo não a redefine.
+- **Escalonamento:** incidente ativo suspeito para o comandante e o responsável de segurança imediatamente; indícios de dados pessoais para M16; insider para PAM (M04); fornecedor envolvido para M17.
 
 ## 11. Riscos de implementação e rollback
 
 | Mudança | Risco operacional | Mitigação | Estratégia de rollback |
 |---|---|---|---|
 | Ativar logging detalhado em produção | Aumento de custo, latência e vazamento de dados | Habilitar por amostragem; redação na origem; validar em HML | Reverter nível de log via configuração versionada (T08) |
-| Imutabilidade com bloqueio de retenção | Bloqueio irreversível: custo e impossibilidade de apagar dado pessoal antes do prazo | Modo de governança em teste antes do modo de conformidade; decisão jurídica; segregar dados pessoais | Modo de governança permite remoção por papel; no modo de conformidade não há rollback, apenas término do prazo |
+| Imutabilidade com bloqueio de retenção | Bloqueio irreversível: custo e impossibilidade de apagar dado pessoal antes do prazo | Modo de governança em teste antes do modo de conformidade; decisão do responsável; segregar dados pessoais | Modo de governança permite remoção por papel; no modo de conformidade não há rollback, apenas término do prazo |
 | Novas regras no SIEM | Tempestade de alertas, fadiga | Modo de observação 7 dias, limiares | Desativar regra no repositório e reimplantar versão anterior |
 | Mudança de coleta (agentes) | Impacto de desempenho em hosts | Piloto, limites de CPU/memória | Remover agente por gestão de configuração |
 | Teste de detecção | Ruído, bloqueio automático acidental | T12, janela, avisar plantão, evitar produção | Reverter bloqueios criados pelo teste e limpar artefatos |
@@ -576,7 +576,7 @@ level: high
 
 **Agente (triagem, `ACT-0`/`ACT-1`):** "Pelo T01, assumo `P2` (premissa registrada). Modo `AH`, módulo M14. Vou ler configurações e logs exportados, apenas leitura (`ACT-1`)."
 
-**Agente (descoberta, `ACT-1`):** "Resultados preliminares: DET-001 `PARTIAL` (E2): falta evento de exportação; DET-005 `FAIL` (E2): os logs de auditoria ficam no mesmo projeto e o administrador pode apagá-los (`F-001`, severidade `Alto`, a confirmar); DET-007 `PARTIAL` (E1): retenção de 30 dias sem enquadramento do Marco Civil, **a confirmar com jurídico** (arts. 13 e 15); DET-009 `NOT_TESTED`: o teste de silêncio exige `ACT-3` com T12; DET-017 `PARTIAL` (E1): plano existe, sem comandante nomeado; DET-013 `NOT_TESTED`."
+**Agente (descoberta, `ACT-1`):** "Resultados preliminares: DET-001 `PARTIAL` (E2): falta evento de exportação; DET-005 `FAIL` (E2): os logs de auditoria ficam no mesmo projeto e o administrador pode apagá-los (`F-001`, severidade `Alto`, a confirmar); DET-007 `PARTIAL` (E1): retenção de 30 dias, abaixo do mínimo de 90 dias; DET-009 `NOT_TESTED`: o teste de silêncio exige `ACT-3` com T12; DET-017 `PARTIAL` (E1): plano existe, sem comandante nomeado; DET-013 `NOT_TESTED`."
 
 **Agente (sinal de incidente durante a avaliação):** "Ao consultar os logs exportados, vi autenticações administrativas bem-sucedidas a partir de `203.0.113.45` às 03:12 UTC, seguidas de criação de chave de acesso e desativação do registro de auditoria (indícios, confiança `Média`). Isto pode ser um incidente em andamento. Pelo critério de parada 3 de `core/autorizacao-mudancas.md`, **interrompi a avaliação ativa**: não rotacionei nada, não apaguei nada, não toquei na conta. Preservei os trechos exportados com SHA-256 (`EV-014`) e preparei o rascunho do T13 (`INC-001`) com cronologia e custódia. Não confirmei comprometimento; pode ser uma ação legítima da equipe."
 
@@ -603,9 +603,6 @@ level: high
 - OWASP Top 10 (2025) — OWASP — https://owasp.org/Top10/ — registro: REF-037. Falhas de logging e alerta (DET-012).
 - OWASP Top 10 for Agentic Applications 2026 — OWASP — https://genai.owasp.org/ — registro: REF-040. Apoia DET-021 e DET-C06.
 - ISO/IEC 27002:2022 — ISO/IEC — https://www.iso.org/standard/75652.html — registro: REF-053. Controles de logging e gestão de incidentes.
-- LGPD — Lei 13.709/2018 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Base de DET-003 e DET-022.
-- Resolução CD/ANPD nº 15/2024 — ANPD — https://www.gov.br/anpd/ — registro: REF-073. Prazos de comunicação de incidente (DET-022; confirmar com jurídico).
-- Marco Civil da Internet — Lei 12.965/2014 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm — registro: REF-076. Arts. 13 e 15 em DET-007 (a confirmar com jurídico).
 - NIST SP 800-86 — Guide to Integrating Forensic Techniques into Incident Response — NIST — https://csrc.nist.gov/pubs/sp/800/86/final — registro: REF-126. Apoia DET-020 e DET-C04.
 - ISO/IEC 27037 — diretrizes para identificação, coleta e preservação de evidência digital — ISO/IEC — https://www.iso.org/ — registro: REF-127. Apoia DET-020.
 - Sigma — formato aberto de regras de detecção — projeto Sigma — https://github.com/SigmaHQ/sigma — registro: REF-128. Apoia DET-011.
@@ -623,7 +620,7 @@ level: high
 | M11 Cloud | Habilitação dos logs de auditoria do provedor; conta de logs isolada | DET-005, DET-010 |
 | M12/M13 DevSecOps e cadeia de suprimentos | Logs de CI/CD; playbook de cadeia de suprimentos | DET-008, DET-019 |
 | M15 Backup/continuidade | Recuperação pós-incidente, ransomware, ambiente limpo | DET-019, DET-024 |
-| M16 Privacidade | Decisão de notificação, minimização em logs, retenção de dados pessoais | DET-003, DET-007, DET-022 |
+| M16 Privacidade | Minimização em logs, retenção técnica de dados pessoais | DET-003, DET-007 |
 | M17 Terceiros | MSSP, notificação por fornecedores, subprocessadores | DET-C02, DET-022 |
 | M18 IA | Controles do agente; telemetria de agentes | DET-021, DET-C06 |
 | M20 Testes | Programa de *purple team* e auditoria | DET-013 |

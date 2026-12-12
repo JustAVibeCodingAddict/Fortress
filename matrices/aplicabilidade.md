@@ -31,7 +31,7 @@ Legenda: **●** aplicável na prática sempre · **◐** aplicável conforme as
 
 | Módulo | Torna-se aplicável quando |
 |---|---|
-| M01 | Sempre que houver mais de uma pessoa responsável, clientes, contratos ou regulação; em `P1` pode ser uma política enxuta com dono definido |
+| M01 | Sempre que houver mais de uma pessoa responsável, clientes ou dados de terceiros; em `P1` pode ser uma política enxuta com dono definido |
 | M03 | Site com painel administrativo/CMS; dispositivo com contas; aplicação desktop com *login* |
 | M04 | Existem contas administrativas, acesso a produção ou operação de infraestrutura (quase sempre) |
 | M05 | Há JavaScript próprio, formulários, *firmware* ou código cliente |

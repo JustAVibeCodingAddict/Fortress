@@ -337,7 +337,7 @@ Premissa de partida sem informação: `P2`.
 #### DSO-C01 — Commits e tags assinados
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** `P3`, ou repositórios cujo código é distribuído a terceiros ou cuja autoria precisa ser comprovada (requisito regulatório, contratual ou de fabricante de software).
+- **Aplicabilidade:** `P3`, ou repositórios cujo código é distribuído a terceiros ou cuja autoria precisa ser comprovada (distribuição de software a clientes ou exigência técnica de proveniência).
 - **Requisito:** Exigir commits assinados (chave GPG, SSH ou assinatura sem chaves por Sigstore/gitsign) no ramo protegido e tags de release assinadas, com chaves ligadas à identidade verificada no VCS e revogação no desligamento; commits assinados comprovam a origem da chave, não a correção do código, e não substituem a revisão (DSO-004).
 - **Verificação:** ACT-1: conferir a regra de assinatura obrigatória; ACT-1: amostrar 10 commits do ramo padrão e confirmar assinatura verificada.
 - **Evidência:** Configuração da regra (E2); amostra de commits verificados (E2).
@@ -373,7 +373,7 @@ Premissa de partida sem informação: `P2`.
 #### DSO-C04 — Runners auto-hospedados: hardening adicional
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Uso de *runners* auto-hospedados (para rede privada, GPU, compliance ou custo).
+- **Aplicabilidade:** Uso de *runners* auto-hospedados (para rede privada, GPU, isolamento ou custo).
 - **Requisito:** Provisionar cada *runner* como VM/contêiner efêmero a partir de imagem imutável e assinada, sem identidade de cloud persistente com privilégios, com *egress* restrito a destinos aprovados (registries, VCS, proxy de dependências), monitoramento de processos e rede, grupos de *runners* por nível de confiança e sem execução de PRs de forks; definir prazo máximo de vida do *runner* (≤ 24 h em `P3`).
 - **Verificação:** ACT-1: inspecionar imagem, política de rede, identidade anexada e grupos de runners; ACT-2: listar a idade dos *runners* ativos.
 - **Evidência:** Definição de imagem, regras de rede e lista de runners (E2).

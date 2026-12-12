@@ -65,7 +65,7 @@ Esta tabela cobre os **riscos do próprio processo de modelagem e desenho** (o q
 | Confiança implícita por localização de rede | VPN/rede interna concede acesso amplo a painéis administrativos (ATT&CK: *Valid Accounts*, *Remote Services* para movimento lateral) | Comprometimento de um ponto vira comprometimento do ambiente | TMA-006, TMA-007 |
 | Falha aberta (*fail open*) | Serviço de autorização indisponível faz o gateway liberar requisições | Bypass de autorização sob falha ou ataque de disponibilidade | TMA-008 |
 | Padrões inseguros por omissão | Bucket, painel ou serviço novo nasce público/sem autenticação | Exposição de dados; superfície ampliada | TMA-009, TMA-010 |
-| Vazamento entre tenants (STRIDE: *Information Disclosure*) | Consulta sem filtro de tenant em recurso compartilhado expõe dados de outro cliente | Violação de confidencialidade em escala; dano contratual e regulatório | TMA-013, TMA-C01 |
+| Vazamento entre tenants (STRIDE: *Information Disclosure*) | Consulta sem filtro de tenant em recurso compartilhado expõe dados de outro cliente | Violação de confidencialidade em escala; dano à confiança do cliente | TMA-013, TMA-C01 |
 | Ambientes misturados | Credencial ou dado de produção usado em dev/teste; pipeline de dev com acesso à produção | Vazamento e alteração indevida em produção | TMA-010 |
 | Atores esquecidos (insiders, fornecedores, agentes de IA, cadeia de suprimentos) | Modelo considera só "usuário malicioso externo"; MSP com acesso amplo não aparece | Vetor mais provável fica sem controle | TMA-004, TMA-005 |
 | Dano em cascata por compartilhamento | Um segredo, conta ou banco compartilhado entre serviços de criticidade distinta | Raio de explosão (*blast radius*) grande | TMA-007 |
@@ -354,13 +354,13 @@ Sem informação suficiente para o perfil, assumir `P2` e registrar a premissa (
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Gatilho: tratamento de dados pessoais além do básico de login, dados sensíveis ou perfilamento.
-- **Requisito:** Recomenda-se marcar no DFD os fluxos e repositórios com dados pessoais e encaminhar a análise de ameaças de privacidade (LINDDUN) e RIPD/DPIA a M16, mantendo no T03 o vínculo entre as ameaças de segurança e as de privacidade.
+- **Requisito:** Recomenda-se marcar no DFD os fluxos e repositórios com dados pessoais e encaminhar a análise de ameaças de privacidade (LINDDUN) a M16, mantendo no T03 o vínculo entre as ameaças de segurança e as de privacidade.
 - **Verificação:** ACT-1: conferir marcação de dados pessoais no DFD e a remissão a M16.
 - **Evidência:** DFD com marcação e referência cruzada (E1).
 - **PASS:** Marcação e remissão presentes, ou decisão registrada.
 - **FAIL:** Dados pessoais sensíveis no escopo sem marcação nem encaminhamento.
 - **Gates:** G1
-- **Referências:** LINDDUN (KU Leuven); NIST Privacy Framework 1.0; LGPD (Lei 13.709/2018)
+- **Referências:** LINDDUN (KU Leuven); NIST Privacy Framework 1.0
 
 #### TMA-C05 — Modelo como código e verificação automatizada de regras de arquitetura
 - **Nível:** CONDICIONAL
@@ -571,7 +571,6 @@ Cada linha termina com o ID do registro central [references/REFERENCIAS.md](../r
 - NIST Privacy Framework 1.0 — NIST — https://www.nist.gov/privacy-framework — registro: REF-027. Ponteiro de privacidade (TMA-C04).
 - CIS Critical Security Controls v8.1 — CIS — https://www.cisecurity.org/controls — registro: REF-046. Inventário, configuração segura e proteção de dados.
 - CSA Cloud Controls Matrix v4 — CSA — https://cloudsecurityalliance.org/research/cloud-controls-matrix — registro: REF-056. Isolamento multi-tenant e controles cloud (TMA-013).
-- LGPD, Lei 13.709/2018 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Dados pessoais no DFD (TMA-C04).
 - Threat Modeling Manifesto — comunidade — https://www.threatmodelingmanifesto.org/ — registro: REF-088. Valores e princípios de modelagem como atividade contínua.
 - CISA Secure by Design — CISA — https://www.cisa.gov/ — registro: REF-089. URL raiz; princípios *secure by default* (TMA-009).
 - AWS SaaS Lens (AWS Well-Architected) e orientações de multi-tenancy de Azure e Google Cloud — provedores — https://docs.aws.amazon.com/ — registro: REF-090. URL raiz; modelos *silo*/*pool*/*bridge* (TMA-013, TMA-C01).
@@ -597,7 +596,7 @@ Nenhum mapeamento deste módulo implica conformidade ou certificação.
 | M13 Cadeia de suprimentos | Ator de cadeia de suprimentos e dependências no DFD | TMA-004 |
 | M14 Logging e detecção | Eventos de negação e detecção associados a ATT&CK; resposta a incidentes encontrados na reconstrução | TMA-008, TMA-013 |
 | M15 Resiliência | Impacto de negócio, disponibilidade e modo degradado de *fail secure* | TMA-008 |
-| M16 Privacidade | LINDDUN e RIPD/DPIA; marcação de dados pessoais | TMA-C04 |
+| M16 Privacidade | LINDDUN; marcação de dados pessoais | TMA-C04 |
 | M17 Terceiros | Fornecedores e MSP como atores; fronteira de terceiro | TMA-004, TMA-003 |
 | M18 IA/LLM e agentes | Ameaças específicas de IA; fronteiras e ator de IA | TMA-C03, TMA-004 |
 | M20 Testes | Programa de testes que verifica mitigações do modelo (testes negativos e de abuso) | TMA-016 |

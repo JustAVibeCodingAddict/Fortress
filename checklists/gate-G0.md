@@ -16,8 +16,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [GOV-004](../modules/M01-governanca-risco-politicas.md#gov-004--conjunto-mínimo-de-políticas-por-perfil) | Conjunto mínimo de políticas por perfil | OBRIG. | P2, P3 |  |  |  |
 | [GOV-006](../modules/M01-governanca-risco-politicas.md#gov-006--apetite-e-tolerância-a-risco-definidos) | Apetite e tolerância a risco definidos | OBRIG. | P1, P2, P3 |  |  |  |
 | [GOV-008](../modules/M01-governanca-risco-politicas.md#gov-008--aceite-de-risco-e-exceções-com-autoridade-e-prazo) | Aceite de risco e exceções com autoridade e prazo | OBRIG. | P1, P2, P3 |  |  |  |
-| [GOV-009](../modules/M01-governanca-risco-politicas.md#gov-009--registro-de-obrigações-regulatórias-por-jurisdição-e-setor) | Registro de obrigações regulatórias por jurisdição e setor | OBRIG. | P1, P2, P3 |  |  |  |
-| [GOV-016](../modules/M01-governanca-risco-politicas.md#gov-016--alegações-de-conformidade-somente-com-base-em-auditoria) | Alegações de conformidade somente com base em auditoria | OBRIG. | P1, P2, P3 |  |  |  |
+| [GOV-015](../modules/M01-governanca-risco-politicas.md#gov-015--alegações-de-conformidade-somente-com-base-em-auditoria) | Alegações de conformidade somente com base em auditoria | OBRIG. | P1, P2, P3 |  |  |  |
 
 ## M12 — DSO
 
@@ -30,10 +29,7 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 
 | ID | Requisito | Nível | Perfis | Estado | Evidência | Observações |
 |---|---|---|---|---|---|---|
-| [PRV-002](../modules/M16-privacidade-protecao-dados.md#prv-002--bases-legais-e-finalidade-por-operação-de-tratamento) | Bases legais e finalidade por operação de tratamento | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-004](../modules/M16-privacidade-protecao-dados.md#prv-004--transparência-aviso-de-privacidade) | Transparência: aviso de privacidade | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-013](../modules/M16-privacidade-protecao-dados.md#prv-013--transferências-internacionais) | Transferências internacionais | OBRIG. | P1, P2, P3 |  |  |  |
-| [PRV-014](../modules/M16-privacidade-protecao-dados.md#prv-014--encarregadodpo-e-requisitos-de-privacidade-em-contratos-com-operadores) | Encarregado/DPO e requisitos de privacidade em contratos com operadores | OBRIG. | P1, P2, P3 |  |  |  |
+| [PRV-008](../modules/M16-privacidade-protecao-dados.md#prv-008--mapa-de-fluxos-externos-e-residência-técnica-de-dados) | Mapa de fluxos externos e residência técnica de dados | OBRIG. | P1, P2, P3 |  |  |  |
 
 ## M17 — TPR
 
@@ -42,10 +38,10 @@ Como usar: (1) filtre pelos módulos aplicáveis e pelo perfil do sistema; (2) p
 | [TPR-001](../modules/M17-terceiros-fornecedores.md#tpr-001--inventário-de-fornecedores-com-dono-e-finalidade) | Inventário de fornecedores com dono e finalidade | OBRIG. | P1, P2, P3 |  |  |  |
 | [TPR-002](../modules/M17-terceiros-fornecedores.md#tpr-002--classificação-de-criticidade-do-fornecedor) | Classificação de criticidade do fornecedor | OBRIG. | P1, P2, P3 |  |  |  |
 | [TPR-003](../modules/M17-terceiros-fornecedores.md#tpr-003--due-diligence-proporcional-à-criticidade) | Due diligence proporcional à criticidade | OBRIG. | P1, P2, P3 |  |  |  |
-| [TPR-005](../modules/M17-terceiros-fornecedores.md#tpr-005--cláusulas-contratuais-mínimas-de-segurança) | Cláusulas contratuais mínimas de segurança | OBRIG. | P1, P2, P3 |  |  |  |
+| [TPR-005](../modules/M17-terceiros-fornecedores.md#tpr-005--requisitos-técnicos-mínimos-de-segurança-do-fornecedor) | Requisitos técnicos mínimos de segurança do fornecedor | OBRIG. | P1, P2, P3 |  |  |  |
 | [TPR-006](../modules/M17-terceiros-fornecedores.md#tpr-006--notificação-de-incidentes-pelo-fornecedor-com-prazo) | Notificação de incidentes pelo fornecedor com prazo | OBRIG. | P1, P2, P3 |  |  |  |
 | [TPR-018](../modules/M17-terceiros-fornecedores.md#tpr-018--nenhum-teste-em-ativo-de-fornecedor-sem-autorização-dele) | Nenhum teste em ativo de fornecedor sem autorização dele | OBRIG. | P1, P2, P3 |  |  |  |
-| [TPR-C05](../modules/M17-terceiros-fornecedores.md#tpr-c05--fornecedores-de-ia-modelos-e-agentes) | Fornecedores de IA, modelos e agentes | COND. | P2, P3 |  |  |  |
+| [TPR-C04](../modules/M17-terceiros-fornecedores.md#tpr-c04--fornecedores-de-ia-modelos-e-agentes) | Fornecedores de IA, modelos e agentes | COND. | P2, P3 |  |  |  |
 
 ## M19 — PHY
 

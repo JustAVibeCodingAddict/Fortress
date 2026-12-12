@@ -45,8 +45,8 @@
 - Mitigação de DDoS e capacidade de borda — M10.
 - Habilitação e organização de contas cloud e IaC — M11.
 - Resposta a incidentes, forense e comunicação — M14 (RES coordena a recuperação com o comandante do incidente).
-- Base legal, retenção e direitos dos titulares sobre dados pessoais — M16.
-- Due diligence e contratos de fornecedores — M17. Segurança física de instalações — M19.
+- Aspectos jurídicos e de conformidade legal (base legal, direitos de titulares): fora do escopo da skill. Minimização técnica de dados pessoais — M16.
+- Due diligence técnica de fornecedores — M17. Segurança física de instalações — M19.
 
 **Tipos de sistema abrangidos:** aplicações e bancos de dados, infraestrutura cloud e *on-premises*, SaaS corporativo (suítes de escritório, repositórios de código, tíquetes), endpoints com dados críticos, pipelines e configurações.
 
@@ -63,11 +63,11 @@
 | Erro humano ou exclusão acidental | Tabela apagada por *script* | Perda de dados | RES-004, RES-008 |
 | Restauração reintroduz o ataque | Backup contém persistência do invasor | Reinfecção | RES-010, RES-011 |
 | Falta de pessoas ou meios de comunicação | Sem e-mail e sem contatos durante a crise | Resposta descoordenada | RES-016, RES-018, RES-019 |
-| Dado pessoal eliminado reaparece | Restauração recoloca registro excluído a pedido do titular | Violação de direitos | RES-020 |
+| Dado pessoal eliminado reaparece | Restauração recoloca registro já excluído | Exposição de dado que deveria ter sido eliminado | RES-020 |
 
 ## 3. Critérios de aplicabilidade
 
-**Aplica-se** a todo sistema cuja indisponibilidade ou perda de dados cause dano ao negócio, a clientes ou a obrigações legais.
+**Aplica-se** a todo sistema cuja indisponibilidade ou perda de dados cause dano ao negócio, a clientes.
 
 **`NOT_APPLICABLE`** só com justificativa factual: por exemplo, RES-013 (failover de região) quando o BIA registra que o serviço tolera RTO de vários dias e a restauração a partir de backup atende ao MTPD; RES-014 (HA sem ponto único de falha) para sistemas classificados como não críticos no BIA. Dados efêmeros e totalmente reconstruíveis (cache, artefatos de *build* reproduzíveis) ficam fora do escopo de backup com a reprodutibilidade evidenciada.
 
@@ -85,7 +85,7 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Toda organização ou sistema com dados ou serviços relevantes.
-- **Requisito:** Realizar e manter uma BIA que liste processos e sistemas críticos, suas dependências (internas, de terceiros, de dados), o impacto da indisponibilidade ao longo do tempo (financeiro, legal, operacional, reputacional) e, por processo crítico, o **MTPD** (tempo máximo tolerável de interrupção), o **RTO** (tempo alvo de recuperação) e o **RPO** (perda máxima tolerável de dados), sempre com RTO < MTPD; revisar a BIA ao menos anualmente e a cada mudança relevante de arquitetura ou de negócio. Em `P1`, uma tabela de uma página aprovada pelo dono do negócio atende.
+- **Requisito:** Realizar e manter uma BIA que liste processos e sistemas críticos, suas dependências (internas, de terceiros, de dados), o impacto da indisponibilidade ao longo do tempo (financeiro, operacional, reputacional) e, por processo crítico, o **MTPD** (tempo máximo tolerável de interrupção), o **RTO** (tempo alvo de recuperação) e o **RPO** (perda máxima tolerável de dados), sempre com RTO < MTPD; revisar a BIA ao menos anualmente e a cada mudança relevante de arquitetura ou de negócio. Em `P1`, uma tabela de uma página aprovada pelo dono do negócio atende.
 - **Verificação:** ACT-1: ler a BIA, conferir que cada sistema crítico do inventário (T02) tem dono, MTPD, RTO, RPO, dependências e data de revisão; ACT-1: comparar 3 dependências declaradas com a arquitetura real.
 - **Evidência:** BIA aprovada com data (E1); comparação com o inventário (E2).
 - **PASS:** Todos os sistemas críticos têm MTPD, RTO < MTPD, RPO, dono e dependências, revisão em até 12 meses.
@@ -278,12 +278,12 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Sistemas que dependem de provedores cloud, SaaS, MSP, DNS, pagamentos ou outros terceiros listados na BIA (due diligence em M17).
 - **Requisito:** Mapear, na BIA, os terceiros críticos e seus RTO/RPO contratados; confirmar que os compromissos do fornecedor cobrem o RTO/RPO do processo, que há alternativa (contorno manual, segundo fornecedor ou plano de saída) e meios de exportar dados em formato utilizável; incluir a indisponibilidade de um terceiro crítico em pelo menos um exercício por ano (`P2`) ou por semestre (`P3`).
-- **Verificação:** ACT-1: comparar a lista de terceiros da BIA com SLAs/contratos e com o plano de saída; ler o registro do exercício.
+- **Verificação:** ACT-1: comparar a lista de terceiros da BIA com SLAs e com o plano de saída; ler o registro do exercício.
 - **Evidência:** Matriz terceiro versus RTO/RPO (E1); evidência de exportação de dados (E2).
 - **PASS:** Todo terceiro crítico tem compromisso compatível, alternativa e exportação testada ou lacuna sob exceção.
 - **FAIL:** Terceiro crítico sem alternativa nem exportação, ou RTO do fornecedor maior que o do processo sem exceção. PARTIAL quando a exportação nunca foi testada.
 - **Gates:** G1, G7
-- **Referências:** NIST SP 800-161 Rev. 1; ISO 22301; NIST CSF 2.0 (GV.SC); Resolução CMN nº 4.893/2021 (setor financeiro; validar no BCB)
+- **Referências:** NIST SP 800-161 Rev. 1; ISO 22301; NIST CSF 2.0 (GV.SC)
 
 #### RES-018 — Exercícios de continuidade e recuperação
 - **Nível:** OBRIGATÓRIO
@@ -313,13 +313,13 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
 - **Aplicabilidade:** Backups que contenham dados pessoais.
-- **Requisito:** Definir a retenção de cada classe de backup com base na necessidade de recuperação e na obrigação legal (a decisão de retenção de dados pessoais é de M16), limitar o prazo ao necessário e, ao restaurar dados, reaplicar as eliminações pendentes (registro de pedidos de eliminação mantido sem dados pessoais desnecessários) antes de recolocar os dados em uso; backups expiram automaticamente ao fim do prazo, exceto sob *legal hold* registrado; a destruição de mídia segue M07.
+- **Requisito:** Definir a retenção de cada classe de backup com base na necessidade de recuperação e na política da organização (a minimização de dados pessoais é de M16), limitar o prazo ao necessário e, ao restaurar dados, reaplicar as eliminações pendentes (registro de eliminações mantido sem dados pessoais desnecessários) antes de recolocar os dados em uso; backups expiram automaticamente ao fim do prazo, exceto sob preservação de incidente registrada; a destruição de mídia segue M07.
 - **Verificação:** ACT-1: ler a tabela de retenção, a configuração de expiração e o procedimento de reaplicação de eliminações; ACT-3 (com T12, ambiente isolado): restaurar amostra e confirmar a reaplicação da eliminação de um registro de teste.
 - **Evidência:** Tabela de retenção e configuração (E2); teste de reaplicação (E3 em `P2`/`P3`).
 - **PASS:** Retenção definida e aplicada, e eliminações reaplicadas na restauração.
 - **FAIL:** Backups mantidos sem prazo, ou restauração que reintroduz dados eliminados sem tratamento. PARTIAL quando o procedimento existe sem teste.
 - **Gates:** G1, G7
-- **Referências:** LGPD (arts. 15, 16 e 18); NIST SP 800-88; NIST SP 800-53 Rev. 5 (CP-9, SI-12); ISO/IEC 27002:2022 (8.10, 8.13)
+- **Referências:** NIST SP 800-88; NIST SP 800-53 Rev. 5 (CP-9, SI-12); ISO/IEC 27002:2022 (8.10, 8.13)
 
 #### RES-021 — Coordenação da recuperação com a resposta a incidentes
 - **Nível:** OBRIGATÓRIO
@@ -386,7 +386,7 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 #### RES-C05 — Imutabilidade em modo de conformidade
 - **Nível:** CONDICIONAL
 - **Perfis:** P3
-- **Aplicabilidade:** Gatilho: exigência regulatória de retenção inviolável, ou risco de insider com privilégio máximo.
+- **Aplicabilidade:** Gatilho: exigência da organização de retenção inviolável, ou risco de insider com privilégio máximo.
 - **Requisito:** Usar o modo de retenção que impede inclusive a exclusão pela conta raiz, após decisão registrada sobre o custo, a irreversibilidade e a incompatibilidade com eliminação de dados pessoais (RES-020; M16), e testar primeiro com dados e prazos curtos.
 - **Verificação:** ACT-1: ler a decisão e a configuração; ACT-3 (com T12, bucket de teste): confirmar impossibilidade de exclusão antes do prazo.
 - **Evidência:** Decisão registrada (E1); teste (E3).
@@ -459,16 +459,16 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 
 ## 10. Exceções e escalonamento
 
-- **Pode ser excepcionado (com T10, prazo e controle compensatório):** RPO ou RTO mais frouxos que o ideal com aceite formal do dono do negócio; ausência de failover de região em `P2` com compensação por restauração rápida; SaaS sem backup independente quando o contrato garante exportação testada.
+- **Pode ser excepcionado (com T10, prazo e controle compensatório):** RPO ou RTO mais frouxos que o ideal com aceite formal do dono do negócio; ausência de failover de região em `P2` com compensação por restauração rápida; SaaS sem backup independente quando o fornecedor garante exportação testada.
 - **Não pode ser excepcionado:** backups sem proteção contra exclusão por credenciais de produção em sistemas críticos de `P2`/`P3`; ausência total de teste de restauração; backup sem criptografia contendo dados sensíveis; execução de testes que sobrescrevam dados de produção sem T07.
-- **Aprovação:** autoridade, prazo e duração das exceções conforme `core/risco-excecoes.md` (seção 8, severidade residual × perfil); o dono do negócio participa do aceite de metas de RPO/RTO, sem substituir a autoridade do core (pode ser mais restritivo); exceções que afetem obrigações regulatórias vão também ao jurídico (a confirmar com jurídico/encarregado).
+- **Aprovação:** autoridade, prazo e duração das exceções conforme `core/risco-excecoes.md` (seção 8, severidade residual × perfil); o dono do negócio participa do aceite de metas de RPO/RTO, sem substituir a autoridade do core (pode ser mais restritivo).
 - **Escalonamento:** suspeita de apagamento ou comprometimento de backups é tratada como incidente (M14: ⛔ PARE, preservar, acionar o comandante); privacidade (M16) para dados pessoais; fornecedor crítico (M17).
 
 ## 11. Riscos de implementação e rollback
 
 | Mudança | Risco operacional | Mitigação | Estratégia de rollback |
 |---|---|---|---|
-| Habilitar object lock/retenção bloqueada | Custo de armazenamento, impossibilidade de apagar antes do prazo | Modo de governança primeiro; dados de teste; decisão jurídica | Voltar ao modo de governança; no modo de conformidade aguardar o prazo (RES-C05) |
+| Habilitar object lock/retenção bloqueada | Custo de armazenamento, impossibilidade de apagar antes do prazo | Modo de governança primeiro; dados de teste; decisão do responsável | Voltar ao modo de governança; no modo de conformidade aguardar o prazo (RES-C05) |
 | Trocar a chave de backup | Backups antigos ilegíveis | Manter chaves antigas até o fim da retenção; testar restauração | Reativar a chave anterior do cofre |
 | Teste de restauração | Sobrescrita de dados reais, consumo de capacidade | Ambiente isolado, janela, T07 se tocar produção | Descartar o ambiente de teste; restaurar do último estado conhecido (T08) |
 | Mudar a retenção ou a agenda | Perda de pontos de recuperação | Aprovação por dois operadores, T07 | Restabelecer a agenda anterior; manter cópias existentes |
@@ -485,7 +485,7 @@ Sem informação, assumir `P2` e registrar a premissa ([triagem-perfis.md](../co
 | Guardar *escrow* da chave de backup fora da produção, com custódia dupla | Guardar a chave de backup junto do repositório de backup |
 | Reconstruir em conta limpa a partir de IaC e imutáveis | Restaurar sobre o servidor comprometido sem investigação |
 | Exportar dados de SaaS crítico e testar a leitura | Confiar apenas na lixeira ou na redundância do provedor |
-| Reaplicar eliminações pendentes ao restaurar | Restaurar e recolocar no ar dados já eliminados a pedido do titular |
+| Reaplicar eliminações pendentes ao restaurar | Restaurar e recolocar no ar dados já eliminados |
 
 Exemplo de política de retenção bloqueada (conceitual, ilustrativo; adaptar ao provedor):
 
@@ -528,9 +528,6 @@ alerts: [delete_attempt, retention_change, job_missing]
 - CIS Critical Security Controls v8.1 (controle 11) — CIS — https://www.cisecurity.org/controls — registro: REF-046. Recuperação de dados.
 - ISO/IEC 27002:2022 — ISO/IEC — https://www.iso.org/standard/75652.html — registro: REF-053. Controles de backup e continuidade.
 - MITRE ATT&CK — MITRE — https://attack.mitre.org/ — registro: REF-048. Técnicas de impacto e de inibição de recuperação nas ameaças da seção 2.
-- LGPD — Lei 13.709/2018 — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Eliminação e retenção (RES-020).
-- Resolução CMN nº 4.893/2021 — CMN/BCB — https://www.planalto.gov.br/ — registro: REF-077. Contratação de nuvem e continuidade no setor financeiro (validar no BCB).
-- DORA — Regulamento (UE) 2022/2554 — União Europeia — https://eur-lex.europa.eu/eli/reg/2022/2554/oj — registro: REF-080. Resiliência operacional digital, quando aplicável.
 
 ## 15. Relações com outros módulos
 
@@ -544,7 +541,7 @@ alerts: [delete_attempt, retention_change, job_missing]
 | M12 DevSecOps | Backup de repositórios e pipelines | RES-003 |
 | M14 Logging/resposta | Comandante, preservação, playbook de ransomware, alertas sobre backups | RES-006, RES-011, RES-021 |
 | M16 Privacidade | Retenção e eliminação de dados pessoais em backups | RES-020, RES-C05 |
-| M17 Terceiros | RTO/RPO contratados, plano de saída | RES-017 |
+| M17 Terceiros | RTO/RPO do fornecedor, plano de saída | RES-017 |
 | M19 Segurança física | Locais alternativos e mídias offline | RES-013, RES-C02 |
 | M20 Testes | Programa de testes de restauração e exercícios | RES-008, RES-009 |
 

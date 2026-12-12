@@ -15,7 +15,7 @@
 1. Preencha os 10 campos; campo vazio invalida o pedido.
 2. A exceção não altera estados: um `FAIL` continua `FAIL`, com referência ao `EXC-`.
 3. Controles compensatórios exigem evidência (`E2`/`E3`), não alegação.
-4. Não são excepcionáveis: PRH-01 a PRH-12, falsificação de evidências e obrigações legais ([seção 10](../core/risco-excecoes.md#10-o-que-não-é-excepcionável)).
+4. Não são excepcionáveis: PRH-01 a PRH-12 e falsificação de evidências ([seção 10](../core/risco-excecoes.md#10-o-que-não-é-excepcionável)).
 5. Respeite a duração máxima (pela severidade original); renovação exige reavaliação e nova aprovação, com contador: Crítico no máximo 1 renovação (só com residual abaixo de Crítico por compensatório verificado), Alto no máximo 2; além disso, só a autoridade do nível acima.
 6. A exceção só é **vigente** depois de os compensatórios estarem implantados e verificados (`E2`/`E3`); até lá o item segue aberto para o gate. Exceção temporária de Médio/Baixo: item do plano aprovado ([T06](T06-plano-remediacao.md)) com responsável, prazo dentro do SLA e residual, aprovado pela autoridade da tabela; registre aqui com o `REM-` (expiração = prazo do SLA).
 7. Sem segredos nem dados pessoais reais.
@@ -77,4 +77,4 @@ Vigente desde: <data de verificação dos compensatórios, EV-NNN>. Solicitante:
 - Aprovador igual ao solicitante em `P2`/`P3` ou sem autoridade suficiente.
 - Renovar além do limite (Crítico 1, Alto 2) ou sem escalonamento.
 - Contar a exceção como vigente antes de verificar os compensatórios.
-- Tentar excepcionar proibição absoluta ou obrigação legal.
+- Tentar excepcionar proibição absoluta.

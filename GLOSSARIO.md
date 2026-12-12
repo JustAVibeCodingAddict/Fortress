@@ -114,11 +114,9 @@ Termos usados no pacote, em ordem alfabética. Quando o termo tem definição no
 | Responsável pelo ativo | Pessoa com autoridade sobre um ativo específico para autorizar ações sobre ele (testes, mudanças); pode coincidir com o dono do sistema |
 | Responsável técnico | Líder técnico do sistema; aprova mudanças em homologação (`ACT-5`) e participa da aprovação de planos |
 | Revisor independente | Pessoa ou agente distinto de quem implementou ou verificou; em `P2`/`P3` a passagem sequencial do mesmo agente não satisfaz o revisor exigido. [AGENT_ORCHESTRATION.md](AGENT_ORCHESTRATION.md) |
-| RIPD / DPIA | Relatório de impacto à proteção de dados pessoais / *Data Protection Impact Assessment*. [M16](modules/M16-privacidade-protecao-dados.md) |
 | Risco residual | Risco que permanece após o tratamento; nunca é zero |
 | RLS | *Row-Level Security*: segurança por linha no banco de dados |
 | *Rollback* | Reversão de uma mudança; plano registrado no [T08](templates/T08-plano-rollback.md) (`RB-`), com gatilhos objetivos e decisor |
-| RoPA | Registro das operações de tratamento de dados pessoais (LGPD/GDPR). [M16](modules/M16-privacidade-protecao-dados.md) |
 | RPO / RTO | Perda máxima de dados tolerável / tempo máximo de recuperação. [M15](modules/M15-backup-continuidade-resiliencia.md) |
 | SB (Secure Build) | Modo para sistemas novos. [core/modo-secure-build.md](core/modo-secure-build.md) |
 | SBOM / VEX | Lista de componentes de software / declaração de explorabilidade de vulnerabilidades. [M13](modules/M13-cadeia-suprimentos-dependencias.md) |

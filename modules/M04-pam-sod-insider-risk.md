@@ -44,14 +44,14 @@
 - Matriz de segregação de funções (SoD), combinações tóxicas e aprovação por quatro olhos.
 - Revisão de acesso privilegiado e alerta sobre atividade privilegiada (requisitos de detecção do lado do privilégio).
 - Acesso de desenvolvedores e de suporte à produção; ferramentas de impersonação; rotação de credenciais de NHIs privilegiadas.
-- Programa de *insider risk* (governança, proporcionalidade, legalidade) e segurança de pessoal (triagem, onboarding, offboarding de privilegiados).
+- Programa de *insider risk* (governança técnica, proporcionalidade, minimização) e segurança de pessoal (verificação prévia, onboarding, offboarding de privilegiados).
 
 **Não cobre (módulo dono):**
 - Ciclo de vida geral de identidades (JML), MFA e *passkeys* em geral, revisão geral de acessos, modelo de autorização de aplicações: M03.
 - Cofres de segredos de aplicação, rotação geral de segredos, KMS/HSM, DLP: M07.
 - IAM de cloud, organização de contas cloud e identidade de *workloads*: M11.
 - Segurança de pipelines e *runners*: M12. Infraestrutura de logs, SIEM, engenharia de detecção e resposta: M14.
-- Base legal, RIPD e direitos dos titulares sobre dados de colaboradores: M16. Gestão geral de fornecedores e contratos: M17 (aqui só o acesso privilegiado de MSP).
+- Aspectos jurídicos e de conformidade legal: fora do escopo da skill. Gestão geral de fornecedores: M17 (aqui só o acesso privilegiado de MSP).
 - Segurança física: M19. Conscientização e treinamento geral: M01.
 
 **Sistemas abrangidos:** diretórios (Active Directory, Entra ID, LDAP), IdPs, consoles cloud, hipervisores, bancos de dados, servidores e equipamentos de rede, plataformas CI/CD, sistemas de backup, PKI, ferramentas de suporte e consoles administrativos de SaaS e de aplicações próprias.
@@ -73,8 +73,8 @@
 | Conta break-glass usada como atalho ou comprometida | Credencial de emergência conhecida por muitos, sem alerta de uso | Bypass de todos os controles | PAM-006, PAM-013 |
 | Acesso excessivo de terceiros (MSP) | Fornecedor com VPN permanente e conta de administrador compartilhada | Ataque via cadeia de suprimentos de serviços | PAM-020 |
 | Desligamento sem revogação | Ex-funcionário mantém acesso a consoles e a chaves de API | Acesso não autorizado pós-desligamento | PAM-017, PAM-001 |
-| Monitoramento ilícito ou desproporcional de colaboradores | Captura de conteúdo de mensagens pessoais sem base legal nem aviso | Passivo jurídico, dano à confiança, nulidade de provas | PAM-019, C01, C03 |
-| Contratação sem triagem adequada para funções críticas | Administrador contratado sem verificação permitida em lei | Risco de pessoal em função de alto impacto | PAM-018 |
+| Monitoramento desproporcional de colaboradores | Captura de conteúdo de mensagens pessoais além da telemetria corporativa | Dano à confiança, dados excessivos coletados | PAM-019, C01, C03 |
+| Concessão de privilégio sem verificação prévia para funções críticas | Administrador designado sem verificação de identidade e de histórico definida pela organização | Risco de pessoal em função de alto impacto | PAM-018 |
 
 ## 3. Critérios de aplicabilidade
 
@@ -88,7 +88,7 @@
 |---|---|
 | `P1` | Inventário simples (planilha/T02), contas administrativas separadas, MFA resistente a *phishing* em toda conta privilegiada (nível definido em IAM-004, M03), sem credenciais compartilhadas, break-glass com autenticador resistente a *phishing* sob custódia (PAM-006), privilégio permanente reduzido ao mínimo, acesso humano a produção intermediado com registro individual (PAM-004), revisão ao menos semestral, revogação no desligamento nos prazos de PAM-017. Cofre pode ser o gerenciador de senhas corporativo com auditoria. |
 | `P2` | Tudo de `P1`, mais cofre PAM com gravação de sessão para sistemas críticos, JIT para a maior parte dos privilégios, matriz SoD formal, quatro olhos para operações críticas, revisão trimestral (mensal para Tier 0 e break-glass, conforme PAM-012), alertas de atividade privilegiada, programa de insider risk em nível de política com validação jurídica. |
-| `P3` | Tudo de `P2`, mais PAW dedicadas, tiering completo com bloqueio de logon cruzado, sem privilégio permanente em Tier 0, break-glass testado na cadência de PAM-006, revisão mensal de privilégio, gravação de sessão em todo acesso a Tier 0 e dados regulados, indicadores de insider risk com governança RH/jurídico/privacidade e triagem de pessoal conforme a lei. |
+| `P3` | Tudo de `P2`, mais PAW dedicadas, tiering completo com bloqueio de logon cruzado, sem privilégio permanente em Tier 0, break-glass testado na cadência de PAM-006, revisão mensal de privilégio, gravação de sessão em todo acesso a Tier 0 e dados sensíveis, indicadores de insider risk com governança RH/jurídico/privacidade e triagem de pessoal conforme a lei. |
 
 Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-modulos.md](../core/padrao-modulos.md)).
 
@@ -133,7 +133,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 #### PAM-004 — Intermediação e gravação de sessões privilegiadas
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
-- **Aplicabilidade:** Acesso humano interativo a produção e privilegiado (SSH, RDP, consoles de banco, consoles web de administração) a sistemas críticos; todo acesso a Tier 0 e a dados regulados em `P3`.
+- **Aplicabilidade:** Acesso humano interativo a produção e privilegiado (SSH, RDP, consoles de banco, consoles web de administração) a sistemas críticos; todo acesso a Tier 0 e a dados sensíveis em `P3`.
 - **Requisito:** Rotear o acesso interativo privilegiado por um ponto de intermediação (bastion/proxy PAM) que autentica a pessoa, injeta a credencial sem revelá-la, aplica a política de comandos ou recursos quando suportado e grava a sessão (vídeo ou comandos) com identificação individual do operador, associada ao chamado ou justificativa. Proteger as gravações contra alteração e exclusão pelo próprio operador, definir retenção conforme M14 e restringir sua consulta, pois podem conter dados pessoais (ver M16). Em `P1`, basta intermediação simples (bastion/proxy ou acesso mediado do provedor) com registro individual de quem acessou, quando e para qual alvo; a gravação de sessão é exigida em `P2`/`P3`. Esta é a regra dona do acesso humano a produção; M08 (DBS-018) a referencia e acrescenta só o específico de dados. Bloquear o acesso direto aos alvos que contornem o intermediador, exceto break-glass (PAM-006).
 - **Verificação:** ACT-1: inspecionar regras de rede e configuração dos alvos que restringem a origem ao intermediador; ACT-3 (T12, homologação; em produção somente se o T12 nomear o alvo, com conta de teste e ⛔ PARE): tentar acesso direto ao alvo e confirmar a recusa, e abrir sessão intermediada e confirmar o registro individual (e a gravação em `P2`/`P3`).
 - **Evidência:** Configuração de origem permitida nos alvos (E2); teste negativo de acesso direto e amostra de gravação (E3).
@@ -298,37 +298,37 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **Gates:** G1, G7
 - **Referências:** NIST SP 800-53 Rev. 5 (PS-4, PS-5, AC-2); CIS Controls v8.1 (5.3, 6.2); ISO/IEC 27002:2022 (encerramento e mudança de contratação)
 
-#### PAM-018 — Triagem de pessoal para funções privilegiadas, conforme a lei
+#### PAM-018 — Verificação prévia de pessoal para funções privilegiadas
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Contratação ou designação de pessoas (empregados, estagiários, terceiros) para funções privilegiadas, Tier 0 ou acesso a dados sensíveis em escala.
-- **Requisito:** Definir, com RH e jurídico, critérios de verificação proporcionais ao risco da função (identidade, referências, histórico profissional e, quando a lei local permitir e for necessário à função, antecedentes), aplicando-os de forma consistente, documentada e não discriminatória, com base legal e informação ao candidato. Exigir acordo de confidencialidade e aceite de política de uso aceitável antes da concessão do primeiro privilégio, e treinamento de responsabilidades do privilegiado (M01). A concessão de privilégio Tier 0 só pode ocorrer após a conclusão da verificação aplicável. O agente verifica a existência e a aplicação do processo, e não solicita nem armazena dados pessoais do candidato; o que é permitido em cada jurisdição depende de validação jurídica.
-- **Verificação:** ACT-1: inspecionar o procedimento de triagem, o parecer jurídico e uma amostra de registros de conclusão por função (sem dados pessoais do candidato); ACT-1: cruzar datas de verificação com datas de concessão de privilégio.
-- **Evidência:** Procedimento aprovado por RH e jurídico (E1); amostra de comprovantes de conclusão, redigida (E1).
+- **Requisito:** Definir critérios de verificação proporcionais ao risco da função (identidade, referências, histórico profissional e outros critérios decididos pela organização), aplicados de forma consistente e documentada. Exigir acordo de confidencialidade e aceite de política de uso aceitável antes da concessão do primeiro privilégio, e treinamento de responsabilidades do privilegiado (M01). A concessão de privilégio Tier 0 só pode ocorrer após a conclusão da verificação aplicável. O agente verifica a existência e a aplicação do processo, e não solicita nem armazena dados pessoais do candidato. Aspectos legais da verificação: fora do escopo da skill.
+- **Verificação:** ACT-1: inspecionar o procedimento de verificação e uma amostra de registros de conclusão por função (sem dados pessoais do candidato); ACT-1: cruzar datas de verificação com datas de concessão de privilégio.
+- **Evidência:** Procedimento aprovado pelo responsável (E1); amostra de comprovantes de conclusão, redigida (E1).
 - **PASS:** Procedimento aprovado, aplicado às funções privilegiadas e concluído antes da concessão do privilégio na amostra.
-- **FAIL:** Privilégio Tier 0 concedido sem triagem concluída, ou triagem que viola a base legal (sem parecer jurídico). PARTIAL quando o processo existe, mas não cobre terceiros.
+- **FAIL:** Privilégio Tier 0 concedido sem verificação concluída. PARTIAL quando o processo existe, mas não cobre terceiros.
 - **Gates:** G1, G7
-- **Referências:** ISO/IEC 27002:2022 (triagem, termos de contratação); NIST SP 800-53 Rev. 5 (PS-3); LGPD (Lei 13.709/2018) (princípios de finalidade e necessidade)
+- **Referências:** ISO/IEC 27002:2022 (triagem, termos de contratação); NIST SP 800-53 Rev. 5 (PS-3)
 
 #### PAM-019 — Governança do programa de insider risk com validação jurídica
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P2, P3
 - **Aplicabilidade:** Organizações que monitoram atividade de colaboradores, que tratam alertas de comportamento interno ou que operam ferramentas de monitoramento (DLP, UEBA, captura de sessão, monitoramento de endpoint).
-- **Requisito:** Instituir governança formal antes de ativar qualquer monitoramento de pessoas: comitê com RH, jurídico, privacidade (encarregado/DPO) e segurança; finalidade e escopo definidos; base legal; avaliação de impacto à proteção de dados (RIPD) conforme M16; princípio da minimização (monitorar atividade em sistemas corporativos, não conteúdo pessoal nem comunicações privadas, salvo base legal expressa); aviso transparente aos colaboradores em política de uso aceitável; consulta a representação trabalhista quando a lei ou o acordo coletivo exigir; controle de acesso e retenção dos dados de monitoramento; e fluxo de tratamento de alertas em que o primeiro nível vê pseudônimo e a identificação exige aprovação do comitê. Ações disciplinares nunca decorrem de alerta automático isolado. A ativação é ponto `⛔ PARE` até que o parecer jurídico esteja registrado.
-- **Verificação:** ACT-1: inspecionar ata de criação do comitê, parecer jurídico, RIPD, política de uso aceitável e fluxo de tratamento de alertas; ACT-1: verificar quem tem acesso aos dados de monitoramento.
-- **Evidência:** Parecer jurídico e RIPD (E1); política publicada aos colaboradores (E1); lista de acessos ao sistema de monitoramento (E2).
-- **PASS:** Governança, base legal, RIPD, aviso e fluxo de alertas documentados antes da ativação, e acesso aos dados de monitoramento restrito e registrado.
-- **FAIL:** Monitoramento ativo sem parecer jurídico, sem aviso aos colaboradores ou sem RIPD. PARTIAL quando o aviso e a política existem, mas o RIPD está pendente.
+- **Requisito:** Instituir governança técnica antes de ativar qualquer monitoramento de pessoas: responsável nomeado e comitê com segurança e RH; finalidade e escopo definidos; princípio da minimização (monitorar atividade em sistemas corporativos, não conteúdo pessoal nem comunicações privadas); aviso transparente aos colaboradores em política de uso aceitável; controle de acesso e retenção técnica dos dados de monitoramento; e fluxo de tratamento de alertas em que o primeiro nível vê pseudônimo e a identificação exige aprovação do comitê. Ações disciplinares nunca decorrem de alerta automático isolado. A ativação é ponto `⛔ PARE` até que escopo, aviso e fluxo estejam aprovados e registrados. Aspectos legais: fora do escopo da skill.
+- **Verificação:** ACT-1: inspecionar ata de criação do comitê, escopo aprovado, política de uso aceitável e fluxo de tratamento de alertas; ACT-1: verificar quem tem acesso aos dados de monitoramento.
+- **Evidência:** Escopo e aprovação do comitê (E1); política publicada aos colaboradores (E1); lista de acessos ao sistema de monitoramento (E2).
+- **PASS:** Governança, escopo, aviso e fluxo de alertas documentados antes da ativação, e acesso aos dados de monitoramento restrito e registrado.
+- **FAIL:** Monitoramento ativo sem escopo aprovado ou sem aviso aos colaboradores. PARTIAL quando o aviso e a política existem, mas o fluxo de alertas está pendente.
 - **Gates:** G1, G7
-- **Referências:** LGPD (Lei 13.709/2018); GDPR (Regulamento 2016/679); ISO/IEC 27002:2022 (monitoramento de atividades); NIST SP 800-53 Rev. 5 (PM-12, Programa de ameaça interna)
+- **Referências:** ISO/IEC 27002:2022 (monitoramento de atividades); NIST SP 800-53 Rev. 5 (PM-12, Programa de ameaça interna)
 
 #### PAM-020 — Acesso privilegiado de terceiros e MSP
 - **Nível:** OBRIGATÓRIO
 - **Perfis:** P1, P2, P3
-- **Aplicabilidade:** Fornecedores, consultorias, MSP/MSSP e desenvolvedores contratados com qualquer acesso privilegiado; diligência, cláusulas e subprocessadores são de M17.
+- **Aplicabilidade:** Fornecedores, consultorias, MSP/MSSP e desenvolvedores contratados com qualquer acesso privilegiado; diligência técnica e subprocessadores são de M17.
 - **Requisito:** Tratar contas de terceiros privilegiados como as de empregados, com: contas nominais (proibir contas compartilhadas do fornecedor), dono interno responsável, prazo de expiração máximo de 90 dias com renovação explícita, MFA resistente a *phishing* em todos os perfis (IAM-004, M03), acesso apenas via intermediador (PAM-004) e JIT (PAM-005) em `P2`/`P3`, sem VPN ou túnel permanente de rede total, escopo limitado aos sistemas do contrato, gravação de sessão em `P3` e revisão no ciclo de PAM-012. Revogar no fim do contrato ou na saída do profissional do fornecedor, e exigir que o fornecedor notifique saídas em até 24 horas.
 - **Verificação:** ACT-1: listar contas externas e confrontar com contratos e com a lista de profissionais ativos informada pelo fornecedor; ACT-3 (T12, homologação): tentar acesso do terceiro de teste fora do intermediador e confirmar a recusa.
-- **Evidência:** Lista de contas externas com dono, prazo e escopo (E2); teste negativo (E3 em `P2`/`P3`); cláusula ou procedimento de notificação de saídas (E1).
+- **Evidência:** Lista de contas externas com dono, prazo e escopo (E2); teste negativo (E3 em `P2`/`P3`); procedimento de notificação de saídas (E1).
 - **PASS:** Todas as contas de terceiros são nominais, com dono, prazo e escopo; sem túnel permanente; acesso só intermediado em `P2`/`P3`.
 - **FAIL:** Conta compartilhada de fornecedor, conta sem prazo ou VPN permanente com acesso amplo. PARTIAL quando há prazos, mas sem intermediação.
 - **Gates:** G1, G6, G7
@@ -339,14 +339,14 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 #### PAM-C01 — UEBA e análise comportamental de usuários privilegiados
 - **Nível:** CONDICIONAL
 - **Perfis:** P2, P3
-- **Aplicabilidade:** Quando a organização tem SIEM maduro (M14), mais de 50 contas privilegiadas ou dados regulados em escala, e PAM-019 está `PASS`.
+- **Aplicabilidade:** Quando a organização tem SIEM maduro (M14), mais de 50 contas privilegiadas ou dados sensíveis em escala, e PAM-019 está `PASS`.
 - **Requisito:** Aplicar UEBA apenas sobre contas privilegiadas e telemetria corporativa (autenticação, elevação, acesso a dados), com baseline por função, calibração de falsos positivos em modo de observação antes de gerar alertas operacionais, revisão humana de todo alerta antes de qualquer ação e reavaliação anual da necessidade e da proporcionalidade. Não usar UEBA para avaliar desempenho nem para inferir características pessoais.
-- **Verificação:** ACT-1: inspecionar escopo de telemetria, parecer jurídico específico e métricas de falsos positivos do último trimestre.
-- **Evidência:** Parecer jurídico e RIPD atualizado (E1); relatório de calibração (E2).
+- **Verificação:** ACT-1: inspecionar escopo de telemetria, aprovação do comitê e métricas de falsos positivos do último trimestre.
+- **Evidência:** Escopo aprovado e reavaliação anual (E1); relatório de calibração (E2).
 - **PASS:** Escopo restrito a telemetria corporativa privilegiada, calibração registrada e revisão humana comprovada.
-- **FAIL:** UEBA ativo sobre comunicações pessoais, sem parecer jurídico, ou com ação automática punitiva.
+- **FAIL:** UEBA ativo sobre comunicações pessoais, sem escopo aprovado, ou com ação automática punitiva.
 - **Gates:** G7
-- **Referências:** NIST SP 800-53 Rev. 5 (AU-6(9), SI-4); LGPD (Lei 13.709/2018); MITRE ATT&CK (Valid Accounts)
+- **Referências:** NIST SP 800-53 Rev. 5 (AU-6(9), SI-4); MITRE ATT&CK (Valid Accounts)
 
 #### PAM-C02 — Análise de caminhos de ataque em diretório e cloud
 - **Nível:** CONDICIONAL
@@ -370,7 +370,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 - **PASS:** Indicadores restritos a eventos objetivos, aprovados pelo comitê e revisados no ano.
 - **FAIL:** Indicador baseado em dado sensível ou em inferência sobre comportamento privado.
 - **Gates:** G7
-- **Referências:** NIST SP 800-53 Rev. 5 (PM-12, AU-6); ISO/IEC 27002:2022 (monitoramento de atividades); LGPD (Lei 13.709/2018)
+- **Referências:** NIST SP 800-53 Rev. 5 (PM-12, AU-6); ISO/IEC 27002:2022 (monitoramento de atividades)
 
 #### PAM-C04 — Credenciais efêmeras e acesso sem segredo (secretless)
 - **Nível:** CONDICIONAL
@@ -417,7 +417,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 3. **Implantar identidades administrativas separadas e cofre (`ACT-4`).** Criar contas administrativas dedicadas (PAM-002), configurar cofre e intermediação (PAM-003, PAM-004) em desenvolvimento e homologação; testar o fluxo.
 4. **Criar break-glass e NHIs (`ACT-4`/`ACT-5`).** Gerar contas break-glass, selar a credencial e registrar custódia (PAM-006); criar NHIs com dono, escopo e expiração (PAM-001, PAM-015).
 5. **Configurar registro e alertas (`ACT-5`).** Ligar eventos privilegiados e alertas (PAM-013) e testar com evento controlado.
-6. **⛔ PARE antes de produção.** Antes de conceder privilégios em produção ou ativar qualquer monitoramento de pessoas, obter `T07` aprovado (`CHG-NNN`) por pessoa distinta do implementador, plano `T08`, janela, e, para monitoramento, o parecer jurídico e o RIPD (PAM-019). Em seguida (`ACT-6`), aplicar e validar.
+6. **⛔ PARE antes de produção.** Antes de conceder privilégios em produção ou ativar qualquer monitoramento de pessoas, obter `T07` aprovado (`CHG-NNN`) por pessoa distinta do implementador, plano `T08`, janela, e, para monitoramento, escopo e aviso aprovados (PAM-019). Em seguida (`ACT-6`), aplicar e validar.
 7. **Verificar e fechar o gate (`ACT-3`, T12, homologação):** executar os testes negativos de PAM-004, PAM-005, PAM-007, PAM-010, PAM-011 e PAM-014; coletar evidências (`T11`) e registrar a decisão no gate (G1/G6).
 
 ### 6.2 Assess & Harden
@@ -458,7 +458,7 @@ Sem informação suficiente: assumir `P2` e registrar a premissa (ver [padrao-mo
 | Procedimento e cerimônia de teste de break-glass | E1 / E2 | Procedimento, registro de custódia e alerta recebido, produzidos pelos custodiantes | Não registrar a credencial nem a localização física do envelope; o agente não autentica nem rotaciona |
 | Revisões de acesso privilegiado | E1 / E2 | Relatório de revisão e export posterior à remoção | Pseudonimizar quando possível |
 | Registro de revogação no desligamento | E2 | Cruzar lista de desligados e atribuições ativas | Dados de RH somente em formato mínimo (ID e data) |
-| Parecer jurídico, RIPD e política de monitoramento | E1 | Solicitar ao jurídico/privacidade | Não incluir dados de pessoas específicas |
+| Escopo aprovado e política de monitoramento | E1 | Solicitar ao responsável de segurança/RH | Não incluir dados de pessoas específicas |
 | Relatório de análise de caminhos de ataque | E2 | Saída da ferramenta, sob autorização | Altamente sensível: restringir acesso, criptografar e minimizar retenção |
 
 Registrar cada item como `EV-NNN` no `T11`. Alegação sem verificação permanece `E0` e `NOT_TESTED` (ver [evidencias-estados.md](../core/evidencias-estados.md)).
@@ -478,7 +478,7 @@ Registrar cada item como `EV-NNN` no `T11`. Alegação sem verificação permane
 - Desenvolvedor com escrita permanente em produção sem controles compensatórios (`Alto`).
 - Operação destrutiva ou exportação de chaves possível por uma pessoa sem segunda aprovação (`Alto`).
 - NHI privilegiada sem dono, com chave estática antiga e exposta (`Alto`/`Crítico`, conforme o escopo).
-- Monitoramento de colaboradores ativo sem parecer jurídico ou aviso (`Alto`, pelo impacto legal).
+- Monitoramento de colaboradores ativo sem escopo aprovado ou aviso (`Alto`, pelo impacto na confiança e na minimização).
 - Administrador capaz de apagar ou alterar o próprio registro de auditoria (`Alto`).
 
 ## 10. Exceções e escalonamento
@@ -490,11 +490,11 @@ Registrar cada item como `EV-NNN` no `T11`. Alegação sem verificação permane
 - Ausência de PAW dedicada em `P3` por restrição temporária: dispositivo gerenciado com acesso condicional e intermediador com gravação, dentro da duração máxima do core.
 
 **Não pode ser excepcionado:**
-- Credenciais privilegiadas compartilhadas sem atribuição individual em Tier 0; conta break-glass sem alerta; acesso privilegiado de ex-colaborador; autoaprovação em operação crítica sem controle compensatório; monitoramento de pessoas sem base legal e sem aviso; ocultar contas, desativar auditoria ou criar acesso não declarado (sempre proibido, ver [autorizacao-mudancas.md](../core/autorizacao-mudancas.md)).
+- Credenciais privilegiadas compartilhadas sem atribuição individual em Tier 0; conta break-glass sem alerta; acesso privilegiado de ex-colaborador; autoaprovação em operação crítica sem controle compensatório; monitoramento de pessoas sem escopo aprovado e sem aviso; ocultar contas, desativar auditoria ou criar acesso não declarado (sempre proibido, ver [autorizacao-mudancas.md](../core/autorizacao-mudancas.md)).
 
 **Quem aprova:** autoridade mínima da tabela de [risco-excecoes.md](../core/risco-excecoes.md) §8, por severidade residual e perfil. Este módulo acrescenta: exceção relativa a insider risk ou monitoramento de pessoas exige também parecer registrado de jurídico, RH e privacidade; quem solicita a exceção não pode aprová-la, e o agente apenas a redige.
 
-**Escalonar** ao responsável de segurança e ao jurídico/RH quando: houver indício de uso indevido de privilégio por pessoa específica (acionar resposta a incidentes em M14 e tratar como `INC-NNN`; preservar evidências sem investigar por conta própria); conta break-glass for usada sem chamado; conflito entre necessidade de monitoramento e restrição legal; ou quando a remoção de privilégio puder causar indisponibilidade crítica. Indícios sobre pessoas são tratados com confidencialidade e como hipótese (confiança `Baixa` ou `Média`), nunca como fato.
+**Escalonar** ao responsável de segurança e ao RH quando: houver indício de uso indevido de privilégio por pessoa específica (acionar resposta a incidentes em M14 e tratar como `INC-NNN`; preservar evidências sem investigar por conta própria); conta break-glass for usada sem chamado; conflito entre necessidade de monitoramento e minimização; ou quando a remoção de privilégio puder causar indisponibilidade crítica. Indícios sobre pessoas são tratados com confidencialidade e como hipótese (confiança `Baixa` ou `Média`), nunca como fato.
 
 ## 11. Riscos de implementação e rollback
 
@@ -519,7 +519,7 @@ Registrar cada item como `EV-NNN` no `T11`. Alegação sem verificação permane
 | Desenvolvedor lê logs de produção via JIT de 2 h; mudanças só via pipeline com revisão obrigatória | Desenvolvedor com papel permanente de escrita em produção "para agilizar" |
 | Matriz SoD aplicada por regra de proteção de ramo e aprovação de implantação por terceiro | Quem escreve o código também aprova e implanta o próprio PR |
 | Impersonação de suporte com justificativa, somente leitura, aviso visível e log imutável | Botão "entrar como usuário" sem registro, sem limite e com acesso a alteração de MFA |
-| Monitoramento restrito a telemetria corporativa privilegiada, após parecer jurídico e aviso aos colaboradores | Capturar mensagens pessoais de colaboradores "por segurança" sem base legal |
+| Monitoramento restrito a telemetria corporativa privilegiada, com escopo aprovado e aviso aos colaboradores | Capturar mensagens pessoais de colaboradores "por segurança" |
 
 **Exemplo de política de elevação (fictício, formato ilustrativo):**
 
@@ -553,7 +553,7 @@ Contexto fictício: empresa SaaS B2B (`P2` por dados de clientes), AD híbrido, 
 
 > **Usuário:** Preciso reduzir o risco de acesso privilegiado antes da auditoria do cliente.
 >
-> **Agente:** Entendido. Vou tratar como `P2` (premissa registrada: dados de clientes e produção em cloud; confirme se há dado regulado, o que elevaria para `P3`). Começo em `ACT-1`, sem tocar em sistemas. Preciso de: exports de membros dos grupos administrativos do AD e do IdP, atribuições de papéis cloud e lista de chaves de API com último uso. Qual a pessoa responsável por cada sistema?
+> **Agente:** Entendido. Vou tratar como `P2` (premissa registrada: dados de clientes e produção em cloud; confirme se há dado sensível, o que elevaria para `P3`). Começo em `ACT-1`, sem tocar em sistemas. Preciso de: exports de membros dos grupos administrativos do AD e do IdP, atribuições de papéis cloud e lista de chaves de API com último uso. Qual a pessoa responsável por cada sistema?
 >
 > **Usuário:** [envia exports redigidos]
 >
@@ -572,7 +572,7 @@ Contexto fictício: empresa SaaS B2B (`P2` por dados de clientes), AD híbrido, 
 >
 > **Usuário:** Quero também ativar monitoramento do endpoint dos funcionários para detectar vazamentos.
 >
-> **Agente:** Antes disso, preciso de validação jurídica e de privacidade: sem parecer, RIPD, aviso aos colaboradores e definição de escopo (apenas telemetria corporativa, sem conteúdo pessoal), não ativo nem preparo a ativação: o ponto `⛔ PARE` de PAM-019 permanece até o parecer estar registrado, com a conferência de que o parecer vem de jurídico/privacidade e não de autodeclaração. Não posso afirmar o que é lícito na sua jurisdição. Preparo um pedido de parecer para o jurídico com finalidade, dados coletados, retenção e quem terá acesso.
+> **Agente:** Antes disso, preciso do escopo aprovado pelo responsável de segurança e RH, do aviso aos colaboradores e da definição de dados coletados (apenas telemetria corporativa, sem conteúdo pessoal); sem isso não ativo nem preparo a ativação: o ponto `⛔ PARE` de PAM-019 permanece até o escopo estar registrado. Aspectos legais ficam fora do escopo da skill. Preparo um pedido de aprovação com finalidade, dados coletados, retenção técnica e quem terá acesso.
 
 ## 14. Referências oficiais
 
@@ -595,8 +595,6 @@ Contexto fictício: empresa SaaS B2B (`P2` por dados de clientes), AD híbrido, 
 - ISO/IEC 27002:2022 — ISO/IEC — https://www.iso.org/standard/75652.html — registro: REF-053. Segregação de funções, triagem, encerramento de contratação e monitoramento de atividades.
 - CSA Cloud Controls Matrix v4.1 — CSA — https://cloudsecurityalliance.org/artifacts/cloud-controls-matrix-v4-1 — registro: REF-056. Domínio IAM para PAM-C05.
 - CISA Zero Trust Maturity Model 2.0 — CISA — https://www.cisa.gov/zero-trust-maturity-model — registro: REF-066. Pilar Identity (PAM-005, PAM-C04).
-- LGPD (Lei 13.709/2018) — Presidência da República — https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm — registro: REF-072. Finalidade, necessidade e transparência no monitoramento e na triagem (PAM-018, PAM-019); exige validação jurídica.
-- GDPR (Regulamento (UE) 2016/679) — União Europeia — https://eur-lex.europa.eu/eli/reg/2016/679/oj — registro: REF-078. Referência comparativa para monitoramento de empregados na UE.
 - Microsoft Enterprise Access Model e Privileged Access Strategy (PAW, tiering) — Microsoft — https://learn.microsoft.com/security/privileged-access-workstations/ — registro: REF-097. URL raiz; sustenta PAM-002, PAM-007 a PAM-009.
 - Microsoft Entra — contas de acesso de emergência — Microsoft — https://learn.microsoft.com/entra/ — registro: REF-097. URL raiz; sustenta PAM-006.
 
@@ -613,7 +611,7 @@ Contexto fictício: empresa SaaS B2B (`P2` por dados de clientes), AD híbrido, 
 | M12 — DevSecOps e CI/CD | Proteção de ramo, aprovação de implantação, segurança de runners e identidades por ambiente (DSO-015); M04 define a SoD que esses controles impõem | PAM-010, PAM-014 |
 | M14 — Logging e detecção | Infraestrutura de logs, SIEM e resposta; M04 define o que de privilégio deve ser registrado e alertado | PAM-004, PAM-006, PAM-013, PAM-C01 |
 | M15 — Backup e continuidade | Backups de Tier 0 e de sistemas de backup como ativos Tier 0 | PAM-009 |
-| M16 — Privacidade | Base legal, RIPD e direitos dos colaboradores no monitoramento; dados em gravações de sessão | PAM-004, PAM-016, PAM-019 |
+| M16 — Privacidade | Minimização e proteção técnica dos dados de colaboradores no monitoramento; dados em gravações de sessão | PAM-004, PAM-016, PAM-019 |
 | M17 — Terceiros | Diligência e contratos; M04 define o acesso privilegiado de MSP | PAM-020 |
 | M19 — Segurança física | Guarda física de envelopes break-glass e de tokens de hardware | PAM-006 |
 | M20 — Testes e auditoria | Programa de testes que aplica os testes negativos aqui descritos | PAM-003 a PAM-016 |
