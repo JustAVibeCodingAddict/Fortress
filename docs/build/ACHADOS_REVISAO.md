@@ -31,7 +31,7 @@ Decisões: `CORRIGIDO` (com local), `ACEITO COMO LIMITAÇÃO` (declarado no rela
 
 ## 3. Lacunas de cobertura de ameaças (TASK-026)
 
-Fonte: [matrices/cobertura-ameacas.md](../../skills/fortress/matrices/cobertura-ameacas.md). Todas as lacunas abaixo são **declaradas no relatório de qualidade**; nenhuma foi tratada como falha estrutural.
+Fonte: [matrices/cobertura-ameacas.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/9446340/skills/fortress/matrices/cobertura-ameacas.md). Todas as lacunas abaixo são **declaradas no relatório de qualidade**; nenhuma foi tratada como falha estrutural.
 
 | ID | Lacuna | Decisão |
 |---|---|---|

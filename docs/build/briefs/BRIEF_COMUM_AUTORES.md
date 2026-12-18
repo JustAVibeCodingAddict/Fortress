@@ -27,7 +27,7 @@ Outros arquivos de `core/` e `templates/` estão sendo escritos em paralelo. Use
 - Exemplo de atuação do agente (seção 13): mostre resposta com estados honestos (`NOT_TESTED` quando não verificado), artefatos produzidos e uma parada para autorização.
 
 ## 4. Referências
-- **Não faça pesquisa web.** A verificação de versões e URLs foi centralizada no registro autoritativo [references/REFERENCIAS.md](../../../skills/fortress/references/REFERENCIAS.md) (orçamento de busca limitado e vários hosts oficiais bloqueados pela allowlist de rede desta construção).
+- **Não faça pesquisa web.** A verificação de versões e URLs foi centralizada no registro autoritativo [references/REFERENCIAS.md](https://github.com/JustAVibeCodingAddict/Fortress/blob/9446340/skills/fortress/references/REFERENCIAS.md) (orçamento de busca limitado e vários hosts oficiais bloqueados pela allowlist de rede desta construção).
 - Use as versões e URLs do registro central (ou do catálogo do contrato, que o espelha). Na seção 14, cada linha termina com `— registro: REF-NNN` (o ID do registro central); o estado de verificação mora **apenas** no registro. Referência necessária que não esteja no registro: use a URL raiz oficial, escreva `— registro: ausente (não verificado nesta construção)` e informe no retorno.
 - Nunca declare "verificado" por conta própria. Não invente URLs profundas.
 - Não copie trechos extensos de normas protegidas (ISO/IEC, PCI etc.): parafraseie e cite a seção.

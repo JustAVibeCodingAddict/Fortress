@@ -1,10 +1,19 @@
 {
   "name": "fortress",
-  "description": "FORTRESS: engenharia e garantia de segurança baseada em evidência para agentes de IA (Secure Build e Assess & Harden, perfis P1-P3, autorização ACT-0 a ACT-6, gates G0-G7, 20 módulos).",
-  "version": "1.0.0-rc.1",
-  "author": { "name": "JustAVibeCodingAddict" },
+  "description": "FORTRESS: código e infraestrutura seguros por padrão para quem programa com IA. Regras de código seguro, limites de ação em produção, revisão, publicação e incidente, com referências por stack.",
+  "version": "2.0.0-beta.1",
+  "author": {
+    "name": "JustAVibeCodingAddict"
+  },
   "homepage": "https://github.com/JustAVibeCodingAddict/Fortress",
   "repository": "https://github.com/JustAVibeCodingAddict/Fortress",
   "license": "MIT",
-  "keywords": ["security", "appsec", "threat-modeling", "hardening", "secure-coding", "devsecops"]
+  "keywords": [
+    "security",
+    "appsec",
+    "threat-modeling",
+    "hardening",
+    "secure-coding",
+    "devsecops"
+  ]
 }
